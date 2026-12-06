@@ -41,6 +41,8 @@ public struct BatchScanLibraryItems: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        case badRequest
+
         case forbidden
 
     }
@@ -48,6 +50,7 @@ public struct BatchScanLibraryItems: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )

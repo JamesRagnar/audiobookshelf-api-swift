@@ -40,7 +40,7 @@ public struct GetLibraryEpisodeDownloadQueue: Interface {
 
     public struct Response: Decodable, Sendable, InterfaceResponse {
 
-        /// The episode currently downloading. Null when nothing in this library is downloading.
+        /// The episode currently downloading. Omitted when nothing in this library is downloading.
         public let currentDownload: PodcastEpisodeDownload?
 
         /// The episodes queued behind the current download.

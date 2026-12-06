@@ -83,6 +83,24 @@ public extension GetTasks {
         /// The total duration of the audio content.
         public let duration: Double?
 
+        /// File descriptors for queued embedding work, including server cache paths.
+        public let audioFiles: [JSONValue]?
+
+        /// FFmpeg metadata keys depend on the library item's metadata.
+        public let metadataObject: [String: JSONValue]?
+
+        /// The server-side directory used for temporary task files.
+        public let itemCachePath: String?
+
+        /// Chapters selected for embedding; null for multiple files unless forced.
+        public let chapters: [BookChapter]?
+
+        /// Common MIME type, or null when the task combines different types.
+        public let mimeType: String?
+
+        /// Effective forceEmbedChapters and backupFiles flags.
+        public let options: [String: Bool]?
+
     }
 
 }

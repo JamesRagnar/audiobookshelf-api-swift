@@ -43,10 +43,10 @@ public struct SearchExternalAuthors: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
-        /// The lookup against the external provider failed.
         /// The `q` query parameter was missing or empty.
         case badRequest
 
+        /// The lookup against the external provider failed.
         case internalServerError
 
     }

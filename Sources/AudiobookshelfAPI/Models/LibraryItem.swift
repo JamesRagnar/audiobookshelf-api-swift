@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct LibraryItem {
 
     /// The ID of the library item.
@@ -94,15 +92,15 @@ public struct LibraryItem {
 
     // MARK: Library Item Expanded
 
-    /// If progress was requested, the user's progress for the book or podcast episode. If no progress exists, neither
-    /// will this attribute.
+    /// If progress was requested with expanded output, the user's book or episode progress.
+    /// Null when no progress exists.
     public let userMediaProgress: MediaProgress?
 
     /// If rssfeed was requested, the open RSS feed of the library item. Will be null if the RSS feed for this library
     /// item is closed.
     public let rssFeed: RSSFeed?
 
-    /// If downloads was requested, the podcast episodes currently in the download queue.
+    /// If downloads was requested with expanded output, the currently active episode download.
     public let episodesDownloading: [PodcastEpisodeDownload]?
 
     // MARK: Library Item Personalized

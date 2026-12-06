@@ -70,6 +70,11 @@ public extension ReorderLibraries {
 
         public let displayOrder: Int
 
+        private enum CodingKeys: String, CodingKey {
+            case id
+            case displayOrder = "newOrder"
+        }
+
         public init(id: String, displayOrder: Int) {
             self.id = id
             self.displayOrder = displayOrder
@@ -84,6 +89,11 @@ public extension ReorderLibraries.Request {
     struct Payload: RequestBody, Encodable, Sendable {
 
         let libraries: [ReorderLibraries.LibraryOrder]
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(libraries)
+        }
 
     }
 

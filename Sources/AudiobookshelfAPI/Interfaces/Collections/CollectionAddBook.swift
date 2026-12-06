@@ -56,6 +56,8 @@ public struct CollectionAddBook: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        case badRequest
+
         case forbidden
 
         case notFound
@@ -67,12 +69,12 @@ public struct CollectionAddBook: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            /// The item belongs to a different library or is already in the collection.
+            .code(400, .error(AudiobookshelfError.badRequest)),
             /// A user with update permissions is required to update collections.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No collection with the specified ID exists.
+            /// The collection is missing or inaccessible, or the provided library item does not exist.
             .code(404, .error(AudiobookshelfError.notFound)),
-            /// The provided library item ID was not found, belongs to a different library,
-            /// or is already in the collection.
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )

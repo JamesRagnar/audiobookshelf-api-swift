@@ -5,9 +5,7 @@
 //  Created by James Harquail on 2026-01-28.
 //
 
-import Foundation
-
-/// Device database model for tracking user devices
+/// Device model serialized by the server with nullable user, network and client fields.
 public struct Device {
 
     /// Unique device identifier
@@ -17,10 +15,10 @@ public struct Device {
     public let deviceId: String
 
     /// User ID this device belongs to
-    public let userId: String
+    public let userId: String?
 
     /// IP address of the device
-    public let ipAddress: String
+    public let ipAddress: String?
 
     /// Browser name (web clients only)
     public let browserName: String?
@@ -51,10 +49,10 @@ public struct Device {
     public let sdkVersion: String?
 
     /// Device name (e.g., "Windows 10 Chrome", "Google Pixel 6")
-    public let deviceName: String
+    public let deviceName: String?
 
     /// Client name (e.g., "Abs Web", "Abs Android")
-    public let clientName: String
+    public let clientName: String?
 
 }
 

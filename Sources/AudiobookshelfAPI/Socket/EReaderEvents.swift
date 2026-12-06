@@ -5,7 +5,6 @@
 //  Created by James Harquail on 2026-01-24.
 //
 
-import Foundation
 import RagnarSocketIO
 
 /// The list of eReader devices was updated.

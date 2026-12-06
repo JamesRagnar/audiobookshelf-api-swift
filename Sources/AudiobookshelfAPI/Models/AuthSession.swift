@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2026-07-27.
 //
 
-import Foundation
-
 /// An active authentication session, representing one refresh token issued to one device.
 ///
 /// This is unrelated to `PlaybackSession`, which tracks listening activity. An auth session is the
@@ -18,10 +16,10 @@ public struct AuthSession {
     /// The ID of the auth session.
     public let id: String
 
-    /// The IP address the session was last used from. Null if the server did not record one.
+    /// The IP address recorded when the session was created, if available.
     public let ipAddress: String?
 
-    /// The raw user agent string the session was last used from. Null if the client sent none.
+    /// The raw user agent recorded when the session was created, if available.
     public let userAgent: String?
 
     /// The `userAgent` parsed into display-friendly components.
@@ -37,8 +35,8 @@ public struct AuthSession {
 
     /// Whether this session is the one the request was made with.
     ///
-    /// The server matches on both the current and the previous (grace period) refresh token, so this
-    /// stays true across a token rotation.
+    /// The server compares the supplied refresh token with the stored current and previous tokens.
+    /// This comparison does not check whether the previous token is still within its grace period.
     public let current: Bool
 
 }

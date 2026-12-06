@@ -19,7 +19,7 @@ public struct RemoveLibraryMetadataFiles: Interface {
 
         public let path: String
 
-        public let queryItems: [URLQueryItem]? = nil
+        public let queryItems: [URLQueryItem]?
 
         public let headers: [String: String]? = nil
 
@@ -27,8 +27,10 @@ public struct RemoveLibraryMetadataFiles: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        public init(libraryId: String) {
+        /// - Parameter fileExtension: `abs` selects metadata.abs; omission selects metadata.json.
+        public init(libraryId: String, fileExtension: String? = nil) {
             self.path = "/api/libraries/\(libraryId)/remove-metadata"
+            self.queryItems = fileExtension.map { [URLQueryItem(name: "ext", value: $0)] }
         }
 
     }
@@ -65,7 +67,8 @@ public extension RemoveLibraryMetadataFiles {
 
         public let found: Int
 
-        public let removed: Int
+        /// Omitted when no matching metadata files were found.
+        public let removed: Int?
 
     }
 

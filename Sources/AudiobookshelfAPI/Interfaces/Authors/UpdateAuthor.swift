@@ -35,7 +35,7 @@ public struct UpdateAuthor: Interface {
         ///   - authorId: The ID of the author to update.
         ///   - name: The new name of the author.
         ///   - description: The new description of the author.
-        ///   - imagePath: The new image path for the author.
+        ///   - imagePath: Legacy field ignored by the server. Use `UploadAuthorImage` or `DeleteAuthorImage` instead.
         ///   - asin: The new ASIN of the author.
         public init(
             authorId: String,
@@ -46,11 +46,17 @@ public struct UpdateAuthor: Interface {
         ) {
             self.path = "/api/authors/\(authorId)"
             self.body = Payload(
-                name: name,
-                description: description,
+                name: name.map { .value($0) },
+                description: description.map { .value($0) },
                 imagePath: imagePath,
-                asin: asin
+                asin: asin.map { .value($0) }
             )
+        }
+
+        /// Applies a partial update. Use `.null` to explicitly clear a nullable field.
+        public init(authorId: String, update: Payload) {
+            self.path = "/api/authors/\(authorId)"
+            self.body = update
         }
 
     }
@@ -97,13 +103,26 @@ public extension UpdateAuthor.Request {
 
     struct Payload: RequestBody, Encodable, Sendable {
 
-        let name: String?
+        let name: NullableUpdate<String>?
 
-        let description: String?
+        let description: NullableUpdate<String>?
 
         let imagePath: String?
 
-        let asin: String?
+        let asin: NullableUpdate<String>?
+
+        /// Omits unchanged fields; explicit null is distinct from an omitted key.
+        public init(
+            name: NullableUpdate<String>? = nil,
+            description: NullableUpdate<String>? = nil,
+            imagePath: String? = nil,
+            asin: NullableUpdate<String>? = nil
+        ) {
+            self.name = name
+            self.description = description
+            self.imagePath = imagePath
+            self.asin = asin
+        }
 
     }
 

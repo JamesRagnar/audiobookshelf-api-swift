@@ -5,7 +5,6 @@
 //  Created by James Harquail on 2024-12-12.
 //
 
-import Foundation
 import RagnarSocketIO
 
 /// A podcast episode has been queued for download.

@@ -25,6 +25,7 @@ public struct GetLibraryItem: Interface {
 
             case rssfeed
 
+            /// Transmitted for compatibility; this detail endpoint ignores authors.
             case authors
 
             case downloads
@@ -48,8 +49,7 @@ public struct GetLibraryItem: Interface {
         /// - Parameters:
         ///   - itemID: The ID of the library item to retrieve.
         ///   - expanded: Whether to return Library Item Expanded instead.
-        /// - include: A list of what to include with the library item. expanded must be `true` for include to have an
-        /// effect.
+        ///   - include: Additional data; requires expanded=true.
         ///   - episode: If requesting `progress` for a podcast, the episode ID to get progress for.
         public init(
             itemID: String,

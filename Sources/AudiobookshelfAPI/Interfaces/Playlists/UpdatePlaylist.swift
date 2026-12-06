@@ -34,8 +34,8 @@ public struct UpdatePlaylist: Interface {
         /// - Parameters:
         ///   - playlistID: The ID of the playlist.
         ///   - name: The playlist's name.
-        ///   - description: The playlist's description.
-        ///   - coverPath: The path of the playlist's cover.
+        ///   - description: The playlist's new description. The server ignores an empty string.
+        ///   - coverPath: Legacy field ignored by the server.
         ///   - items: Optional array of playlist items for reordering.
         ///            Must contain ALL existing items in the new order.
         public init(
@@ -64,6 +64,9 @@ public struct UpdatePlaylist: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        /// The item order or submitted item references are invalid.
+        case badRequest
+
         case forbidden
 
         case notFound
@@ -73,6 +76,7 @@ public struct UpdatePlaylist: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(400, .error(AudiobookshelfError.badRequest)),
             /// The playlist does not belong to the authenticated user.
             .code(403, .error(AudiobookshelfError.forbidden)),
             /// No playlist with the provided ID exists.

@@ -53,16 +53,15 @@ public struct GetLibrarySeries: Interface {
         /// Get Library Series Request
         /// - Parameters:
         ///   - libraryID: The ID of the library.
-        ///   - limit: Limit the number of returned results per page. Must be greater than 0.
+        ///   - limit: Results per page. Zero or omission applies no limit.
         ///   - page: The page number (0 indexed) to request.
         ///   - sort: What to sort the results by. By default, the results will be sorted by series name.
         ///   - descending: Whether to reverse the sort order.
-        /// - filter: What to filter the results by. The issues and feed-open filters are not available for this
-        /// endpoint.
+        ///   - filter: Series filter; issues and feed-open are unavailable.
         ///   - include: A comma separated list of what to include with the library items.
         public init(
             libraryID: String,
-            limit: Int,
+            limit: Int? = nil,
             page: Int? = nil,
             sort: Sort? = nil,
             descending: Bool? = nil,
@@ -72,7 +71,7 @@ public struct GetLibrarySeries: Interface {
             self.path = "/api/libraries/\(libraryID)/series"
 
             var queryItems: [URLQueryItem] = []
-            queryItems.appendIfPresent("limit", limit.description)
+            queryItems.appendIfPresent("limit", limit?.description)
             queryItems.appendIfPresent("page", page?.description)
             queryItems.appendIfPresent("sort", sort?.rawValue)
             queryItems.appendIfPresent("desc", descending?.binaryString)
@@ -88,7 +87,7 @@ public struct GetLibrarySeries: Interface {
     public struct Response: Decodable, Sendable, InterfaceResponse {
 
         /// The requested series.
-        /// If minified is true, the library items contained in the series will be Library Item Minified.
+        /// Nested books are always minified; the minified response field is only a query echo.
         /// If rssfeed was requested, an RSS Feed Minified object or null as rssFeed, the series' RSS feed if it has one
         /// open, will be added to the series.
         public let results: [Series]

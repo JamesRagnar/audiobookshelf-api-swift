@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct Library {
 
     /// The ID of the library. (Read Only)
@@ -21,8 +19,11 @@ public struct Library {
     /// Display position of the library in the list of libraries. Must be >= 1.
     public let displayOrder: Int?
 
-    /// The selected icon for the library. See Library Icons for a list of possible icons.
-    public let icon: Icon?
+    /// The selected icon when the server's name matches a known icon.
+    public var icon: Icon? { iconName.flatMap(Icon.init(rawValue:)) }
+
+    /// The icon name stored by the server, including values outside the built-in icon list.
+    public let iconName: String?
 
     /// The type of media that the library contains. Will be book or podcast. (Read Only)
     public let mediaType: MediaType
@@ -44,6 +45,12 @@ public struct Library {
 
     /// The version of the scanner when the library was last scanned. Will be null if never scanned.
     public let lastScanVersion: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, folders, displayOrder
+        case iconName = "icon"
+        case mediaType, provider, settings, createdAt, lastUpdate, lastScan, lastScanVersion
+    }
 
 }
 

@@ -9,7 +9,7 @@ import Foundation
 import RagnarNetworking
 
 /// This endpoint closes an open listening session. Optionally provide sync data to update the session before closing
-/// it.
+/// it. Supply currentTime and timeListened together when syncing; the server does not validate partial sync data.
 public struct CloseOpenSession: Interface {
 
     // MARK: Request

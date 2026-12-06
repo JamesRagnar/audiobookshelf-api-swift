@@ -1,6 +1,6 @@
 import Foundation
 
-/// Stored API-key record on 2.26.0...2.37.1. The secret is returned only by CreateAPIKey.
+/// Stored API-key record on 2.26.0+. The secret is returned only by CreateAPIKey.
 /// Optional values accept missing/null; required values reject both.
 public struct APIKey: Decodable, Sendable {
 

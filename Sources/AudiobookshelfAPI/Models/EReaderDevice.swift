@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2026-01-24.
 //
 
-import Foundation
-
 public struct EReaderDevice {
 
     /// The name of the eReader device.

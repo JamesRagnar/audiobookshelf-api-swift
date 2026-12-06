@@ -5,15 +5,13 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct Backup {
 
     /// The ID of the backup. Will be the date and time when the backup was created.
     public let id: String
 
-    /// The backup key identifier.
-    public let key: String
+    /// The backup key identifier, or nil for an older archive without this identifier.
+    public let key: String?
 
     /// The backup directory path.
     public let backupDirPath: String
@@ -36,8 +34,8 @@ public struct Backup {
     /// The time (in ms since POSIX epoch) when the backup was created.
     public let createdAt: Int
 
-    /// The version of the server when the backup was created.
-    public let serverVersion: String
+    /// The version of the server when the backup was created, if recorded in the archive.
+    public let serverVersion: String?
 
 }
 

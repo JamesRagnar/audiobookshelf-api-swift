@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2026-07-27.
 //
 
-import Foundation
-
 /// The reduced user shape the server broadcasts to admins over the socket.
 ///
 /// This is deliberately much smaller than ``User``: it carries no permissions, progress, bookmarks
@@ -35,7 +33,7 @@ public struct PublicUser {
 
     /// The number of open socket connections for the user.
     ///
-    /// Only sent on the `usersOnline` entries of the socket init payload. Null on the
+    /// Only sent on the `usersOnline` entries of the socket init payload. Omitted on the
     /// `user_online`, `user_offline` and `user_stream_update` events.
     public let connections: Int?
 

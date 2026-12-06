@@ -29,7 +29,7 @@ public struct DownloadMultipleLibraryItems: Interface {
 
         public init(libraryId: String, libraryItemIds: [String]) {
             self.path = "/api/libraries/\(libraryId)/download"
-            self.queryItems = [URLQueryItem(name: "libraryItemIds", value: libraryItemIds.joined(separator: ","))]
+            self.queryItems = [URLQueryItem(name: "ids", value: libraryItemIds.joined(separator: ","))]
         }
 
     }
@@ -39,6 +39,8 @@ public struct DownloadMultipleLibraryItems: Interface {
     public typealias Response = Data
 
     public enum AudiobookshelfError: Error, Sendable {
+
+        case internalServerError
 
         case badRequest
 
@@ -51,6 +53,7 @@ public struct DownloadMultipleLibraryItems: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(500, .error(AudiobookshelfError.internalServerError)),
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
             .code(404, .error(AudiobookshelfError.notFound))

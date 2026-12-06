@@ -66,9 +66,11 @@ public struct PlaylistAddItem: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// No library item with the provided ID exists, the library item is in a different library from the playlist,
+            /// No library item with the provided ID exists, the library item is in a different library
+            /// from the playlist,
             /// the library item is already in the playlist, the library item is not a podcast and an episodeId was
-            /// provided, the library item is a podcast and an episodeId was not provided, or no podcast episode with the
+            /// provided, the library item is a podcast and an episodeId was not provided, or no podcast
+            /// episode with the
             /// provided ID exists in the library item.
             .code(400, .error(AudiobookshelfError.badRequest)),
             /// The playlist does not belong to the authenticated user.

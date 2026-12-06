@@ -8,7 +8,7 @@
 import Foundation
 import RagnarNetworking
 
-/// Download a library item as a ZIP file.
+/// Download the original file for a single-file item, or a ZIP archive for a folder item.
 public struct DownloadLibraryItem: Interface {
 
     // MARK: Request
@@ -39,6 +39,8 @@ public struct DownloadLibraryItem: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        case internalServerError
+
         case forbidden
 
         case notFound
@@ -48,6 +50,7 @@ public struct DownloadLibraryItem: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(500, .error(AudiobookshelfError.internalServerError)),
             .code(403, .error(AudiobookshelfError.forbidden)),
             .code(404, .error(AudiobookshelfError.notFound))
         ]

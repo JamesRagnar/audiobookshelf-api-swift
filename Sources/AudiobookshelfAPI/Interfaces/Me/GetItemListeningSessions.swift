@@ -30,7 +30,7 @@ public struct GetItemListeningSessions: Interface {
         /// Get Item Listening Sessions Request
         /// - Parameters:
         ///   - libraryItemId: The ID of the library item.
-        ///   - episodeId: The ID of the podcast episode (optional).
+        ///   - episodeId: The podcast episode ID. Required for podcasts and omitted for books.
         ///   - itemsPerPage: The number of listening sessions to retrieve per page.
         ///   - page: The page (0 indexed) to retrieve.
         public init(

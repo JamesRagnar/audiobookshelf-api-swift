@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct Series {
 
     /// The ID of the series.
@@ -119,7 +117,7 @@ public struct Series {
     /// - Note: Series Personalized - Added Attribute
     /// - Important: If present, will be single item in array. `LibraryItem` contained in Array to break circular
     /// reference cycle
-     public let firstBookUnread: [LibraryItem]?
+    public let firstBookUnread: [LibraryItem]?
 
 }
 

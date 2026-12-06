@@ -47,6 +47,8 @@ public struct BatchQuickMatchLibraryItems: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        case badRequest
+
         case forbidden
 
     }
@@ -54,6 +56,7 @@ public struct BatchQuickMatchLibraryItems: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
@@ -66,11 +69,23 @@ extension BatchQuickMatchLibraryItems {
 
         public let provider: String?
 
+        /// Legacy field ignored by the server. Use overrideDetails to replace metadata.
         public let overrideExistingMetadata: Bool?
 
-        public init(provider: String? = nil, overrideExistingMetadata: Bool? = nil) {
+        public let overrideCover: Bool?
+
+        public let overrideDetails: Bool?
+
+        public init(
+            provider: String? = nil,
+            overrideExistingMetadata: Bool? = nil,
+            overrideCover: Bool? = nil,
+            overrideDetails: Bool? = nil
+        ) {
             self.provider = provider
             self.overrideExistingMetadata = overrideExistingMetadata
+            self.overrideCover = overrideCover
+            self.overrideDetails = overrideDetails
         }
 
     }
