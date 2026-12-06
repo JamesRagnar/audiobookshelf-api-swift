@@ -19,6 +19,8 @@ public struct GetLibrarySeriesById: Interface {
 
             case progress
 
+            case rssfeed
+
         }
 
         public let method: RequestMethod = .get

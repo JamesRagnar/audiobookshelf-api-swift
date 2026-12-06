@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2026-07-27.
 //
 
-import Foundation
-
 /// Device details the server parsed out of an auth session's user agent string.
 ///
 /// Every field is omitted by the server when it could not be determined, and the whole object is null

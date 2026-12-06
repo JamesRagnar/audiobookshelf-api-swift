@@ -8,7 +8,7 @@
 import Foundation
 import RagnarNetworking
 
-/// Create a new API key for the current user.
+/// Creates an API key for the specified user. Requires an administrator.
 public struct CreateAPIKey: Interface {
 
     // MARK: Request
@@ -35,8 +35,7 @@ public struct CreateAPIKey: Interface {
         ///   - userId: Required owning user ID (wire key userId).
         ///   - isActive: Authentication-enabled flag. The true default is explicitly sent.
         ///     Omission by other clients means false.
-        ///   - expiresIn: Positive lifetime in seconds from creation; nil omits the key
-        ///     and creates a non-expiring key. This is not an epoch timestamp.
+        ///   - expiresIn: Lifetime in seconds from creation. Nil or zero creates a non-expiring key.
         public init(name: String, userId: String, isActive: Bool = true, expiresIn: Int? = nil) {
             self.body = Payload(name: name, userId: userId, isActive: isActive, expiresIn: expiresIn)
         }

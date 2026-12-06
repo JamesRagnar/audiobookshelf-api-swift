@@ -67,6 +67,15 @@ public struct SearchLibrary: Interface {
         /// The author results of the search.
         public let authors: [Author]?
 
+        /// Genre matches for either library media type.
+        public let genres: [TagSearchResult]?
+
+        /// Narrator matches for book libraries.
+        public let narrators: [NarratorSearchResult]?
+
+        /// Podcast episode matches, with the matched episode under libraryItem.recentEpisode.
+        public let episodes: [LibraryItemSearchResult]?
+
     }
 
     public enum AudiobookshelfError: Error, Sendable {
@@ -113,6 +122,14 @@ public extension SearchLibrary.Response {
         public let series: Series
 
         public let books: [LibraryItem]
+
+    }
+
+    struct NarratorSearchResult: Decodable, Sendable {
+
+        public let name: String
+
+        public let numBooks: Int
 
     }
 

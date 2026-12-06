@@ -44,10 +44,15 @@ struct ABSSocketSessionTests {
         let routedURL = try #require(URL(string: "http://example.com/audiobookshelf"))
 
         try await session.connect(to: rootURL, token: "first")
-        try await session.connect(to: routedURL, token: "second")
+        let routedClient = TestSocketClient()
+        let routedSession = ABSSocketSession(client: routedClient)
+        try await routedSession.connect(to: routedURL, token: "second")
 
-        #expect(await client.requestedEndpoints == [.server(rootURL), .server(routedURL)])
-        #expect(await client.connectionGenerations == 2)
+        #expect(await client.requestedEndpoints == [.server(rootURL)])
+        #expect(await routedClient.requestedEndpoints == [.server(routedURL)])
+        #expect(await client.connectionGenerations == 1)
+        await session.invalidate()
+        await routedSession.invalidate()
     }
 
     @Test("auth emits only after connected and init gates success")
@@ -118,7 +123,9 @@ struct ABSSocketSessionTests {
 
         try await session.connect(to: serverURL, token: "token-2")
 
-        #expect(try await client.emittedAuthTokens() == ["token-1", "token-2"])
+        #expect(try await client.emittedAuthTokens() == ["token-1"])
+        try await client.pushEvent(named: InitEvent.name, payload: InitPayload(userId: "user-1", username: "alice"))
+        try await waitForAuthTokens(["token-1", "token-2"], from: client)
         #expect(await client.connectionGenerations == 1)
     }
 
@@ -155,20 +162,20 @@ struct ABSSocketSessionTests {
         )
     }
 
-    @Test("switching servers starts a new connection generation")
-    func switchingServersStartsNewGeneration() async throws {
+    @Test("switching servers requires a fresh session")
+    func switchingServersRequiresFreshSession() async throws {
         let client = TestSocketClient()
         let session = ABSSocketSession(client: client)
         try await session.connect(
-            to: #require(URL(string: "https://one.example.com")),
-            token: "first"
+            to: #require(URL(string: "https://one.example.com")), token: "first"
         )
-        try await session.connect(
-            to: #require(URL(string: "https://two.example.com/base")),
-            token: "second"
-        )
-
-        #expect(await client.connectionGenerations == 2)
+        await #expect(throws: ABSSocketSession.LifecycleError.requiresNewSession) {
+            try await session.connect(
+                to: #require(URL(string: "https://two.example.com/base")), token: "second"
+            )
+        }
+        #expect(await client.connectionGenerations == 1)
+        await session.invalidate()
     }
 
 }
@@ -222,12 +229,17 @@ extension ABSSocketSessionTests {
         )
         await client.pushStatus(.connected)
         try await waitForAuthTokens(["token-1"], from: client)
+        try await client.pushEvent(named: InitEvent.name, payload: InitPayload(userId: "user-1", username: "alice"))
+        try await waitForAuthState(.authenticated(connectionID: 1, userID: "user-1", username: "alice"), from: session)
         await client.setEmitError(TestSocketClient.TestError.emitFailed)
 
         await #expect(throws: TestSocketClient.TestError.emitFailed) {
             try await session.updateToken("token-2")
         }
-        #expect(await currentAuthState(of: session) == .unauthenticated)
+        #expect(await client.disconnectCount == 1)
+        #expect(await currentAuthState(of: session) != .authenticated(
+            connectionID: 1, userID: "user-1", username: "alice"
+        ))
     }
 
     @Test("endpoint validation errors remain thrown")

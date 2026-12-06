@@ -41,7 +41,7 @@ public struct GetAuthor: Interface {
         ///   - authorID: The ID of the author.
         /// - include: A comma separated list of what to include with the author. The options are items and series.
         /// series will only have an effect if items are included.
-        ///   - libraryID: The ID of the library to filter included items from.
+        ///   - libraryID: Legacy query parameter. The server uses the author's library association to resolve items.
         public init(
             authorID: String,
             include: Set<Include>? = nil,
@@ -70,7 +70,7 @@ public struct GetAuthor: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// No author with provided ID exists.
+            /// The author does not exist or, on server 2.36.1+, belongs to an inaccessible library.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )

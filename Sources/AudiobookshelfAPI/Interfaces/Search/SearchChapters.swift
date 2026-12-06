@@ -8,7 +8,8 @@
 import Foundation
 import RagnarNetworking
 
-/// Search for chapters across library items.
+/// Fetch chapter data from Audnexus by ASIN.
+/// HTTP 200 may contain a provider payload or an error object with `error` and `stringKey`.
 public struct SearchChapters: Interface {
 
     // MARK: Request
@@ -27,47 +28,27 @@ public struct SearchChapters: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Search Chapters Request
-        ///
         /// - Parameters:
-        ///   - query: The search query.
-        ///   - libraryId: Limit search to specific library (optional).
-        public init(
-            query: String,
-            libraryId: String? = nil
-        ) {
-            var items: [URLQueryItem] = [URLQueryItem(name: "q", value: query)]
-            items.appendIfPresent("libraryId", libraryId)
+        ///   - asin: The Audible ASIN to look up.
+        ///   - region: Audible region. The server defaults to `us` and lowercases this value.
+        public init(asin: String, region: String? = nil) {
+            var items = [URLQueryItem(name: "asin", value: asin)]
+            items.appendIfPresent("region", region)
             self.queryItems = items
         }
     }
 
     // MARK: Response
 
+    /// The server forwards Audnexus JSON without imposing a chapter schema.
+    public typealias Response = JSONValue
+
     public enum AudiobookshelfError: Error, Sendable {
+        case internalServerError
     }
 
     public static let responses = ResponseContract<Response>(
-        success: .exact(200)
+        success: .exact(200),
+        failures: [.code(500, .error(AudiobookshelfError.internalServerError))]
     )
-}
-
-public extension SearchChapters {
-
-    struct Response: Decodable, Sendable, InterfaceResponse {
-
-        public let results: [ChapterResult]
-
-    }
-
-    struct ChapterResult: Decodable, Sendable {
-
-        public let libraryItem: LibraryItem
-
-        public let matchKey: String
-
-        public let matchText: String
-
-    }
-
 }

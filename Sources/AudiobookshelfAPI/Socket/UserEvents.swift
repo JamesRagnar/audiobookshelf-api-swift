@@ -5,7 +5,6 @@
 //  Created by James Harquail on 2024-12-12.
 //
 
-import Foundation
 import RagnarSocketIO
 
 /// A user is online. (Admin Only)
@@ -39,7 +38,8 @@ public struct UserAddedEvent: SocketEvent {
 
 }
 
-/// The authenticated user has been updated.
+/// A user payload was updated. Administrative writes may send a target user
+/// to the acting user's sockets; inspect the payload ID before associating it with an account.
 public struct UserUpdatedEvent: SocketEvent {
 
     public static let name = "user_updated"

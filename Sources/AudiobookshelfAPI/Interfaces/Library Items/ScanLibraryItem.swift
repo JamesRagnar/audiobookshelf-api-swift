@@ -46,6 +46,8 @@ public struct ScanLibraryItem: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        case internalServerError
+
         case notFound
 
         /// You do not have access to this library item, or you lack the required permission.
@@ -56,6 +58,7 @@ public struct ScanLibraryItem: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(500, .error(AudiobookshelfError.internalServerError)),
             .code(403, .error(AudiobookshelfError.forbidden)),
             .code(404, .error(AudiobookshelfError.notFound))
         ]

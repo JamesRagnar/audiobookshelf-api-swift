@@ -19,10 +19,11 @@ public struct EncodeLibraryItemM4B: Interface {
 
         public let path: String
 
-        public let queryItems: [URLQueryItem]? = nil
+        public let queryItems: [URLQueryItem]?
 
         public let headers: [String: String]? = nil
 
+        /// Retained for source compatibility; server options are read from the query.
         public typealias Body = Payload
 
         public let body: Body
@@ -36,6 +37,11 @@ public struct EncodeLibraryItemM4B: Interface {
             channels: Int? = nil
         ) {
             self.path = "/api/tools/item/\(itemId)/encode-m4b"
+            var queryItems: [URLQueryItem] = []
+            queryItems.appendIfPresent("bitrate", bitrate)
+            queryItems.appendIfPresent("codec", codec)
+            queryItems.appendIfPresent("channels", channels?.description)
+            self.queryItems = queryItems.isEmpty ? nil : queryItems
             self.body = Payload(
                 bitrate: bitrate,
                 codec: codec,

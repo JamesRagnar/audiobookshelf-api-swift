@@ -9,6 +9,10 @@ import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves all collections.
+/// Aggregate permission filtering differs from single-collection and mutation responses.
+/// At the inspected 2.38.0 implementation, an all-hidden collection is suppressed, but a
+/// partially visible collection can still contain its original book list. This wrapper preserves
+/// the returned wire representation; it does not apply consumer access policy.
 public struct GetAllCollections: Interface {
 
     // MARK: Request

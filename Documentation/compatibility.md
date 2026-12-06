@@ -1,6 +1,8 @@
 # Compatibility
 
-Supported server range: `>= 2.26.0` and `<= 2.38.x`.
+Supported stable server range: `>= 2.26.0` and `<= 2.38.x`.
+
+Audited prerelease: `3.0.0-beta` at [server commit fefdf5c2e77c](https://github.com/advplyr/audiobookshelf/tree/fefdf5c2e77c62c3b530e51d1dbe7e5db2a8418f). The evaluator recognizes this label. Beta builds can reuse the same version string; this source audit does not establish behavior for every deployment reporting that label. Later prereleases and stable 3.0.0 are outside this declaration. Validation comprised source tracing, client contract tests and Apple-platform builds, with no live v3 server integration run.
 
 `ServerCompatibility` evaluates the overall range. It does not gate individual members, so check the
 server version before using anything listed below.
@@ -151,8 +153,8 @@ Changed.
 - `UpdatePassword` destroys the user's other authentication sessions. Pass `refreshToken` to keep the
   calling session alive and receive rotated tokens; otherwise the caller is logged out too.
 - Refresh tokens no longer authenticate REST or socket requests. Use access tokens.
-- The refresh token grace period is 10 minutes, up from 1. Retrying a refresh with a superseded token
-  returns the already-rotated pair instead of failing.
+- The refresh token grace period defaults to 10 minutes, up from 1, and is configurable. Retrying a refresh with a superseded token
+  returns the current refresh token and issues a fresh access token instead of failing.
 - Expanded library item JSON is now a superset of minified. `LibraryItem.numFiles`, `Book.numTracks`,
   `Book.numAudioFiles`, `Book.numChapters`, `Book.ebookFormat`, `Podcast.numEpisodes` and
   `Podcast.size` are populated on expanded responses and `item_updated` payloads, where they were
@@ -168,9 +170,15 @@ Changed.
 | --- | --- |
 | `GetSearchProviders` | Endpoint does not exist |
 
+## Authentication Response Absence
+
+Login and refresh return a nullable `userDefaultLibraryId` throughout the maintained range when no library is accessible. Their Swift `userDefaultLibraryID` properties are optional. Callers that previously required a `String` must handle this case explicitly.
+
+Refresh-token rotation and retry grace differ by version. Previous-token grace starts at 2.35.0 with a one-minute window. From 2.36.0 the window is configurable, defaulting to ten minutes. Keep token values opaque and let the server determine validity; logout's current/previous-token matching is not the refresh endpoint's grace policy.
+
 ## Runtime Evaluation
 
-Use `ServerCompatibility` with the server version returned by `CheckServerStatus`.
+Use `ServerCompatibility` with the server version returned by `CheckServerStatus`. The evaluator accepts unsigned, unpadded `MAJOR.MINOR.PATCH` stable releases. The explicitly audited `3.0.0-beta` label is also supported. Other prerelease and build suffixes return `.unknownVersionFormat`; this result does not establish their incompatibility. The stable range remains 2.26.0...2.38.x. Check operation-specific version requirements separately.
 
 ```swift
 import AudiobookshelfAPI
@@ -186,3 +194,33 @@ case .unknownVersionFormat:
     // Version string could not be parsed
 }
 ```
+
+
+## Swift API Corrections
+
+Existing initializers are retained where they can express a valid request. These source changes preserve actual server states rather than inventing IDs, names or empty collections:
+
+| Surface | Caller migration |
+| --- | --- |
+| Login/RefreshToken `userDefaultLibraryID`; Backup `key`/`serverVersion`; Author `name`; ExternalBookSearchResult `title`; RSSFeedMetadata `title` | Handle nil for valid absent server values. |
+| DeviceInfo `id`, `deviceId`, `clientName`; Device `userId`, `ipAddress`, `deviceName`, `clientName` | Handle missing historical or nullable device data. Numeric historical SDK versions normalize to strings. |
+| RSSFeedEpisode `explicit` | Use `Bool?` directly instead of parsing a text flag. Enclosure `size` is exposed separately from parsed-feed `length`. |
+| ServerSettings/UpdateServerSettings `maxBackupSize` | Use `Double` for fractional gigabytes; convert existing Int variables explicitly. |
+| SearchCovers | Initialize with title/author/provider/podcast parameters; consume optional URL-string results. The old query/ASIN shape did not match the route. |
+| SearchChapters | Initialize with ASIN/region; response is `JSONValue` preserving provider JSON and the server's HTTP-200 error object. It is not library chapter search. |
+| SearchExternalPodcasts | Handle a nil result for a null search response. |
+| SearchPodcastEpisode | Each match wraps its feed episode as `match.episode`. |
+| CoverSearchResult | Consume `covers` and `total`; the first-cover convenience is optional. Error request IDs/provider messages can be absent. |
+| GetLibraryStats | Handle absent podcast author aggregates, nullable item titles/durations and Double durations. |
+| RemoveLibraryMetadataFiles `removed` | Handle absence when the server reports no matching metadata files. |
+| GetLibrarySeries pagination | Pass an explicit limit/page when a bounded page is wanted; omitted values now use server defaults. |
+| GetNotificationData.NotificationEvent `testData` | Read `JSONValue` entries, including numeric examples. |
+| GetUserListeningStats `items` | Consume `ListenedItem` aggregate objects instead of scalar numbers. |
+| PurgeCacheAll | Compatibility alias for PurgeCache; its 403 handling now matches the canonical interface. Formerly distinct request-type overloads may need consolidation. |
+| GetAllSessions 401 | Refreshing clients now replay ordinary bearer challenges. A terminal 401 is a generic response error; the old enum member is retained. |
+| PlaylistBatchAddItems body | The body is an object with `items`, matching the server; ordinary initializer call sites are preserved. |
+| ABSSocketSession | Credential changes are serialized. Replace the client/session before changing accounts or an authenticated server context. Account mismatch is a lifecycle failure. |
+
+Typed endpoint error enums gained cases for verified validation/access failures. Exhaustive switches may require corresponding cases. Generic rate-limit and server failures continue preserving their status, bytes and headers through RagnarNetworking.
+
+Use explicit partial-write payloads, such as `UpdateAuthor.Request(authorId:update:)`, `UpdateCollection.Request(collectionID:update:)`, and `UpdateEmailSettings.Request(update:)`, when omission must differ from JSON null. The earlier convenience initializers continue omitting nil fields.

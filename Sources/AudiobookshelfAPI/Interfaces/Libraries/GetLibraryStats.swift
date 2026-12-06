@@ -43,14 +43,14 @@ public struct GetLibraryStats: Interface {
         /// The total amount of library items in the library.
         public let totalItems: Int
 
-        /// The total amount of authors in the library.
-        public let totalAuthors: Int
+        /// The total amount of authors. Omitted for podcast libraries.
+        public let totalAuthors: Int?
 
         /// The total amount of genres in the library.
         public let totalGenres: Int
 
         /// The total duration (in seconds) of all items in the library.
-        public let totalDuration: Float
+        public let totalDuration: Double
 
         /// The items with the longest durations in the library.
         public let longestItems: [LibraryItemDurationStats]
@@ -64,8 +64,8 @@ public struct GetLibraryStats: Interface {
         /// The items with the largest size in the library.
         public let largestItems: [LibraryItemSizeStats]
 
-        /// The authors in the library.
-        public let authorsWithCount: [AuthorStats]
+        /// The authors in the library. Omitted for podcast libraries.
+        public let authorsWithCount: [AuthorStats]?
 
         /// The genres in the library.
         public let genresWithCount: [GenreStats]
@@ -104,10 +104,10 @@ public extension GetLibraryStats.Response {
         public let id: String
 
         /// The title of the library item.
-        public let title: String
+        public let title: String?
 
         /// The duration (in seconds) of the library item.
-        public let duration: Float
+        public let duration: Double?
 
     }
 
@@ -117,7 +117,7 @@ public extension GetLibraryStats.Response {
         public let id: String
 
         /// The title of the library item.
-        public let title: String
+        public let title: String?
 
         /// The size (in bytes) of the library item.
         public let size: Int

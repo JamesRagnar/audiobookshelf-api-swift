@@ -61,7 +61,8 @@ public extension GetUserListeningStats {
 
         public let totalTime: Double
 
-        public let items: [String: Double]
+        /// Item aggregates use the same producer as the current-user statistics endpoint.
+        public let items: [String: GetYourListeningStats.Response.ListenedItem]
 
         public let days: [String: Double]
 

@@ -9,6 +9,7 @@ import Foundation
 import RagnarNetworking
 
 /// This endpoint logs out a client from the server.
+/// The server can return success even when the refresh token matches no session.
 public struct Logout: Interface {
 
     // MARK: Request
@@ -30,7 +31,8 @@ public struct Logout: Interface {
         /// Logout Request
         ///
         /// - Parameters:
-        ///   - refreshToken: The JWT refresh token.
+        ///   - refreshToken: The JWT refresh token. An existing refresh token cookie
+        ///     takes precedence over this header.
         ///   - allDevices: Whether to destroy every authentication session belonging to the user rather
         ///     than only the one this refresh token identifies. Requires server `>= 2.36.0`; older
         ///     servers ignore the parameter and log out the current session only.

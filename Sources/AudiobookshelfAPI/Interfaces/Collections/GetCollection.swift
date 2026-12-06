@@ -37,7 +37,7 @@ public struct GetCollection: Interface {
         ///
         /// - Parameters:
         ///   - collectionID: The ID of the collection.
-        ///   - include: A comma separated list of what to include with the library item.
+        ///   - include: Optional data to include with the collection.
         public init(
             collectionID: String,
             include: Set<Include>? = nil
@@ -64,7 +64,7 @@ public struct GetCollection: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// No collection with the specified ID exists.
+            /// The collection is missing or inaccessible, or no books are visible to the caller.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )

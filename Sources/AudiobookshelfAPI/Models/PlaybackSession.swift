@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct PlaybackSession {
 
     /// The ID of the playback session.
@@ -36,11 +34,11 @@ public struct PlaybackSession {
     /// If the library item is a book, the chapters it contains.
     public let chapters: [BookChapter]?
 
-    /// Optional wire displayTitle: playing-item title across the maintained 2.26.0...2.37.x range.
+    /// Optional wire displayTitle: playing-item title across the maintained 2.26.0+ range.
     /// Missing/null decodes as nil in direct-play and transcoded sessions; strings, including empty, are preserved.
     public let displayTitle: String?
 
-    /// Optional wire displayAuthor: playing-item author across the maintained 2.26.0...2.37.x range.
+    /// Optional wire displayAuthor: playing-item author across the maintained 2.26.0+ range.
     /// Missing/null decodes as nil in direct-play and transcoded sessions; strings, including empty, are preserved.
     public let displayAuthor: String?
 

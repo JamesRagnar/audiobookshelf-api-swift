@@ -9,12 +9,12 @@ struct ServerCompatibilityTests {
     @Test(arguments: ["2.26.0", "2.26.9", "2.29.99", "2.30.0", "2.33.0", "2.33.2", "2.34.0", "2.34.99",
                       "2.35.0", "2.35.1",
                       "2.35.99", "2.36.0", "2.36.1", "2.36.99", "2.37.0", "2.37.1", "2.37.2", "2.37.99",
-                      "2.38.0", "2.38.99"])
+                      "2.38.0", "2.38.99", "3.0.0-beta"])
     func supportedVersionsReturnSupported(version: String) {
         #expect(ServerCompatibility.evaluate(serverVersion: version) == .supported)
     }
 
-    @Test(arguments: ["2.26.0", "2.35.1", "2.36.0", "2.36.1", "2.37.2", "2.38.0"])
+    @Test(arguments: ["2.26.0", "2.35.1", "2.36.0", "2.36.1", "2.37.2", "2.38.0", "3.0.0-beta"])
     func isSupportedReturnsTrueForSupportedVersions(version: String) {
         #expect(ServerCompatibility.isSupported(serverVersion: version) == true)
     }
@@ -45,9 +45,12 @@ struct ServerCompatibilityTests {
 
     // MARK: Unknown format
 
-    @Test(arguments: ["", "abc", "2.33", "2.33.x", "not-a-version", "2.33.0.0", "v2.33.0", "2.33.0-beta.1"])
+    @Test(arguments: ["", "abc", "2.33", "2.33.x", "not-a-version", "2.33.0.0", "v2.33.0",
+                      "2.33.0-beta.1", "3.0.0-beta.1", "2.38.0+build.1", "02.38.0", "2.038.0", "2.38.00",
+                      "+2.38.0", "2.+38.0", "2.38.+0", "2.38.-0", "2.27.-1", "2.38.0 ", "２.38.0"])
     func unrecognizedStringsReturnUnknownVersionFormat(version: String) {
         #expect(ServerCompatibility.evaluate(serverVersion: version) == .unknownVersionFormat)
+        #expect(ServerCompatibility.isSupported(serverVersion: version) == false)
     }
 
     @Test

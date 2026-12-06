@@ -52,7 +52,7 @@ public struct CheckServerStatus: Interface {
         public let authMethods: [String]
 
         /// Additional form-level auth configuration supplied by the server.
-        /// - Note: Present on server `>= 2.31.0`. Nil on older servers.
+        /// Present throughout the maintained server range. Missing or null decodes as nil.
         public let authFormData: AuthFormData?
 
         /// The server's config path. Will only exist if `isInit` is false.
@@ -78,13 +78,13 @@ public struct CheckServerStatus: Interface {
 
     public struct AuthFormData: Decodable, Sendable {
 
-        /// A custom message displayed on the login screen, if set.
+        /// The login message. Unset values are null before 2.33.0 and normally empty thereafter.
         public let authLoginCustomMessage: String?
 
-        /// The label text for the OpenID Connect sign-in button, if OpenID is enabled.
+        /// The OpenID button label. Omitted when OpenID is disabled; it may also be explicitly null.
         public let authOpenIDButtonText: String?
 
-        /// Whether the OpenID flow should launch automatically without user interaction.
+        /// Whether OpenID launches automatically. Omitted when OpenID is disabled.
         public let authOpenIDAutoLaunch: Bool?
 
     }

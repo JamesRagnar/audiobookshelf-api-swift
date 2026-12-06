@@ -48,15 +48,20 @@ public struct UpdateEmailSettings: Interface {
             fromAddress: String? = nil,
             testAddress: String? = nil
         ) {
-            self.body = Payload(
-                host: host,
-                port: port,
+            self.init(update: Payload(
+                host: host.map { .value($0) },
+                port: port.map { .value($0) },
                 secure: secure,
-                user: user,
-                pass: pass,
-                fromAddress: fromAddress,
-                testAddress: testAddress
-            )
+                user: user.map { .value($0) },
+                pass: pass.map { .value($0) },
+                fromAddress: fromAddress.map { .value($0) },
+                testAddress: testAddress.map { .value($0) }
+            ))
+        }
+
+        /// Updates selected settings, including values that should be explicitly cleared.
+        public init(update: Payload) {
+            self.body = update
         }
 
     }
@@ -91,19 +96,43 @@ public extension UpdateEmailSettings.Request {
 
     struct Payload: RequestBody, Encodable, Sendable {
 
-        let host: String?
+        let host: NullableUpdate<String>?
 
-        let port: Int?
+        let port: NullableUpdate<Int>?
 
         let secure: Bool?
 
-        let user: String?
+        let rejectUnauthorized: Bool?
 
-        let pass: String?
+        let user: NullableUpdate<String>?
 
-        let fromAddress: String?
+        let pass: NullableUpdate<String>?
 
-        let testAddress: String?
+        let fromAddress: NullableUpdate<String>?
+
+        let testAddress: NullableUpdate<String>?
+
+        /// Omits unchanged settings. Use `.null` to clear a nullable string or reset
+        /// the SMTP port to the server default of 465.
+        public init(
+            host: NullableUpdate<String>? = nil,
+            port: NullableUpdate<Int>? = nil,
+            secure: Bool? = nil,
+            rejectUnauthorized: Bool? = nil,
+            user: NullableUpdate<String>? = nil,
+            pass: NullableUpdate<String>? = nil,
+            fromAddress: NullableUpdate<String>? = nil,
+            testAddress: NullableUpdate<String>? = nil
+        ) {
+            self.host = host
+            self.port = port
+            self.secure = secure
+            self.rejectUnauthorized = rejectUnauthorized
+            self.user = user
+            self.pass = pass
+            self.fromAddress = fromAddress
+            self.testAddress = testAddress
+        }
 
     }
 

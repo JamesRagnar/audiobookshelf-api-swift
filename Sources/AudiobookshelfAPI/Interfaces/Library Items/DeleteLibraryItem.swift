@@ -9,6 +9,7 @@ import Foundation
 import RagnarNetworking
 
 /// Delete a library item.
+/// `hardDelete` also removes its files; omission preserves files.
 public struct DeleteLibraryItem: Interface {
 
     // MARK: Request
@@ -19,7 +20,7 @@ public struct DeleteLibraryItem: Interface {
 
         public let path: String
 
-        public let queryItems: [URLQueryItem]? = nil
+        public let queryItems: [URLQueryItem]?
 
         public let headers: [String: String]? = nil
 
@@ -30,8 +31,9 @@ public struct DeleteLibraryItem: Interface {
         /// Delete Library Item Request
         ///
         /// - Parameter itemId: The ID of the library item to delete.
-        public init(itemId: String) {
+        public init(itemId: String, hardDelete: Bool? = nil) {
             self.path = "/api/items/\(itemId)"
+            self.queryItems = hardDelete.map { [URLQueryItem(name: "hard", value: $0 ? "1" : "0")] }
         }
 
     }

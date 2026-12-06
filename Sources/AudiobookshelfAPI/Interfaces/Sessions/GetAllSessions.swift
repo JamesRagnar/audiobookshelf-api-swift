@@ -8,7 +8,7 @@
 import Foundation
 import RagnarNetworking
 
-/// This endpoint retrieves all playback sessions for the authenticated user.
+/// Retrieves playback sessions across users. Requires an authenticated administrator.
 public struct GetAllSessions: Interface {
 
     // MARK: Request
@@ -98,6 +98,7 @@ public struct GetAllSessions: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        /// Retained for source compatibility. This interface no longer maps HTTP 401 to this case.
         case unauthorized
 
         /// Returned instead of 403 when the user is not an admin.
@@ -108,8 +109,6 @@ public struct GetAllSessions: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// Unauthorized
-            .code(401, .error(AudiobookshelfError.unauthorized)),
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )

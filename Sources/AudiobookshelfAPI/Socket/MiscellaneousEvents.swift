@@ -5,7 +5,6 @@
 //  Created by James Harquail on 2024-12-11.
 //
 
-import Foundation
 import RagnarSocketIO
 
 /// Successfully authenticated the socket. Response to the `auth` client event.

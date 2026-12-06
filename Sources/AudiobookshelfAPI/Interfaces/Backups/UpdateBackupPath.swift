@@ -67,6 +67,10 @@ public extension UpdateBackupPath.Request {
 
         let backupPath: String
 
+        private enum CodingKeys: String, CodingKey {
+            case backupPath = "path"
+        }
+
     }
 
 }

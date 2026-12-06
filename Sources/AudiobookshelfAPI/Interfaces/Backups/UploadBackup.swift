@@ -40,7 +40,7 @@ public struct UploadBackup: Interface {
         /// Creates a complete single-part multipart write on 2.26.0+.
         /// - Parameters:
         ///   - backupFile: Required nonempty exact file bytes.
-        ///   - filename: Required safe filename ending in lowercase .audiobookshelf.
+        ///   - filename: Required safe filename with a lowercase .audiobookshelf extension.
         ///   - mimeType: Required part MIME type; must not contain parameters or header controls.
         public init(
             backupFile: Data,
@@ -61,7 +61,8 @@ public struct UploadBackup: Interface {
         ) throws {
             guard !backupFile.isEmpty else { throw ValidationError.emptyFileData }
             guard MultipartValidation.isValidFilename(filename),
-                  filename.hasSuffix(".audiobookshelf")
+                  filename.hasSuffix(".audiobookshelf"),
+                  filename != ".audiobookshelf"
             else { throw ValidationError.invalidFilename }
             guard MultipartValidation.isValidMIMEType(mimeType) else { throw ValidationError.invalidMIMEType }
             let multipart: MultipartUploadBody

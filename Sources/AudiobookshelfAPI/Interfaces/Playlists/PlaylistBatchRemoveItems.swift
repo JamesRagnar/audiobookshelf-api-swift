@@ -52,7 +52,7 @@ public struct PlaylistBatchRemoveItems: Interface {
         ///
         /// - Parameters:
         ///   - playlistID: The ID of the playlist.
-        ///   - items: The items to remove from the playlist.
+        ///   - items: The nonempty list of items to remove. Items absent from the playlist are ignored.
         public init(
             playlistID: String,
             items: [Item]
@@ -82,13 +82,12 @@ public struct PlaylistBatchRemoveItems: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// One or more of the provided items does not have a libraryItemId.
+            /// The item list is empty or invalid.
             .code(400, .error(AudiobookshelfError.badRequest)),
             /// The playlist does not belong to the authenticated user.
             .code(403, .error(AudiobookshelfError.forbidden)),
             /// No playlist with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound)),
-            /// The provided items array was empty or did not exist.
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )

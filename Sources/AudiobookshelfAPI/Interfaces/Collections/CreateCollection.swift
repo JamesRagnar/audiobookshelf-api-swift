@@ -13,7 +13,7 @@ import RagnarNetworking
 /// On server 2.38.0+, results are filtered for the requesting user's tag and explicit-content permissions.
 /// A successful mutation can return JSON `null` when a nonempty collection has no visible books.
 /// This decodes to nil and does not mean the mutation failed. A partially visible collection contains
-/// only visible books. A genuinely empty collection returns an object with an empty books array.
+/// only visible books. The server requires at least one valid book library item at creation.
 public struct CreateCollection: Interface {
 
     // MARK: Request
@@ -35,12 +35,12 @@ public struct CreateCollection: Interface {
         public let authentication: AuthenticationScheme? = .bearer
 
         /// Create Collection Request
-        /// 
+        ///
         /// - Parameters:
         ///   - libraryID: The ID of the library the collection belongs to.
         ///   - name: The name of the collection.
         ///   - description: The collection's description.
-        ///   - books: The IDs of book library items that are in the collection.
+        ///   - books: The IDs of book library items to add. The server requires a nonempty list.
         public init(
             libraryID: String,
             name: String,
@@ -65,6 +65,8 @@ public struct CreateCollection: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        case badRequest
+
         case forbidden
 
         case internalError
@@ -74,9 +76,11 @@ public struct CreateCollection: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// A user with update permissions is required to create collections.
+            /// Missing or invalid collection data or books.
+            .code(400, .error(AudiobookshelfError.badRequest)),
+            /// Update permission and library access are required.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// libraryId and name are required parameters.
+            /// The server could not commit the collection.
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
@@ -94,6 +98,13 @@ public extension CreateCollection.Request {
         let description: String?
 
         let books: [String]?
+
+        private enum CodingKeys: String, CodingKey {
+            case libraryID = "libraryId"
+            case name
+            case description
+            case books
+        }
 
     }
 

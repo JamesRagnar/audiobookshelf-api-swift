@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2026-02-06.
 //
 
-import Foundation
-
 public enum JSONValue: Decodable, Sendable {
 
     case object([String: JSONValue])

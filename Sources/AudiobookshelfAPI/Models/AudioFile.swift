@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct AudioFile {
 
     /// The index of the audio file.
@@ -34,7 +32,7 @@ public struct AudioFile {
     /// The track number of the audio file as determined from the file's name. Will be null if unknown.
     public let trackNumFromFilename: Int?
 
-    /// The track number of the audio file as determined from the file's name. Will be null if unknown.
+    /// The disc number of the audio file as determined from the file's name. Will be null if unknown.
     public let discNumFromFilename: Int?
 
     /// Whether the audio file has been manually verified by a user.

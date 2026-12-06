@@ -143,7 +143,7 @@ public extension GetPersonalizedLibrary {
 
     enum Entity: Decodable, Sendable {
 
-        var id: String {
+        public var id: String {
             switch self {
             case .libraryItem(let item):
                 return item.id

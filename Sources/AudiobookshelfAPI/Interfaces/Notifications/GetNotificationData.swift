@@ -73,7 +73,8 @@ public extension GetNotificationData {
 
         public let defaults: NotificationDefaults
 
-        public let testData: [String: String]
+        /// Server examples contain both strings and numeric failure counts.
+        public let testData: [String: JSONValue]
 
     }
 

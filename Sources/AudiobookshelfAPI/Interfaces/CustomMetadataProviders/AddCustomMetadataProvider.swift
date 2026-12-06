@@ -29,13 +29,33 @@ public struct AddCustomMetadataProvider: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Use the overload that accepts a media type for server requests. This initializer
+        /// omits the required mediaType field, which the server rejects.
         public init(
             name: String,
             url: String
         ) {
             self.body = Payload(
                 name: name,
-                url: url
+                url: url,
+                mediaType: nil,
+                authHeaderValue: nil
+            )
+        }
+
+        /// Registers the provider for a media type. The server currently discovers custom
+        /// providers for books.
+        public init(
+            name: String,
+            url: String,
+            mediaType: LibraryItem.MediaType,
+            authHeaderValue: String? = nil
+        ) {
+            self.body = Payload(
+                name: name,
+                url: url,
+                mediaType: mediaType.rawValue,
+                authHeaderValue: authHeaderValue
             )
         }
 
@@ -75,6 +95,10 @@ public extension AddCustomMetadataProvider.Request {
         let name: String
 
         let url: String
+
+        let mediaType: String?
+
+        let authHeaderValue: String?
 
     }
 

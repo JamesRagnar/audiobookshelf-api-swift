@@ -15,7 +15,10 @@ struct GetLibrarySeriesTests {
 
     @Test
     func responseDecodesRequiredPaginationFields() throws {
-        let body = Data(#"{"results":[],"total":0,"limit":100,"page":0,"sortBy":"name","sortDesc":false,"filterBy":null,"minified":false,"include":""}"#.utf8)
+        let body = Data(#"""
+        {"results":[],"total":0,"limit":100,"page":0,"sortBy":"name","sortDesc":false,
+        "filterBy":null,"minified":false,"include":""}
+        """#.utf8)
         let response = try GetLibrarySeries.handle((data: body, response: makeResponse()))
 
         #expect(response.results.isEmpty)

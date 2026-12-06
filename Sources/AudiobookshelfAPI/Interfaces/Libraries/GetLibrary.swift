@@ -35,10 +35,10 @@ public struct GetLibrary: Interface {
         ///
         /// - Parameters:
         ///   - libraryID: The ID of the library to retrieve.
-        ///   - include: A comma separated list of what to include with the library item.
+        ///   - include: Additional library data to include.
         public init(
             libraryID: String,
-            include: Set<Include>?
+            include: Set<Include>? = nil
         ) {
             self.path = "/api/libraries/\(libraryID)"
 
@@ -75,7 +75,7 @@ public struct GetLibrary: Interface {
         /// You do not have access to this library.
         case forbidden
 
-        ///
+        /// The library does not exist.
         case notFound
 
     }

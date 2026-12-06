@@ -7,7 +7,10 @@ struct GetLibraryItemsResponseTests {
 
     @Test
     func responseDecodesRequiredPaginationAndOptions() throws {
-        let body = Data(#"{"results":[],"total":0,"limit":0,"page":0,"sortBy":null,"sortDesc":false,"filterBy":null,"mediaType":"book","minified":false,"collapseseries":false,"include":""}"#.utf8)
+        let body = Data(#"""
+        {"results":[],"total":0,"limit":0,"page":0,"sortBy":null,"sortDesc":false,"filterBy":null,
+        "mediaType":"book","minified":false,"collapseseries":false,"include":""}
+        """#.utf8)
         let response = try GetLibraryItems.handle((data: body, response: makeResponse()))
 
         #expect(response.results.isEmpty)

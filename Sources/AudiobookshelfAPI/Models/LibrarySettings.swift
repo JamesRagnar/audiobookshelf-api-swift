@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct LibrarySettings {
 
     /// Whether the library should use square book covers. Must be 0 (for false) or 1 (for true).

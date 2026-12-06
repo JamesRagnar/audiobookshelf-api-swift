@@ -47,6 +47,8 @@ public struct GetEbookFile: Interface {
     public typealias Response = Data
 
     public enum AudiobookshelfError: Error, Sendable {
+
+        case internalServerError
         case badRequest
         case notFound
         /// You do not have access to this library item, or you lack the required permission.
@@ -58,6 +60,7 @@ public struct GetEbookFile: Interface {
         success: .exact(200),
         additionalSuccesses: [.exact(204)],
         failures: [
+            .code(500, .error(AudiobookshelfError.internalServerError)),
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
             .code(404, .error(AudiobookshelfError.notFound))

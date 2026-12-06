@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct ServerSettings {
 
     /// The ID of the server settings.
@@ -36,7 +34,7 @@ public struct ServerSettings {
     public let storeCoverWithItem: Bool
 
     /// Whether to store metadata files in the library item's folder. By default, metadata files are stored in
-    /// /metadata/items. Uses the .abs file extension.
+    /// /metadata/items. Uses the .json file extension.
     public let storeMetadataWithItem: Bool
 
     /// Supported servers normalize this persisted setting to `json`.
@@ -93,14 +91,14 @@ public struct ServerSettings {
     /// The cron expression for when to do automatic backups.
     public let backupSchedule: String?
 
-    /// The maximum number of days to keep backups.
+    /// Legacy backup retention field, omitted by maintained server serializers.
     public let backupMaxKeepDays: Int?
 
     /// The number of backups to keep.
     public let backupsToKeep: Int
 
-    /// The maximum backup size (in GB) before they fail, a safeguard against misconfiguration.
-    public let maxBackupSize: Int
+    /// The maximum backup size in decimal GB, including fractional values; zero disables the limit.
+    public let maxBackupSize: Double
 
     /// The number of daily logs to keep.
     public let loggerDailyLogsToKeep: Int
@@ -258,7 +256,7 @@ extension ServerSettings: Decodable {
 
         backupMaxKeepDays = try container.decodeIfPresent(Int.self, forKey: .backupMaxKeepDays)
         backupsToKeep = try container.decode(Int.self, forKey: .backupsToKeep)
-        maxBackupSize = try container.decode(Int.self, forKey: .maxBackupSize)
+        maxBackupSize = try container.decode(Double.self, forKey: .maxBackupSize)
         loggerDailyLogsToKeep = try container.decode(Int.self, forKey: .loggerDailyLogsToKeep)
         loggerScannerLogsToKeep = try container.decode(Int.self, forKey: .loggerScannerLogsToKeep)
         homeBookshelfView = try container.decode(Int.self, forKey: .homeBookshelfView)

@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct Stream {
 
     /// The ID of the stream. It will be the same as the ID of the playback session that the stream is for.

@@ -38,8 +38,7 @@ public struct GetLibraryCollections: Interface {
         /// - Parameters:
         ///   - libraryID: The ID of the library.
         ///   - limit: Limit the number of returned results per page. If 0, no limit will be applied.
-        /// - page: The page number (0 indexed) to request. If there is no limit applied, then page will have no effect
-        /// and all results will be returned.
+        ///   - page: Zero-based page; ignored when no limit applies.
         ///   - minified: Whether to request minified objects.
         ///   - include: A comma separated list of what to include with the library items.
         public init(
@@ -66,7 +65,7 @@ public struct GetLibraryCollections: Interface {
     public struct Response: Decodable, Sendable, InterfaceResponse {
 
         /// The requested collections.
-        /// If minified is true, the library items contained in the collections will be Library Item Minified.
+        /// The server echoes minified but always returns expanded collection serialization.
         /// If rssfeed was requested, an RSS Feed Minified object or null as rssFeed, the collection's RSS feed if it
         /// has one open, will be added to the collections.
         public let results: [Collection]
