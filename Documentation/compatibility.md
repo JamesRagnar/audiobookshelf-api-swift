@@ -142,7 +142,7 @@ Added. On older servers the endpoint does not exist unless noted.
 | `GetAllMediaProgress` | Read `GetYourUser` instead |
 | `GetYourBookmarks` | Read `GetYourUser` instead |
 | `GetYourBookmarksForLibraryItem` | Unavailable |
-| `UpdatePassword(refreshToken:)` | Header ignored; `Response.user` is nil and the caller is logged out |
+| `UpdatePassword(refreshToken:)` | Header ignored; `Response.user` is nil and existing authentication sessions remain valid |
 | `Logout(allDevices:)` | Parameter ignored; only the current session is logged out |
 | `ServerSettings.timeZone` | Null |
 | `UpdatePodcastEpisode` `enclosure` | Field ignored |
@@ -150,8 +150,10 @@ Added. On older servers the endpoint does not exist unless noted.
 
 Changed.
 
-- `UpdatePassword` destroys the user's other authentication sessions. Pass `refreshToken` to keep the
-  calling session alive and receive rotated tokens; otherwise the caller is logged out too.
+- `UpdatePassword` destroys the user's other authentication sessions. A matching refresh cookie or
+  `refreshToken` header keeps one session alive; the cookie takes precedence. The header also requests
+  rotated tokens in the JSON response. Without it, a cookie-only rotation returns status text and
+  `Response.user` is nil. If neither credential matches a session, all sessions are invalidated.
 - Refresh tokens no longer authenticate REST or socket requests. Use access tokens.
 - The refresh token grace period defaults to 10 minutes, up from 1, and is configurable. Retrying a refresh with a superseded token
   returns the current refresh token and issues a fresh access token instead of failing.
@@ -211,7 +213,7 @@ Existing initializers are retained where they can express a valid request. These
 | SearchExternalPodcasts | Handle a nil result for a null search response. |
 | SearchPodcastEpisode | Each match wraps its feed episode as `match.episode`. |
 | CoverSearchResult | Consume `covers` and `total`; the first-cover convenience is optional. Error request IDs/provider messages can be absent. |
-| GetLibraryStats | Handle absent podcast author aggregates, nullable item titles/durations and Double durations. |
+| GetLibraryStats | Handle absent podcast author aggregates, nullable author names and item titles/durations, and Double durations. |
 | RemoveLibraryMetadataFiles `removed` | Handle absence when the server reports no matching metadata files. |
 | GetLibrarySeries pagination | Pass an explicit limit/page when a bounded page is wanted; omitted values now use server defaults. |
 | GetNotificationData.NotificationEvent `testData` | Read `JSONValue` entries, including numeric examples. |

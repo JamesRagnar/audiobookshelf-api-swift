@@ -162,6 +162,26 @@ struct ContentAuditRegressionTests {
         #expect(response.longestItems.first?.duration == nil)
     }
 
+    @Test("Book statistics preserve authors whose names were cleared")
+    func bookStatisticsWithClearedAuthorName() throws {
+        // AuthorController.update accepts null; authorFilters.getAuthorsWithCount forwards it unchanged.
+        let json = #"""
+        {"totalItems":2,"totalAuthors":2,"totalGenres":0,"totalDuration":120.5,"numAudioTracks":2,
+        "totalSize":1000,"longestItems":[],"largestItems":[],"genresWithCount":[],
+        "authorsWithCount":[{"id":"cleared-author","name":null,"count":1},
+        {"id":"named-author","name":"Author","count":1}]}
+        """#
+        let response = try MaintainedContractFixtures.response(GetLibraryStats.self, json)
+        let authors = try #require(response.authorsWithCount)
+
+        #expect(response.totalAuthors == 2)
+        #expect(authors.count == 2)
+        #expect(authors[0].id == "cleared-author")
+        #expect(authors[0].name == nil)
+        #expect(authors[0].count == 1)
+        #expect(authors[1].name == "Author")
+    }
+
     @Test("Metadata removal omits removed when no files match")
     func metadataRemovalNoMatches() throws {
         let response = try JSONDecoder().decode(

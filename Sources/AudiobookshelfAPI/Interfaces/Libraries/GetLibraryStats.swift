@@ -129,8 +129,8 @@ public extension GetLibraryStats.Response {
         /// The ID of the author.
         public let id: String
 
-        /// The title of the author.
-        public let name: String
+        /// The author's name. Null when cleared through the author update endpoint.
+        public let name: String?
 
         /// The number of books by the author in the library.
         public let count: Int
