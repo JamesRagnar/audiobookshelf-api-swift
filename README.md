@@ -26,7 +26,7 @@
 
 ## Supported Server Range
 
-**Supported stable range: `audiobookshelf` `>= 2.26.0` and `<= 2.38.x`**
+**Supported stable range: `audiobookshelf` `>= 2.26.0` and `<= 2.39.x`**
 
 The audited `3.0.0-beta` prerelease is also recognized. See the compatibility guide for the exact server source pin and the limitation of reused beta labels.
 

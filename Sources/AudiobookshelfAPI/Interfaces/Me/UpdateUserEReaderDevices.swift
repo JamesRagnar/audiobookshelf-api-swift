@@ -11,7 +11,7 @@ import RagnarNetworking
 /// Update the authenticated user's e-reader devices for sending ebooks.
 /// User-scoped updates require `availabilityOption` to be `specificUsers` and
 /// `users` to contain exactly the authenticated user's ID.
-/// Servers that enforce the e-reader creation permission can return HTTP 403.
+/// On server 2.39.0+, the create e-reader permission is required; otherwise HTTP 403 is returned.
 public struct UpdateUserEReaderDevices: Interface {
 
     // MARK: Request
@@ -51,11 +51,15 @@ public struct UpdateUserEReaderDevices: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
         case badRequest
+
+        /// The server denies this operation for the authenticated user (2.39.0+).
+        case forbidden
     }
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(403, .error(AudiobookshelfError.forbidden)),
             .code(400, .error(AudiobookshelfError.badRequest))
         ]
     )

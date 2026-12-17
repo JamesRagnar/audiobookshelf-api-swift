@@ -31,8 +31,9 @@ public struct PlaybackSession {
     /// Required wire mediaMetadata, decoded using mediaType on 2.26.0+.
     public let mediaMetadata: MediaMetadata
 
-    /// If the library item is a book, the chapters it contains.
-    public let chapters: [BookChapter]?
+    /// Chapters selected by `mediaType`; podcast chapters may omit their ID and end position.
+    /// Missing/null remains nil, while an empty wire array preserves its media-specific case.
+    public let chapters: PlaybackChapters?
 
     /// Optional wire displayTitle: playing-item title across the maintained 2.26.0+ range.
     /// Missing/null decodes as nil in direct-play and transcoded sessions; strings, including empty, are preserved.
@@ -145,7 +146,15 @@ extension PlaybackSession: Decodable {
         bookId = try container.decodeIfPresent(String.self, forKey: .bookId)
         mediaType = try container.decode(MediaType.self, forKey: .mediaType)
         mediaMetadata = try MediaMetadata(from: decoder)
-        chapters = try container.decodeIfPresent([BookChapter].self, forKey: .chapters)
+        switch mediaType {
+        case .book:
+            chapters = try container.decodeIfPresent([BookChapter].self, forKey: .chapters)
+                .map(PlaybackChapters.book)
+
+        case .podcast:
+            chapters = try container.decodeIfPresent([PodcastChapter].self, forKey: .chapters)
+                .map(PlaybackChapters.podcast)
+        }
         displayTitle = try container.decodeIfPresent(String.self, forKey: .displayTitle)
         displayAuthor = try container.decodeIfPresent(String.self, forKey: .displayAuthor)
         coverPath = try container.decodeIfPresent(String.self, forKey: .coverPath)

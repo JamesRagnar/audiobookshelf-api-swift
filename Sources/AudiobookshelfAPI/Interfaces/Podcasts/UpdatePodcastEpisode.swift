@@ -47,9 +47,9 @@ public struct UpdatePodcastEpisode: Interface {
         ///   - episode: Episode number (optional).
         ///   - episodeType: Episode type (optional).
         ///   - publishedAt: Publication timestamp in epoch milliseconds (optional).
-        ///   - chapters: Replace chapters, or pass [] to clear them. Stable servers and pinned v3
-        ///     ignore the whole field when any chapter has an empty title or start equal to zero.
-        ///     Development master accepts finite zero starts. Nil omits the field.
+        ///   - chapters: Replace chapters, or pass [] to clear them. Servers through 2.38.x and pinned
+        ///     v3 ignore the whole field when any chapter has an empty title or start equal to zero.
+        ///     Server 2.39.0+ accepts finite zero starts. Nil omits the field.
         public init(
             podcastId: String,
             episodeId: String,
@@ -62,7 +62,7 @@ public struct UpdatePodcastEpisode: Interface {
             episode: String? = nil,
             episodeType: String? = nil,
             publishedAt: Int? = nil,
-            chapters: [BookChapter]? = nil
+            chapters: [PodcastChapter]? = nil
         ) {
             self.path = "/api/podcasts/\(podcastId)/episode/\(episodeId)"
             self.body = Payload(
@@ -120,7 +120,33 @@ public extension UpdatePodcastEpisode.Request {
         let episode: String?
         let episodeType: String?
         let publishedAt: Int?
-        let chapters: [BookChapter]?
+        let chapters: [PodcastChapter]?
+
+        /// Partial metadata update shared by the single and batch episode endpoints.
+        /// Nil omits a field; `.clear` explicitly clears the enclosure, and [] clears chapters.
+        public init(
+            title: String? = nil,
+            subtitle: String? = nil,
+            description: String? = nil,
+            enclosure: EnclosureUpdate? = nil,
+            pubDate: String? = nil,
+            season: String? = nil,
+            episode: String? = nil,
+            episodeType: String? = nil,
+            publishedAt: Int? = nil,
+            chapters: [PodcastChapter]? = nil
+        ) {
+            self.title = title
+            self.subtitle = subtitle
+            self.description = description
+            self.enclosure = enclosure
+            self.pubDate = pubDate
+            self.season = season
+            self.episode = episode
+            self.episodeType = episodeType
+            self.publishedAt = publishedAt
+            self.chapters = chapters
+        }
     }
 
     /// A change to an episode's enclosure.

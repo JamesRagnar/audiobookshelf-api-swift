@@ -64,6 +64,10 @@ public struct SyncLocalSessionsBatch: Interface {
 
         public let error: String?
 
+        /// Per-entry failure status, present for another user's session on server 2.39.0+.
+        /// The batch itself still returns HTTP 200. Older failure results omit this field.
+        public let statusCode: Int?
+
     }
 
     public enum AudiobookshelfError: Error, Sendable {
