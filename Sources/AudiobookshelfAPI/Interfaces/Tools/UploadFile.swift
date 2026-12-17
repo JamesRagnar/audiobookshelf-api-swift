@@ -42,6 +42,11 @@ public struct UploadFile: Interface {
         }
 
         /// Creates a valid single-file multipart upload.
+        ///
+        /// On 2.39.0+, adding files to an existing directory requires update permission.
+        /// Overwriting regular files additionally requires delete permission and `overwrite: true`.
+        /// Older servers ignore `overwrite` and may replace existing files regardless of its value.
+        /// A nil value omits the field; false explicitly refuses overwrites on 2.39.0+.
         public init(
             fileData: Data,
             filename: String,
@@ -50,7 +55,8 @@ public struct UploadFile: Interface {
             folderId: String,
             title: String,
             author: String? = nil,
-            series: String? = nil
+            series: String? = nil,
+            overwrite: Bool? = nil
         ) throws {
             try self.init(
                 fileData: fileData,
@@ -61,6 +67,7 @@ public struct UploadFile: Interface {
                 title: title,
                 author: author,
                 series: series,
+                overwrite: overwrite,
                 boundaryGenerator: { "abs-" + UUID().uuidString }
             )
         }
@@ -74,6 +81,7 @@ public struct UploadFile: Interface {
             title: String,
             author: String? = nil,
             series: String? = nil,
+            overwrite: Bool? = nil,
             boundaryGenerator: @escaping @Sendable () -> String
         ) throws {
             guard !fileData.isEmpty else { throw ValidationError.emptyFileData }
@@ -98,7 +106,8 @@ public struct UploadFile: Interface {
                         ("folder", folderId),
                         ("title", title),
                         ("author", author),
-                        ("series", series)
+                        ("series", series),
+                        ("overwrite", overwrite.map { $0 ? "true" : "false" })
                     ]
                 )
             } catch {
@@ -140,6 +149,9 @@ public struct UploadFile: Interface {
 
         case notFound
 
+        /// A file, duplicate filename, or parent library item conflicts with this upload (2.39.0+).
+        case conflict
+
         case internalError
 
     }
@@ -150,6 +162,7 @@ public struct UploadFile: Interface {
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
             .code(404, .error(AudiobookshelfError.notFound)),
+            .code(409, .error(AudiobookshelfError.conflict)),
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )

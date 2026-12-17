@@ -36,7 +36,7 @@ Refresh prefers a nonempty `x-refresh-token` header over a refresh cookie. Logou
 
 Login and refresh can return `userDefaultLibraryId: null` when no library is accessible. Both response types expose `userDefaultLibraryID` as `String?`; callers must handle absence before using a library ID. Token storage and the UI for an account without libraries belong to the application.
 
-Rate limits and other unmapped failures surface as `ResponseError` with status, response body and response metadata. Login can return 429 throughout the maintained range. Refresh can return 429 on maintained stable releases through 2.38.0; newer development branches differ. Do not infer that refresh or logout succeeded from a locally cleared credential alone.
+Rate limits and other unmapped failures surface as `ResponseError` with status, response body and response metadata. Login can return 429 throughout the maintained range. Refresh can return 429 on maintained stable releases through 2.38.0; 2.39.0 removes the refresh and OpenID limiters, makes failed local logins share one process-wide bucket, and limits failed password changes per authenticated user. Do not infer that refresh or logout succeeded from a locally cleared credential alone.
 
 Typical startup flow:
 

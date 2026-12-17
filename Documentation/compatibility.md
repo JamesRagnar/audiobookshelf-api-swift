@@ -1,6 +1,6 @@
 # Compatibility
 
-Supported stable server range: `>= 2.26.0` and `<= 2.38.x`.
+Supported stable server range: `>= 2.26.0` and `<= 2.39.x`.
 
 Audited prerelease: `3.0.0-beta` at [server commit fefdf5c2e77c](https://github.com/advplyr/audiobookshelf/tree/fefdf5c2e77c62c3b530e51d1dbe7e5db2a8418f). The evaluator recognizes this label. Beta builds can reuse the same version string; this source audit does not establish behavior for every deployment reporting that label. Later prereleases and stable 3.0.0 are outside this declaration. Validation comprised source tracing, client contract tests and Apple-platform builds, with no live v3 server integration run.
 
@@ -10,6 +10,23 @@ server version before using anything listed below.
 Overall range support does not guarantee identical behavior for every operation across server patch
 releases. In particular, callers should check the full server patch version before offering legacy
 settings writes or library-scoped narrator mutations.
+
+## 2.39.0
+
+Source-review baseline: [v2.39.0, commit 59fedc7ebd3f](https://github.com/advplyr/audiobookshelf/tree/59fedc7ebd3f1b623a335ec14736de6f6d8c0331), compared with v2.38.0. The minimum remains 2.26.0; the pinned v3 prerelease was not broadened.
+
+- Podcast episode batch get, update, delete and download routes are new on 2.39.0. Check the server version before using their interfaces. Missing matches are skipped, while a matched inaccessible podcast rejects the whole request. These endpoints do not return per-entry receipts; see each interface's documentation.
+- `UploadFile.Request(overwrite:)` controls replacement on 2.39.0; nil omits the multipart field, and older servers ignore it. Existing item folders can receive new files. Conflicts map to `conflict` (409); the networking error retains JSON conflict details. `CheckPathExists` maps filesystem lookup failures to `internalError` (500).
+- `PodcastEpisode.chapters` and `UpdatePodcastEpisode.Request` now use `PodcastChapter`, whose `id` and `end` are optional and positions use `Double`. The server accepts title/start-only chapters and returns them unchanged, including on older supported versions. Callers with explicitly typed `[BookChapter]` episode updates must construct `[PodcastChapter]`; readers must unwrap optional id/end. Book chapters retain their required fields. `PlaybackSession.chapters` now uses `PlaybackChapters`: switch over `.book` or `.podcast` to access each media-specific array. Book playback chapters still require id/end; podcast playback accepts their absence.
+- `UpdatePodcastEpisode` and the new batch update accept chapter starts at zero on 2.39.0. Earlier stable releases and the pinned v3 source reject zero starts. Enclosure lengths are normalized to nonnegative integer bytes or null; invalid nonfinite chapter starts and publication times are rejected or ignored by the server.
+- `SyncLocalSession` maps 403 to `forbidden` when a non-admin attempts to update another user's stored session. `SyncLocalSessionsBatch` still returns 200 with per-entry failures; `SyncResult.statusCode` preserves the new optional 403 value.
+- `UpdateUserEReaderDevices` maps 403 to `forbidden` when `createEreader` is denied.
+- Legacy `/api/series/:id` routes return 404 when the series library is inaccessible or no books are visible. Library-scoped series routes retain library-access 403 and return 404 when the requested series has no visible books. Playlist creation and batch add reject mismatched library/episode references with their existing 400 mapping. Unlinking the root user's OpenID as a non-root admin uses the existing 403 mapping.
+- Collection listings now correctly filter books in partially visible collections. The collection model and mutation nullability remain unchanged. Duplicate collection additions use existing 400 handling.
+- Author descriptions are sanitized both on write and serialization, and may become null. Existing optional fields cover this. Raw author-image and library-cover IDs now require UUIDs too; invalid IDs use existing 400 mappings.
+- Local progress updates now allowlist stored progress fields. `progress` still has legacy handling, `lastUpdate` still has its timestamp path, and `createdAt` remains a creation-only input. Request identity fields do not retarget an existing record. See [media progress](media-progress.md).
+- Login failures share a process-wide rate limit; password-change failures are limited per user. Refresh and OpenID routes no longer use that limiter. Unmapped 429 responses retain status, body and headers through networking.
+- Invalid `search_covers` socket payloads now produce the existing error shape, possibly without `requestId`. Valid command/result schemas are unchanged. RSS slugs containing a null byte are rejected with 400; XML RSS delivery remains outside the package surface.
 
 ## 2.38.0
 
@@ -180,7 +197,7 @@ Refresh-token rotation and retry grace differ by version. Previous-token grace s
 
 ## Runtime Evaluation
 
-Use `ServerCompatibility` with the server version returned by `CheckServerStatus`. The evaluator accepts unsigned, unpadded `MAJOR.MINOR.PATCH` stable releases. The explicitly audited `3.0.0-beta` label is also supported. Other prerelease and build suffixes return `.unknownVersionFormat`; this result does not establish their incompatibility. The stable range remains 2.26.0...2.38.x. Check operation-specific version requirements separately.
+Use `ServerCompatibility` with the server version returned by `CheckServerStatus`. The evaluator accepts unsigned, unpadded `MAJOR.MINOR.PATCH` stable releases. The explicitly audited `3.0.0-beta` label is also supported. Other prerelease and build suffixes return `.unknownVersionFormat`; this result does not establish their incompatibility. The stable range remains 2.26.0...2.39.x. Check operation-specific version requirements separately.
 
 ```swift
 import AudiobookshelfAPI

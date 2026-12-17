@@ -25,14 +25,14 @@ public enum CompatibilityResult: Sendable, Equatable {
 /// The overall range is supported, but individual operations may differ between patch releases.
 ///
 /// - Minimum supported minor: **2.26**
-/// - Maximum supported stable minor: **2.38**
+/// - Maximum supported stable minor: **2.39**
 /// - Audited prerelease: **3.0.0-beta**; see compatibility documentation for the source pin.
 public enum ServerCompatibility: Sendable {
 
     private static let auditedPrereleases: Set<String> = ["3.0.0-beta"]
 
     private static let minimumVersion = Version(major: 2, minor: 26, patch: 0)
-    private static let maximumTestedVersion = Version(major: 2, minor: 38, patch: .max)
+    private static let maximumTestedVersion = Version(major: 2, minor: 39, patch: .max)
 
     /// Evaluates a stable `MAJOR.MINOR.PATCH` release against the supported range.
     /// Explicitly audited prereleases are supported. Other suffixes remain unrecognized.

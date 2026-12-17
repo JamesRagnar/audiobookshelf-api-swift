@@ -61,6 +61,9 @@ public struct CheckPathExists: Interface {
 
         case notFound
 
+        /// The server could not complete its filesystem or library-folder lookup (2.39.0+).
+        case internalError
+
     }
 
     public static let responses = ResponseContract<Response>(
@@ -68,7 +71,8 @@ public struct CheckPathExists: Interface {
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
-            .code(404, .error(AudiobookshelfError.notFound))
+            .code(404, .error(AudiobookshelfError.notFound)),
+            .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
 

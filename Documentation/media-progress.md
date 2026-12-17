@@ -33,6 +33,14 @@ entries are rejected. There are no per-entry receipts; an absent or empty batch 
 Progress GET and DELETE did not gain these new item-access checks. Partial-write and shared-record
 semantics above still apply.
 
+## 2.39.0 Update Field Filtering
+
+Existing-record updates only assign duration, currentTime, isFinished, hideFromContinueListening,
+ebookLocation, ebookProgress and finishedAt as stored fields. Legacy progress calculation and
+lastUpdate timestamp handling run separately. `createdAt` applies when creating a record, not
+when updating one. Existing optional request fields remain valid; nil omits values and explicit
+zero/false still transmit. Identity fields select the target and cannot rewrite its ownership.
+
 ## Source-Verified Server Behavior
 
 The following side effects were verified against Audiobookshelf 2.37.2, revision `ce41ce489cebaf00e008919f6f2901b428acfd56`. They are observations about that revision, not additional guarantees for every server version supported by this package.

@@ -41,7 +41,7 @@ public struct PodcastEpisode {
     public let enclosure: PodcastEpisodeEnclosure?
 
     /// The podcast episode's chapters.
-    public let chapters: [BookChapter]?
+    public let chapters: [PodcastChapter]?
 
     /// The globally unique identifier for the podcast episode.
     public let guid: String?

@@ -46,6 +46,9 @@ public struct SyncLocalSession: Interface {
 
         case badRequest
 
+        /// The server denies this operation for the authenticated user (2.39.0+).
+        case forbidden
+
         case internalServerError
 
     }
@@ -55,6 +58,8 @@ public struct SyncLocalSession: Interface {
         failures: [
             /// Invalid request data.
             .code(400, .error(AudiobookshelfError.badRequest)),
+            /// A non-admin tried to update another user's stored session (2.39.0+).
+            .code(403, .error(AudiobookshelfError.forbidden)),
             /// Syncing failed.
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
