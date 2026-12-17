@@ -25,8 +25,8 @@ public struct ExternalBookSearchResult {
 
     }
 
-    /// The title of the book.
-    public let title: String
+    /// The title of the book. Custom providers may omit it.
+    public let title: String?
 
     /// The subtitle of the book.
     public let subtitle: String?
@@ -103,7 +103,7 @@ extension ExternalBookSearchResult: Decodable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        title = try container.decode(String.self, forKey: .title)
+        title = try container.decodeIfPresent(String.self, forKey: .title)
         subtitle = try container.decodeIfPresent(String.self, forKey: .subtitle)
         author = try container.decodeIfPresent(String.self, forKey: .author)
         narrator = try container.decodeIfPresent(String.self, forKey: .narrator)

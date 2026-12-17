@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 /// - Note: Only provide fullPath when creating a new folder. The other attributes will be automatically set.
 public struct Folder {
 

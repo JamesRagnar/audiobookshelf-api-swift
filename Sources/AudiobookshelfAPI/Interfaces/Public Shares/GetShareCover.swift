@@ -9,6 +9,7 @@ import Foundation
 import RagnarNetworking
 
 /// Get the cover image from a public share.
+/// Requires the share_session_id cookie established by GetMediaShare.
 public struct GetShareCover: Interface {
 
     // MARK: Request

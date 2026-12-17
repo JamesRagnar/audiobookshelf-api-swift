@@ -75,7 +75,7 @@ public struct SyncLocalSessionsBatch: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// Invalid request data or empty array provided.
+            /// Retained for source compatibility; supported servers accept an empty sessions array.
             .code(400, .error(AudiobookshelfError.badRequest))
         ]
     )

@@ -5,7 +5,6 @@
 //  Created by James Harquail on 2026-08-03.
 //
 
-import Foundation
 import RagnarNetworking
 
 // `Interface.Response` requires `InterfaceResponse`. Every model below is `Decodable`, so it

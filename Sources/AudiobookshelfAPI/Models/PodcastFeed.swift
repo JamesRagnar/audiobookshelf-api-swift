@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct PodcastFeed {
 
     /// The podcast's metadata from the feed.

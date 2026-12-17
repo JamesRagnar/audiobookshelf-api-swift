@@ -40,12 +40,12 @@ struct RSSFeedDecodingTests {
                   "enclosure": {
                     "url": "https://example.com/audio.mp3",
                     "type": "audio/mpeg",
-                    "length": "12345"
+                    "size": 12345
                   },
                   "pubDate": "Mon, 01 Jan 2024 00:00:00 GMT",
                   "link": "https://example.com/episodes/1",
                   "author": "Host",
-                  "explicit": "no",
+                  "explicit": false,
                   "duration": 60,
                   "season": "1",
                   "episode": "2",
@@ -65,6 +65,8 @@ struct RSSFeedDecodingTests {
         #expect(feed.meta.ownerEmail == "owner@example.com")
         #expect(feed.episodes?.count == 1)
         #expect(feed.episodes?.first?.enclosure.type == "audio/mpeg")
+        #expect(feed.episodes?.first?.enclosure.size == 12345)
+        #expect(feed.episodes?.first?.explicit == false)
         #expect(feed.entityUpdatedAt == 300)
     }
 

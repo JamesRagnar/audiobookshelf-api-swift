@@ -37,8 +37,8 @@ public struct GetYourAuthSessions: Interface {
         ///   - itemsPerPage: The number of sessions to retrieve per page. The server defaults to 10.
         ///   - page: The page (0 indexed) to retrieve. The server defaults to 0.
         ///   - refreshToken: The JWT refresh token for the current session. When provided, the server can
-        ///     mark the matching session with `current`. Without it, every session reports `current` as
-        ///     false.
+        ///     mark the matching session with `current`. A refresh_token cookie takes precedence.
+        ///     Without either credential, every session reports `current` as false.
         public init(
             itemsPerPage: Int? = nil,
             page: Int? = nil,

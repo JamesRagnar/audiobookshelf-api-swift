@@ -33,7 +33,7 @@ public struct BatchGetLibraryItems: Interface {
         ///
         /// - Parameters:
         ///   - libraryItemIds: Array of library item IDs to retrieve.
-        ///   - expanded: Whether to return expanded library items.
+        ///   - expanded: Legacy field transmitted but ignored; items are always expanded.
         public init(
             libraryItemIds: [String],
             expanded: Bool? = nil

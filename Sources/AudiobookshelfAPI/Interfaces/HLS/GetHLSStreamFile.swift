@@ -25,7 +25,7 @@ public struct GetHLSStreamFile: Interface {
 
         public let body: Body = .init()
 
-        public let authentication: AuthenticationScheme? = .bearer
+        public let authentication: AuthenticationScheme? = nil
 
         /// Get HLS Stream File Request
         ///

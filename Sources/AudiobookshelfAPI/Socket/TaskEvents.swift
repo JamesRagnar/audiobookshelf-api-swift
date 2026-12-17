@@ -2,10 +2,7 @@
 //  TaskEvents.swift
 //  AudiobookshelfAPI
 //
-//  Created by Claude on 2026-01-29.
-//
 
-import Foundation
 import RagnarSocketIO
 
 /// Background task started notification.

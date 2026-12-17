@@ -34,7 +34,8 @@ public struct UpdateSeries: Interface {
         /// - Parameters:
         ///   - seriesId: The ID of the series to update.
         ///   - name: The new name of the series.
-        ///   - description: The new description of the series.
+        ///   - description: The new description. An empty string clears it; null is ignored.
+        /// At least one string field must be supplied.
         public init(
             seriesId: String,
             name: String? = nil,
@@ -55,6 +56,9 @@ public struct UpdateSeries: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        /// Neither name nor description was supplied as a string.
+        case badRequest
+
         case notFound
 
         /// You do not have the required permission.
@@ -65,6 +69,7 @@ public struct UpdateSeries: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
             .code(404, .error(AudiobookshelfError.notFound))
         ]

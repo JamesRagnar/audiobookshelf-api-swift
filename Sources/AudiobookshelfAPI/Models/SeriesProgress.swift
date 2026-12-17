@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct SeriesProgress {
 
     /// The IDs of the library items in the series.

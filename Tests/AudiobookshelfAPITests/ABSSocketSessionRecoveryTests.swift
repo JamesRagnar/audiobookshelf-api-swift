@@ -47,8 +47,8 @@ struct ABSSocketSessionRecoveryTests {
             .authenticated(connectionID: 1, userID: "user-1", username: "alice"),
             from: session
         )
-        #expect(await client.eventSubscriptionCreations[InitEvent.name] == 2)
-        #expect(await client.eventSubscriptionCreations["auth_failed"] == 1)
+        #expect(await client.eventSubscriptionCreations[InitEvent.name] == 3)
+        #expect(await client.eventSubscriptionCreations["auth_failed"] == 2)
         #expect(await client.eventSubscriptionCount(named: InitEvent.name) == 1)
         #expect(await client.eventSubscriptionCount(named: "auth_failed") == 1)
     }
@@ -93,8 +93,8 @@ struct ABSSocketSessionRecoveryTests {
             .failed(message: "invalid token"),
             from: session
         )
-        #expect(await client.eventSubscriptionCreations[InitEvent.name] == 1)
-        #expect(await client.eventSubscriptionCreations["auth_failed"] == 2)
+        #expect(await client.eventSubscriptionCreations[InitEvent.name] == 2)
+        #expect(await client.eventSubscriptionCreations["auth_failed"] == 3)
         #expect(await client.eventSubscriptionCount(named: InitEvent.name) == 1)
         #expect(await client.eventSubscriptionCount(named: "auth_failed") == 1)
     }

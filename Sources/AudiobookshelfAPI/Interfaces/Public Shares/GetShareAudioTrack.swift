@@ -9,6 +9,7 @@ import Foundation
 import RagnarNetworking
 
 /// Get an audio track from a public share.
+/// Requires the share_session_id cookie established by GetMediaShare.
 public struct GetShareAudioTrack: Interface {
 
     // MARK: Request
@@ -31,7 +32,7 @@ public struct GetShareAudioTrack: Interface {
         ///
         /// - Parameters:
         ///   - slug: The unique share identifier.
-        ///   - trackIndex: The track index (0-based).
+        ///   - trackIndex: The server-provided audio track index.
         public init(
             slug: String,
             trackIndex: Int

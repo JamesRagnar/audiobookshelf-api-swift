@@ -9,6 +9,9 @@ import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves an author's image.
+/// Normal whole-image requests return bytes on 200. Conditional or range headers supplied
+/// through a custom transport/configuration can produce 304 or 206; these surface through
+/// generic response status handling rather than being interpreted as a complete image.
 public struct GetAuthorImage: Interface {
 
     // MARK: Request
@@ -49,7 +52,7 @@ public struct GetAuthorImage: Interface {
         ///   - width: The requested width of the image.
         ///   - height: The requested height of the image. If null the image is scaled proportionately.
         ///   - format: The requested format of the image. The default value depends on the request headers.
-        ///   - raw: Whether to get the raw cover image file instead of a scaled version.
+        ///   - raw: Whether to get the raw author image file instead of a scaled version.
         ///   - timestamp: Cache-busting timestamp (typically the author's updatedAt value).
         public init(
             authorID: String,

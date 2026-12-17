@@ -31,7 +31,7 @@ The same init and auth_failed shapes are used for both credentials. Failure mess
 "Invalid API key" and "API key expired" are diagnostic text, not stable control-flow identifiers.
 
 Use `updateToken(_:)` when the bearer credential changes. If the transport is connected, the session retries authentication
-without replacing it.
+without replacing it. Only one authentication attempt is outstanding at a time. Updates received during that attempt are coalesced to the newest token, and a superseded reply cannot publish authenticated readiness. Returning from `updateToken` acknowledges scheduling, not server authentication.
 
 ```swift
 try await socketSession.updateToken(newAccessToken)
@@ -54,16 +54,18 @@ for await status in await socketSession.statusUpdates() {
 }
 ```
 
-A connected transport is not ready for Audiobookshelf events until the server responds to authentication with `init`.
+`connect` starts the connection process; returning from it does not establish transport or Audiobookshelf authentication readiness. A connected transport is not ready for Audiobookshelf events until the server responds to authentication with `init`. Public `emit` checks transport readiness through the client, so callers must wait for application authentication before sending protected commands.
 
 ```swift
 var lastConnectionID: UInt64?
+var lastUserID: String?
 
 for await state in await socketSession.authStateUpdates() {
     switch state {
     case .authenticated(let connectionID, let userID, let username):
-        if connectionID != lastConnectionID {
+        if connectionID != lastConnectionID || userID != lastUserID {
             lastConnectionID = connectionID
+            lastUserID = userID
             await reloadRelevantRESTSnapshots()
             print("Authenticated as \(userID) / \(username)")
         }
@@ -79,7 +81,7 @@ for await state in await socketSession.authStateUpdates() {
 
 `authStateUpdates()` is a current-state stream. It emits the current value immediately and buffers only the newest
 state. It is not a lossless event log. Each successfully authenticated Socket.IO connection receives a new monotonically
-changing `connectionID`, including the initial connection and every successful reconnect.
+changing `connectionID`, including the initial connection and every successful reconnect. Successful credential renewal for the same account preserves that ID. Use a fresh client and session before switching accounts or server URLs. The session is bound to its first server URL, including before authentication completes. A detected identity change disconnects the transport, publishes failure and makes future connection or token updates throw `ABSSocketSession.LifecycleError.requiresNewSession`. Detection follows the server reply, so it is not a substitute for replacing the session before an intentional account switch.
 
 Run the relevant REST snapshot load after every new authenticated `connectionID`. The `init` payload identifies the
 authenticated user but is not a complete application snapshot.
@@ -124,9 +126,10 @@ After overflow or decoding termination, treat the affected feature state as pote
 snapshot before opening a replacement event stream because the server provides no replay or missed-event signal.
 
 `ABSSocketSession` subscribes to the `init` and `auth_failed` authentication events with `.lossless` delivery. A malformed
-payload or authentication buffer overflow terminates only the affected subscription. The session reports the failure
-and installs an independent replacement while leaving the other authentication subscription active. This prevents an
-authentication attempt from remaining indefinitely `.authenticating` after an undetected gap.
+payload or authentication buffer overflow terminates only the affected subscription. The session reports the failure, disconnects the transport whose authentication state is now uncertain,
+and installs a replacement observer. Reconnection creates fresh authentication subscriptions, discarding
+old authentication replies while preserving application event subscriptions. This prevents an
+authentication attempt from remaining indefinitely `.authenticating` after an undetected gap. Replacing an observer does not itself reconnect or resend authentication. An asynchronous authentication-send failure likewise disconnects the uncertain transport and retains the newest desired credential for a subsequent connection.
 
 Transcode lifecycle events are an exception to REST snapshot recovery. `GetOpenSession` confirms that a playback session
 exists, but the server response does not include the live transcode stream, reset state, completion state, or failure.
@@ -150,7 +153,7 @@ nonoptional; audience filtering is performed by the server.
 
 ## Emit Client Events
 
-Client-originated event types conform to `EmittableSocketEvent`. `ABSSocketSession.emit` accepts only those types.
+Client-originated event types conform to `EmittableSocketEvent`. `ABSSocketSession.emit` accepts those types except the reserved `auth` event. Use `connect` or `updateToken` for authentication; manual auth emission throws `LifecycleError.authenticationManagedBySession`. A bare SocketClient can use AuthEvent when implementing its own service lifecycle.
 
 ```swift
 try await socketSession.emit(SetLogListenerEvent.self, 2)
@@ -168,7 +171,7 @@ await socketSession.disconnect()
 ```
 
 `disconnect()` closes the active transport, clears the server and bearer credential, resets authentication state, and
-preserves typed event subscriptions for later reuse.
+preserves application event subscriptions and their pending buffered values for later reuse with the same account. Reconnect also preserves pending values; neither operation provides replay or clears already queued events.
 
 ```swift
 await socketSession.invalidate()
@@ -177,6 +180,8 @@ await socketSession.invalidate()
 `invalidate()` publishes `.unauthenticated`, permanently finishes session-owned state observation, and delegates permanent
 invalidation to the client. The client finishes event streams with `SocketIOError.invalidated`. Create a new client and
 session after invalidation.
+
+Streaming cover-search results carry `covers: [String]` and `total` per provider; the legacy first-cover convenience is optional. Request validation errors can omit `requestId`, and an outer manager failure can omit a provider error message. Use unpredictable globally unique search IDs because the server manager shares its ID namespace across sockets.
 
 Streaming cover-search commands and events require server 2.30.0+: SearchCoversEvent,
 CancelCoverSearchEvent, CoverSearchResult, CoverSearchComplete, CoverSearchError and related events.

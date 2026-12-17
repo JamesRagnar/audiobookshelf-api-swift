@@ -5,12 +5,10 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct RSSFeedMetadata {
 
-    /// The title of the entity the RSS feed is for.
-    public let title: String
+    /// The title of the entity the RSS feed is for. Null when the source item has no title.
+    public let title: String?
 
     /// The description of the entity the RSS feed is for.
     public let description: String?

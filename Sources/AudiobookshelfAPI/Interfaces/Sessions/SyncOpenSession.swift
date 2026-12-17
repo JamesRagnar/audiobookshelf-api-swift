@@ -8,7 +8,7 @@
 import Foundation
 import RagnarNetworking
 
-/// This endpoint syncs the position of an open listening session from the client to the server and returns the session.
+/// Syncs the position of an open listening session and returns the status text `OK`.
 public struct SyncOpenSession: Interface {
 
     // MARK: Request
@@ -35,7 +35,7 @@ public struct SyncOpenSession: Interface {
         ///   - sessionID: The ID of the listening session.
         ///   - currentTime: The current time (in seconds) of the playback position.
         ///   - timeListened: The amount of time (in seconds) the user has spent listening since the last session sync.
-        ///   - duration: The total duration (in seconds) of the playing item.
+        ///   - duration: The total duration in seconds. Zero uses the duration already held by the server.
         public init(
             sessionID: String,
             currentTime: Float,
@@ -72,7 +72,7 @@ public struct SyncOpenSession: Interface {
         failures: [
             /// User is not allowed to access another user's open session.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No listening session with the provided ID is open, or the session belongs to another user.
+            /// No open session has this ID. Servers before 2.31.0 also use 404 for another user's session.
             .code(404, .error(AudiobookshelfError.notFound)),
             /// There was an error syncing the session.
             .code(500, .error(AudiobookshelfError.internalServerError))

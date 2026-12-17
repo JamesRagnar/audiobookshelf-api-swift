@@ -32,16 +32,19 @@ public struct SearchExternalBooks: Interface {
         /// - Parameters:
         ///   - title: The book title to search for.
         ///   - author: The author name to search for.
-        ///   - provider: The search provider (audible, google, itunes, openlibrary).
+        ///   - provider: Built-in or custom search provider. The server defaults to `google`.
+        ///   - libraryItemID: Optional item used for metadata matching and ranking.
         public init(
             title: String? = nil,
             author: String? = nil,
-            provider: String? = nil
+            provider: String? = nil,
+            libraryItemID: String? = nil
         ) {
             var items: [URLQueryItem] = []
             items.appendIfPresent("title", title)
             items.appendIfPresent("author", author)
             items.appendIfPresent("provider", provider)
+            items.appendIfPresent("id", libraryItemID)
             self.queryItems = items.isEmpty ? nil : items
         }
 
@@ -51,8 +54,20 @@ public struct SearchExternalBooks: Interface {
 
     public typealias Response = [ExternalBookSearchResult]
 
+    public enum AudiobookshelfError: Error, Sendable {
+        case badRequest
+        /// Item lookup failed. This response is explicit starting with server 2.31.0.
+        case notFound
+        case internalServerError
+    }
+
     public static let responses = ResponseContract<Response>(
-        success: .exact(200)
+        success: .exact(200),
+        failures: [
+            .code(400, .error(AudiobookshelfError.badRequest)),
+            .code(404, .error(AudiobookshelfError.notFound)),
+            .code(500, .error(AudiobookshelfError.internalServerError))
+        ]
     )
 
 }

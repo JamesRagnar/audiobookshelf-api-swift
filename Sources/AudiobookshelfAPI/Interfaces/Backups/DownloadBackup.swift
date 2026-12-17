@@ -8,7 +8,8 @@
 import Foundation
 import RagnarNetworking
 
-/// Download a backup file.
+/// Downloads a backup file. The server can delegate delivery to a reverse proxy using
+/// `X-Accel-Redirect`. A direct 204 response carries no file bytes.
 public struct DownloadBackup: Interface {
 
     // MARK: Request

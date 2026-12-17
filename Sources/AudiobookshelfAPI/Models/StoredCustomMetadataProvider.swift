@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2026-07-28.
 //
 
-import Foundation
-
 /// The stored database row for a custom metadata provider, as returned by the REST endpoints.
 ///
 /// Exposes `url` and `authHeaderValue`, and carries no `slug`. ``CustomMetadataProvider`` is the

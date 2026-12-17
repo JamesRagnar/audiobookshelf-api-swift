@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct Book {
 
     /// The ID of the book.
@@ -35,7 +33,7 @@ public struct Book {
     /// - Note: Book Minified - Removed Attribute
     public let chapters: [BookChapter]?
 
-    /// The book's ebook file. Will be null if this is an audiobook.
+    /// The book's ebook file. Null when no ebook file is associated with the book.
     /// - Note: Book Minified - Removed Attribute
     public let ebookFile: EBookFile?
 
@@ -53,7 +51,7 @@ public struct Book {
     /// - Note: Book Minified - Added Attribute
     public let numChapters: Int?
 
-    /// The format of ebook of the book. Will be null if the book is an audiobook.
+    /// The ebook format, when an ebook file is associated with the book.
     /// - Note: Book Minified - Added Attribute
     public let ebookFormat: String?
 

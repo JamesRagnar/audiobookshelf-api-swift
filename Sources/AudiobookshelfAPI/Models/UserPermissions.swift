@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct UserPermissions {
 
     /// Whether the user can download media from the server.

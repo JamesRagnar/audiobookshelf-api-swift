@@ -55,6 +55,8 @@ public struct CollectionBatchAddBooks: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        case badRequest
+
         case forbidden
 
         case notFound
@@ -66,11 +68,12 @@ public struct CollectionBatchAddBooks: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            /// The request supplied no valid book library item IDs for this collection's library.
+            .code(400, .error(AudiobookshelfError.badRequest)),
             /// A user with update permissions is required to update collections.
             .code(403, .error(AudiobookshelfError.forbidden)),
             /// No collection with the specified ID exists.
             .code(404, .error(AudiobookshelfError.notFound)),
-            /// The provided books array must not be empty.
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )

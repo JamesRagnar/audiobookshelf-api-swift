@@ -1,6 +1,4 @@
-import Foundation
-
-/// Normalized iTunes search result, available on 2.26.0...2.37.1.
+/// Normalized iTunes search result, available on 2.26.0+.
 /// Optional properties decode missing/null as nil; unrelated non-null types fail.
 public struct ExternalPodcastSearchResult: Decodable, Sendable {
 

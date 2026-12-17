@@ -8,7 +8,8 @@
 import Foundation
 import RagnarNetworking
 
-/// Get library file metadata.
+/// Read the raw library file bytes.
+/// A direct server X-Accel response is HTTP 204; a configured proxy serves its redirected bytes.
 public struct GetLibraryFile: Interface {
 
     // MARK: Request

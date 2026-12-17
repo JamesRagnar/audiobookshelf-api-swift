@@ -9,6 +9,7 @@ import Foundation
 import RagnarNetworking
 
 /// Get a single series by ID.
+/// The server deprecates this route in favor of a library-scoped series lookup.
 public struct GetSeriesById: Interface {
 
     // MARK: Request
@@ -19,7 +20,7 @@ public struct GetSeriesById: Interface {
 
             case progress
 
-            case rssFeed
+            case rssFeed = "rssfeed"
 
         }
 
@@ -66,7 +67,7 @@ public struct GetSeriesById: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// No series with provided ID exists.
+            /// The series does not exist or contains no books accessible to the caller.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )

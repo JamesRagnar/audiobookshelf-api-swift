@@ -9,6 +9,7 @@ import Foundation
 import RagnarNetworking
 
 /// Update playback progress for a public share.
+/// Requires the share_session_id cookie established by GetMediaShare.
 public struct UpdateShareProgress: Interface {
 
     // MARK: Request

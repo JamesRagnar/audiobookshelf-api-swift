@@ -19,6 +19,16 @@ struct UpdateLibraryItemMediaTests {
         )
 
         #expect(response.updated == expected)
+        switch (raw, response.rawUpdated) {
+        case ("true", .bool(true)), ("false", .bool(false)), ("null", .null):
+            break
+
+        case ("\"\"", .string("")), ("\"https://example.com/cover.jpg\"", .string("https://example.com/cover.jpg")):
+            break
+
+        default:
+            Issue.record("Raw controller value was not preserved")
+        }
         #expect(response.libraryItem.id == "item-1")
     }
 
@@ -40,6 +50,7 @@ struct UpdateLibraryItemMediaTests {
         )
 
         #expect(response.updated == false)
+        #expect(response.rawUpdated == nil)
     }
 
 }

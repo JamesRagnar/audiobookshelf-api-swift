@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2026-01-24.
 //
 
-import Foundation
-
 public struct ExternalAuthorSearchResult {
 
     /// The name of the author.

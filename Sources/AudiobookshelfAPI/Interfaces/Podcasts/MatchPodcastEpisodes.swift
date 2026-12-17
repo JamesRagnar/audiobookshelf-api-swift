@@ -19,7 +19,7 @@ public struct MatchPodcastEpisodes: Interface {
 
         public let path: String
 
-        public let queryItems: [URLQueryItem]? = nil
+        public let queryItems: [URLQueryItem]?
 
         public let headers: [String: String]? = nil
 
@@ -31,8 +31,10 @@ public struct MatchPodcastEpisodes: Interface {
         ///
         /// - Parameters:
         ///   - podcastId: The ID of the podcast library item.
-        public init(podcastId: String) {
+        ///   - overrideDetails: Replace existing episode details when true.
+        public init(podcastId: String, overrideDetails: Bool = false) {
             self.path = "/api/podcasts/\(podcastId)/match-episodes"
+            self.queryItems = overrideDetails ? [URLQueryItem(name: "override", value: "1")] : nil
         }
     }
 

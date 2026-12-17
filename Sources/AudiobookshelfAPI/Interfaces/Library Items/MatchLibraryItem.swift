@@ -35,7 +35,9 @@ public struct MatchLibraryItem: Interface {
             title: String? = nil,
             author: String? = nil,
             isbn: String? = nil,
-            asin: String? = nil
+            asin: String? = nil,
+            overrideCover: Bool? = nil,
+            overrideDetails: Bool? = nil
         ) {
             self.path = "/api/items/\(itemId)/match"
             self.body = Payload(
@@ -43,7 +45,9 @@ public struct MatchLibraryItem: Interface {
                 title: title,
                 author: author,
                 isbn: isbn,
-                asin: asin
+                asin: asin,
+                overrideCover: overrideCover,
+                overrideDetails: overrideDetails
             )
         }
 
@@ -101,6 +105,10 @@ public extension MatchLibraryItem.Request {
         let isbn: String?
 
         let asin: String?
+
+        let overrideCover: Bool?
+
+        let overrideDetails: Bool?
 
     }
 

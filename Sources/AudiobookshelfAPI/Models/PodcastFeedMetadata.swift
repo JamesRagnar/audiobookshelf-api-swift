@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 /// Metadata parsed out of a podcast's RSS feed.
 ///
 /// Every field except ``categories`` is optional. The server builds this by reading channel elements

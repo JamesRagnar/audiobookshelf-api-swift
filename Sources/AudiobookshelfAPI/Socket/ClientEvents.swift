@@ -5,12 +5,12 @@
 //  Created by James Harquail on 2024-12-10.
 //
 
-import Foundation
 import RagnarSocketIO
 
 /// Authenticates the socket connection.
 /// Opaque access-token auth; API-key JWTs also work on 2.37.0+. Refresh tokens are unsupported.
 /// Causes the server to emit the `init` event on success or the `auth_failed` event on failure.
+/// For a bare SocketClient. ABSSocketSession owns this event and requires connect/updateToken instead.
 public struct AuthEvent: EmittableSocketEvent {
 
     public static let name = "auth"
@@ -19,7 +19,7 @@ public struct AuthEvent: EmittableSocketEvent {
 
 }
 
-/// Cancels an in-progress library scan.
+/// Cancels an in-progress library scan. Admin/root is required from server 2.35.0.
 public struct CancelScanEvent: EmittableSocketEvent {
 
     public static let name = "cancel_scan"
@@ -30,6 +30,7 @@ public struct CancelScanEvent: EmittableSocketEvent {
 
 /// Requests events at or above the numeric threshold (2.26.0+).
 /// FATAL and NOTE are emitted regardless of the listener's normal threshold.
+/// Server 2.35.0+ requires admin/root and an integer matching a defined log level.
 public struct SetLogListenerEvent: EmittableSocketEvent {
 
     public static let name = "set_log_listener"
@@ -82,6 +83,7 @@ public struct PingEvent: EmittableSocketEvent {
 
 /// Starts a streamed cover search.
 /// Streaming cover-search contract requires server 2.30.0+.
+/// Use an unpredictable globally unique request ID; the server manager shares IDs across sockets.
 public struct SearchCoversEvent: EmittableSocketEvent {
 
     public static let name = "search_covers"

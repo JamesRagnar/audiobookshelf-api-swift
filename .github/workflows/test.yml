@@ -49,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [ios, tvos, watchos, visionos, macos]
+        platform: [iOS, tvOS, watchOS, visionOS, macOS]
     steps:
       - uses: actions/checkout@v4
       - name: Build

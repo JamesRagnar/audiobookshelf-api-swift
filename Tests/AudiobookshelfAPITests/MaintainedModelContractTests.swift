@@ -77,7 +77,7 @@ struct MaintainedModelContractTests {
 
     @Test
     func podcastsUseNumericCanonicalSearchKeys() throws {
-        let result = try Fixtures.response(SearchExternalPodcasts.self, "[\(Fixtures.podcastSearch)]")
+        let result = try #require(try Fixtures.response(SearchExternalPodcasts.self, "[\(Fixtures.podcastSearch)]"))
         #expect(result.first?.id == 123)
         #expect(result.first?.artistId == nil)
         #expect(result.first?.artistName == nil)

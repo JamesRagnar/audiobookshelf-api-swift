@@ -10,13 +10,9 @@ import RagnarNetworking
 
 /// Update the authenticated user's password.
 ///
-/// A successful change destroys the user's other authentication sessions. Pass `refreshToken` to
-/// keep the calling session alive and receive a replacement token pair, which must be stored in
-/// place of the existing one.
-///
-/// A nil ``Response/user`` means the password changed but no session survived, so the caller is
-/// logged out and must re-authenticate. That is the only outcome below 2.36.0, where `refreshToken`
-/// is ignored, and also occurs on 2.36.0 when the token no longer matches a live session.
+/// Starting in server 2.36.0, a successful change destroys other authentication sessions and
+/// can rotate the session matched by a refresh token. A refresh cookie takes precedence over
+/// the header in session matching. Older servers change the password without rotating sessions.
 public struct UpdatePassword: Interface {
 
     // MARK: Request
@@ -40,11 +36,9 @@ public struct UpdatePassword: Interface {
         /// Update Password Request
         ///
         /// - Parameters:
-        ///   - currentPassword: The user's current password.
-        ///   - newPassword: The new password to set.
-        ///   - refreshToken: The JWT refresh token for the current session. Pass this to keep the
-        ///     calling session alive and receive rotated tokens. Requires server `>= 2.36.0`; older
-        ///     servers ignore it and log the caller out along with every other session.
+        ///   - currentPassword: The user's current password. Server 2.26.3+ accepts null for passwordless root.
+        ///   - newPassword: The new password. Server 2.26.3+ accepts null to clear the root account's password.
+        ///   - refreshToken: Refresh token header for session matching and JSON token delivery on server 2.36.0+.
         public init(
             currentPassword: String?,
             newPassword: String?,
@@ -69,8 +63,8 @@ public struct UpdatePassword: Interface {
 
         /// The replacement tokens for the calling session.
         ///
-        /// `nil` when the server changed the password without rotating, which means every session
-        /// was destroyed and the caller is logged out.
+        /// Nil when the server returned status text, including for a cookie-only rotation,
+        /// a change without rotation, or a server older than 2.36.0.
         public let user: RotatedTokens?
 
         public struct RotatedTokens: Decodable, Sendable {
@@ -109,6 +103,17 @@ public extension UpdatePassword.Request {
     struct Payload: RequestBody, Encodable, Sendable {
         let password: String?
         let newPassword: String?
+
+        private enum CodingKeys: String, CodingKey {
+            case password
+            case newPassword
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(password, forKey: .password)
+            try container.encode(newPassword, forKey: .newPassword)
+        }
     }
 }
 
@@ -116,9 +121,8 @@ public extension UpdatePassword.Request {
 
 /// Resolves the two 200 bodies `PATCH /api/me/password` can return.
 ///
-/// The server sends rotated tokens as JSON when it kept the calling session alive, and a bare
-/// `200 OK` with a plain-text body when it did not. Both are status 200, so the difference cannot
-/// be expressed in `responses`.
+/// The server sends rotated tokens as JSON when the request asks for token delivery in the body.
+/// Other successful outcomes use the plain-text `OK` response.
 extension UpdatePassword.Response: InterfaceResponse {
 
     public static func decode(
@@ -126,7 +130,7 @@ extension UpdatePassword.Response: InterfaceResponse {
         metadata: HTTPResponseSnapshot,
         using decoder: ResponseDecoder
     ) throws -> UpdatePassword.Response {
-        guard (try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])) != nil else {
+        if data.isEmpty || data == Data("OK".utf8) {
             return UpdatePassword.Response(success: true, user: nil)
         }
 

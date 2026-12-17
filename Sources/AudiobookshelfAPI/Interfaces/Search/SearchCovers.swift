@@ -27,22 +27,23 @@ public struct SearchCovers: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Search Covers Request
-        ///
         /// - Parameters:
-        ///   - query: The search query (title and/or author).
-        ///   - provider: The metadata provider to search.
-        ///   - asin: ASIN for Audible searches (optional).
+        ///   - title: Required title or podcast search term.
+        ///   - author: Optional book author.
+        ///   - provider: Book metadata provider. The server defaults to `google`.
+        ///   - podcast: Search podcast covers when true; provider and author do not affect that lookup.
         public init(
-            query: String,
-            provider: String,
-            asin: String? = nil
+            title: String,
+            author: String? = nil,
+            provider: String? = nil,
+            podcast: Bool = false
         ) {
-            var items: [URLQueryItem] = [
-                URLQueryItem(name: "q", value: query),
-                URLQueryItem(name: "provider", value: provider)
-            ]
-            items.appendIfPresent("asin", asin)
+            var items = [URLQueryItem(name: "title", value: title)]
+            items.appendIfPresent("author", author)
+            items.appendIfPresent("provider", provider)
+            if podcast {
+                items.append(URLQueryItem(name: "podcast", value: "1"))
+            }
             self.queryItems = items
         }
     }
@@ -67,17 +68,9 @@ public extension SearchCovers {
 
     struct Response: Decodable, Sendable, InterfaceResponse {
 
-        public let results: [CoverResult]
-
-    }
-
-    struct CoverResult: Decodable, Sendable {
-
-        public let title: String
-
-        public let author: String?
-
-        public let cover: String
+        /// Cover URLs returned directly by the metadata providers.
+        /// Null for an empty podcast title on server 2.31.0 and later.
+        public let results: [String]?
 
     }
 

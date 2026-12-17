@@ -11,6 +11,7 @@ import RagnarNetworking
 /// Update the authenticated user's e-reader devices for sending ebooks.
 /// User-scoped updates require `availabilityOption` to be `specificUsers` and
 /// `users` to contain exactly the authenticated user's ID.
+/// Servers that enforce the e-reader creation permission can return HTTP 403.
 public struct UpdateUserEReaderDevices: Interface {
 
     // MARK: Request

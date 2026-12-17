@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 /// Canonical parsed RSS episode on 2.26.0+.
 /// Required string fields are normalized to empty strings when original XML metadata is absent.
 /// Optional values decode missing/null as nil; enclosure and chapters remain required.

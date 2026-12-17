@@ -9,6 +9,7 @@ import Foundation
 import RagnarNetworking
 
 /// Download media from a public share.
+/// Requires the share_session_id cookie established by GetMediaShare.
 public struct DownloadShare: Interface {
 
     // MARK: Request

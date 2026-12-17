@@ -53,7 +53,31 @@ public struct UpdateNotification: Interface {
             self.path = "/api/notifications/\(notificationId)"
             self.body = Payload(
                 id: notificationId,
-                libraryId: libraryId,
+                libraryId: libraryId.map { .value($0) },
+                eventName: eventName,
+                urls: urls,
+                titleTemplate: titleTemplate,
+                bodyTemplate: bodyTemplate,
+                enabled: enabled,
+                type: type
+            )
+        }
+
+        /// Sets or explicitly clears library scope while replacing the other supplied fields.
+        public init(
+            notificationId: String,
+            libraryScope: NullableUpdate<String>,
+            eventName: String,
+            urls: [String],
+            titleTemplate: String,
+            bodyTemplate: String,
+            enabled: Bool,
+            type: String? = nil
+        ) {
+            self.path = "/api/notifications/\(notificationId)"
+            self.body = Payload(
+                id: notificationId,
+                libraryId: libraryScope,
                 eventName: eventName,
                 urls: urls,
                 titleTemplate: titleTemplate,
@@ -95,7 +119,7 @@ public extension UpdateNotification.Request {
 
         let id: String
 
-        let libraryId: String?
+        let libraryId: NullableUpdate<String>?
 
         let eventName: String
 

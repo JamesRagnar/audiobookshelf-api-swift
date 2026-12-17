@@ -1,6 +1,4 @@
-import Foundation
-
-/// Administrator year statistics on 2.26.0...2.37.1.
+/// Administrator year statistics on 2.26.0+.
 /// Totals include all books added through the selected year, not just user-accessible items.
 public struct AdminYearStats: Decodable, Sendable {
 

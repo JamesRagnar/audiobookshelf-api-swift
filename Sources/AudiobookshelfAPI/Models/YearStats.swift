@@ -1,6 +1,6 @@
 import Foundation
 
-/// User year statistics on 2.26.0...2.37.1. Arrays are required even when empty.
+/// User year statistics on 2.26.0+. Arrays are required even when empty.
 public struct YearStats: Decodable, Sendable {
 
     public struct TopAuthor: Decodable, Sendable {

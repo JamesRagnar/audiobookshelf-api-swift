@@ -26,7 +26,9 @@
 
 ## Supported Server Range
 
-**Supported range: `audiobookshelf` `>= 2.26.0` and `<= 2.38.x`**
+**Supported stable range: `audiobookshelf` `>= 2.26.0` and `<= 2.38.x`**
+
+The audited `3.0.0-beta` prerelease is also recognized. See the compatibility guide for the exact server source pin and the limitation of reused beta labels.
 
 Some members require a newer server than the minimum. See `Documentation/compatibility.md` for the
 per-version list.
@@ -83,14 +85,18 @@ Or in Xcode:
 
 ## Usage
 
+With your configured `serverURL` and application-owned authentication service:
+
 ```swift
 import AudiobookshelfAPI
 import RagnarNetworking
 
 let client = APIClient(
-    baseURL: URL(string: "http://localhost:13378")!,
-    token: { myAuthService.accessToken },
-    refresh: { try await myAuthService.refresh() }
+    configuration: ServerConfiguration(url: serverURL),
+    credentialSource: .refreshing(
+        read: { try await myAuthService.readAccessToken() },
+        refresh: { try await myAuthService.refresh() }
+    )
 )
 
 let status = try await client.send(
@@ -100,7 +106,7 @@ let status = try await client.send(
 
 let item = try await client.send(
     GetLibraryItem.self,
-    .init(libraryItemId: "item-id")
+    .init(itemID: "item-id")
 )
 ```
 

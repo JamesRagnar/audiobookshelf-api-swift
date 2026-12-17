@@ -55,8 +55,8 @@ public struct CreatePlaylist: Interface {
         ///   - libraryId: The ID of the library the playlist belongs to.
         ///   - name: The playlist's name.
         ///   - description: The playlist's description.
-        ///   - coverPath: The path of the playlist's cover.
-        ///   - items: The items in the playlist.
+        ///   - coverPath: Legacy field ignored by the server.
+        ///   - items: The items in the playlist. Supply either books or podcast episodes from the same library.
         public init(
             libraryId: String,
             name: String,
@@ -83,11 +83,14 @@ public struct CreatePlaylist: Interface {
 
         case badRequest
 
+        /// The requested library is not accessible to the user.
+        case forbidden
     }
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(403, .error(AudiobookshelfError.forbidden)),
             /// The provided playlist data was invalid.
             .code(400, .error(AudiobookshelfError.badRequest))
         ]

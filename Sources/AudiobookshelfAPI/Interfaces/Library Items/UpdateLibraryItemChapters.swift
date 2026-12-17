@@ -48,6 +48,8 @@ public struct UpdateLibraryItemChapters: Interface {
 
     public enum AudiobookshelfError: Error, Sendable {
 
+        case internalServerError
+
         case badRequest
 
         case forbidden
@@ -59,6 +61,7 @@ public struct UpdateLibraryItemChapters: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
+            .code(500, .error(AudiobookshelfError.internalServerError)),
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
             .code(404, .error(AudiobookshelfError.notFound))

@@ -111,7 +111,7 @@ public extension UpdateServerSettings.Request {
 
         public var backupSchedule: ScheduleValue?
         public var backupsToKeep: Int?
-        public var maxBackupSize: Int?
+        public var maxBackupSize: Double?
 
         /// Legacy setting supported by Audiobookshelf before v2.36.1.
         /// Audiobookshelf v2.36.1 and later ignore this value; it remains encoded for older supported servers.
@@ -213,7 +213,7 @@ public extension UpdateServerSettings.Request {
             backupPath: String? = nil,
             backupSchedule: ScheduleValue? = nil,
             backupsToKeep: Int? = nil,
-            maxBackupSize: Int? = nil,
+            maxBackupSize: Double? = nil,
             loggerDailyLogsToKeep: Int? = nil,
             loggerScannerLogsToKeep: Int? = nil,
             homeBookshelfView: Int? = nil,

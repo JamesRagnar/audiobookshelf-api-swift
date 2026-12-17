@@ -68,7 +68,7 @@ public extension SyncLocalSession.Request {
     /// This represents the client-side data sent when syncing local session state.
     struct LocalPlaybackSession: RequestBody, Encodable, Sendable {
 
-        /// Client-generated session identifier echoed by batch sync results.
+        /// Client-generated session identifier. Legacy play_local_ IDs can be replaced by server UUIDs.
         public let id: String
 
         /// The ID of the library item.

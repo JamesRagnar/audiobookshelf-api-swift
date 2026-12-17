@@ -5,7 +5,6 @@
 //  Created by James Harquail on 2026-01-24.
 //
 
-import Foundation
 import RagnarSocketIO
 
 /// A custom metadata provider was added.

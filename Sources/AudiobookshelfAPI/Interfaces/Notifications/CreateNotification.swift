@@ -35,7 +35,8 @@ public struct CreateNotification: Interface {
             titleTemplate: String,
             bodyTemplate: String,
             libraryId: String? = nil,
-            enabled: Bool = true
+            enabled: Bool = true,
+            type: String? = nil
         ) {
             self.body = Payload(
                 eventName: eventName,
@@ -43,7 +44,8 @@ public struct CreateNotification: Interface {
                 titleTemplate: titleTemplate,
                 bodyTemplate: bodyTemplate,
                 libraryId: libraryId,
-                enabled: enabled
+                enabled: enabled,
+                type: type
             )
         }
 
@@ -86,6 +88,8 @@ public extension CreateNotification.Request {
         let libraryId: String?
 
         let enabled: Bool
+
+        let type: String?
 
     }
 

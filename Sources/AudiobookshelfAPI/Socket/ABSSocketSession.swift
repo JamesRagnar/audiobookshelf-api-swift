@@ -25,33 +25,37 @@ public actor ABSSocketSession {
         case failed(message: String)
     }
 
-    // MARK: - Private ABS Server Events
-
-    private struct AuthFailedEvent: SocketEvent {
-        static let name = "auth_failed"
-
-        struct Schema: Decodable, Sendable {
-            let message: String
-        }
+    /// Lifecycle misuse detected by the service session wrapper.
+    public enum LifecycleError: Error, Sendable, Equatable {
+        case requiresNewSession
+        case authenticationManagedBySession
     }
 
     // MARK: - Private State
 
-    private let client: any SocketClient
+    let client: any SocketClient
+    private var authenticationToken: String?
+    private var authenticationAttemptID: UUID?
+    private var sessionUserID: String?
+    private var sessionServerURL: URL?
+    private var requiresNewSession = false
+    private var authenticationFailureMessage: String?
+    private var credentialRevision: UInt64 = 0
+    private var connectionIntentID: UUID?
     private var currentToken: String?
     private var currentServerURL: URL?
     private var isConnected = false
-    private var isInvalidated = false
+    var isInvalidated = false
     private var transportConnectionID: UInt64 = 0
     private var authenticatedTransportConnectionID: UInt64?
     private var authenticatedConnectionID: UInt64 = 0
     private var authState: AuthState = .unauthenticated
 
-    private var statusObserverTask: Task<Void, Never>?
-    private var initObserverTask: Task<Void, Never>?
-    private var initObserverID: UUID?
-    private var authFailedObserverTask: Task<Void, Never>?
-    private var authFailedObserverID: UUID?
+    var statusObserverTask: Task<Void, Never>?
+    var initObserverTask: Task<Void, Never>?
+    var initObserverID: UUID?
+    var authFailedObserverTask: Task<Void, Never>?
+    var authFailedObserverID: UUID?
     private var authStateContinuations: [UUID: AsyncStream<AuthState>.Continuation] = [:]
 
     // MARK: - Init
@@ -59,6 +63,13 @@ public actor ABSSocketSession {
     /// Creates a session backed by an unconnected Socket.IO client.
     public init(client: any SocketClient) {
         self.client = client
+    }
+
+    deinit {
+        statusObserverTask?.cancel()
+        initObserverTask?.cancel()
+        authFailedObserverTask?.cancel()
+        for continuation in authStateContinuations.values { continuation.finish() }
     }
 
     // MARK: - Public API
@@ -69,25 +80,45 @@ public actor ABSSocketSession {
     ///
     /// The server URL may include a RouterBasePath. Endpoint resolution is delegated to
     /// `RagnarSocketIO`. Repeating the URL lets the client preserve its active transport while a
-    /// changed token is re-emitted for application authentication.
+    /// changed token is re-emitted for application authentication. A session is bound to its
+    /// first server URL; use a fresh client and session for another server.
     public func connect(to serverURL: URL, token: String) async throws {
+        guard !isInvalidated else { throw SocketIOError.invalidated }
+        guard !requiresNewSession else { throw LifecycleError.requiresNewSession }
         await startObservationIfNeeded()
+        guard !isInvalidated else { throw SocketIOError.invalidated }
+        guard !requiresNewSession else { throw LifecycleError.requiresNewSession }
+        try Task.checkCancellation()
+        if let sessionServerURL, sessionServerURL != serverURL {
+            throw LifecycleError.requiresNewSession
+        }
 
+        authenticationFailureMessage = nil
+        let intentID = UUID()
+        connectionIntentID = intentID
+        credentialRevision &+= 1
+        let revision = credentialRevision
         let previousServerURL = currentServerURL
+        let previousSessionServerURL = sessionServerURL
         let previousToken = currentToken
         let tokenChanged = token != previousToken
 
+        sessionServerURL = serverURL
         currentServerURL = serverURL
         currentToken = token
 
         do {
             try await client.connect(to: .server(serverURL))
         } catch {
-            currentServerURL = previousServerURL
-            currentToken = previousToken
+            if connectionIntentID == intentID {
+                currentServerURL = previousServerURL
+                sessionServerURL = previousSessionServerURL
+                if credentialRevision == revision { currentToken = previousToken }
+            }
             throw error
         }
 
+        guard connectionIntentID == intentID, credentialRevision == revision else { return }
         if serverURL == previousServerURL, tokenChanged, isConnected {
             try await authenticate()
         }
@@ -95,7 +126,13 @@ public actor ABSSocketSession {
 
     /// Updates the opaque bearer credential and retries authentication on an active connection.
     /// API-key JWTs require 2.37.0+; refresh tokens are unsupported.
+    /// Updates during an outstanding authentication attempt are coalesced to the newest token.
+    /// A reply for a superseded token never publishes authenticated readiness. Use a new session
+    /// for a different account; a detected account change disconnects this session.
     public func updateToken(_ token: String) async throws {
+        guard !isInvalidated else { throw SocketIOError.invalidated }
+        guard !requiresNewSession else { throw LifecycleError.requiresNewSession }
+        credentialRevision &+= 1
         currentToken = token
         guard isConnected else { return }
         try await authenticate()
@@ -103,10 +140,15 @@ public actor ABSSocketSession {
 
     /// Disconnects and resets authentication while preserving event subscriptions for later reuse.
     public func disconnect() async {
+        authenticationFailureMessage = nil
+        connectionIntentID = nil
+        credentialRevision &+= 1
         currentToken = nil
         currentServerURL = nil
         isConnected = false
         authenticatedTransportConnectionID = nil
+        authenticationToken = nil
+        authenticationAttemptID = nil
         await client.disconnect()
         setAuthState(.unauthenticated)
     }
@@ -115,10 +157,15 @@ public actor ABSSocketSession {
     public func invalidate() async {
         guard !isInvalidated else { return }
         isInvalidated = true
+        authenticationFailureMessage = nil
+        connectionIntentID = nil
+        credentialRevision &+= 1
         currentToken = nil
         currentServerURL = nil
         isConnected = false
         authenticatedTransportConnectionID = nil
+        authenticationToken = nil
+        authenticationAttemptID = nil
         setAuthState(.unauthenticated)
 
         statusObserverTask?.cancel()
@@ -150,6 +197,7 @@ public actor ABSSocketSession {
         _ event: Event.Type,
         _ payload: Event.Schema
     ) async throws {
+        guard Event.name != AuthEvent.name else { throw LifecycleError.authenticationManagedBySession }
         try await client.emit(event, payload)
     }
 
@@ -157,6 +205,7 @@ public actor ABSSocketSession {
     public func emit<Event: EmittableSocketEvent>(
         _ event: Event.Type
     ) async throws where Event.Schema == SocketEmptyBody {
+        guard Event.name != AuthEvent.name else { throw LifecycleError.authenticationManagedBySession }
         try await client.emit(event)
     }
 
@@ -186,128 +235,11 @@ public actor ABSSocketSession {
     }
 }
 
-// MARK: - Private Observation
+// MARK: - Authentication Lifecycle
 
 extension ABSSocketSession {
 
-    private func startObservationIfNeeded() async {
-        guard !isInvalidated else { return }
-
-        if statusObserverTask == nil {
-            let statusStream = await client.statusUpdates()
-            guard !isInvalidated, statusObserverTask == nil else { return }
-            statusObserverTask = observeStatus(statusStream)
-        }
-
-        await startInitObservationIfNeeded()
-        await startAuthFailedObservationIfNeeded()
-    }
-
-    private func startInitObservationIfNeeded() async {
-        guard initObserverID == nil, !isInvalidated else { return }
-        let observerID = UUID()
-        initObserverID = observerID
-        let stream = await client.events(for: InitEvent.self, policy: .lossless)
-        guard initObserverID == observerID, !isInvalidated else { return }
-        initObserverTask = observeInit(stream, observerID: observerID)
-    }
-
-    private func startAuthFailedObservationIfNeeded() async {
-        guard authFailedObserverID == nil, !isInvalidated else { return }
-        let observerID = UUID()
-        authFailedObserverID = observerID
-        let stream = await client.events(for: AuthFailedEvent.self, policy: .lossless)
-        guard authFailedObserverID == observerID, !isInvalidated else { return }
-        authFailedObserverTask = observeAuthFailure(stream, observerID: observerID)
-    }
-
-    private func observeStatus(
-        _ stream: AsyncStream<SocketConnectionStatus>
-    ) -> Task<Void, Never> {
-        Task {
-            for await status in stream {
-                guard !Task.isCancelled else { return }
-                await handleStatusChange(status)
-            }
-        }
-    }
-
-    private func observeInit(
-        _ stream: SocketEventStream<InitEvent>,
-        observerID: UUID
-    ) -> Task<Void, Never> {
-        Task {
-            do {
-                for try await payload in stream {
-                    guard !Task.isCancelled else { return }
-                    handleInit(payload)
-                }
-            } catch {
-                guard !Task.isCancelled else { return }
-                await initObservationTerminated(observerID, error: error)
-                return
-            }
-            guard !Task.isCancelled else { return }
-            await initObservationTerminated(observerID, error: nil)
-        }
-    }
-
-    private func observeAuthFailure(
-        _ stream: SocketEventStream<AuthFailedEvent>,
-        observerID: UUID
-    ) -> Task<Void, Never> {
-        Task {
-            do {
-                for try await payload in stream {
-                    guard !Task.isCancelled else { return }
-                    handleAuthFailure(payload)
-                }
-            } catch {
-                guard !Task.isCancelled else { return }
-                await authFailedObservationTerminated(observerID, error: error)
-                return
-            }
-            guard !Task.isCancelled else { return }
-            await authFailedObservationTerminated(observerID, error: nil)
-        }
-    }
-
-    private func initObservationTerminated(
-        _ observerID: UUID,
-        error: (any Error)?
-    ) async {
-        guard initObserverID == observerID else { return }
-        initObserverTask = nil
-        initObserverID = nil
-        guard shouldReplaceAuthenticationObservation(after: error) else { return }
-        if let error {
-            setAuthState(.failed(message: error.localizedDescription))
-        }
-        await startInitObservationIfNeeded()
-    }
-
-    private func authFailedObservationTerminated(
-        _ observerID: UUID,
-        error: (any Error)?
-    ) async {
-        guard authFailedObserverID == observerID else { return }
-        authFailedObserverTask = nil
-        authFailedObserverID = nil
-        guard shouldReplaceAuthenticationObservation(after: error) else { return }
-        if let error {
-            setAuthState(.failed(message: error.localizedDescription))
-        }
-        await startAuthFailedObservationIfNeeded()
-    }
-
-    private func shouldReplaceAuthenticationObservation(
-        after error: (any Error)?
-    ) -> Bool {
-        guard !isInvalidated, let error else { return false }
-        return error as? SocketIOError != .invalidated
-    }
-
-    private func handleStatusChange(_ status: SocketConnectionStatus) async {
+    func handleStatusChange(_ status: SocketConnectionStatus) async {
         switch status {
         case .connected:
             await handleConnected()
@@ -315,18 +247,44 @@ extension ABSSocketSession {
         case .disconnected, .connecting, .reconnecting, .failed:
             isConnected = false
             authenticatedTransportConnectionID = nil
-            setAuthState(.unauthenticated)
+            authenticationToken = nil
+            authenticationAttemptID = nil
+            if let authenticationFailureMessage {
+                setAuthState(.failed(message: authenticationFailureMessage))
+            } else {
+                setAuthState(.unauthenticated)
+            }
 
         case .invalidated:
-            isConnected = false
-            authenticatedTransportConnectionID = nil
-            setAuthState(.unauthenticated)
+            await invalidate()
         }
     }
 
     private func handleConnected() async {
+        guard !requiresNewSession else {
+            await client.disconnect()
+            return
+        }
+        if transportConnectionID > 0 {
+            // Authentication streams can retain replies from the previous transport.
+            isConnected = false
+            authenticationToken = nil
+            authenticationAttemptID = nil
+            initObserverTask?.cancel()
+            authFailedObserverTask?.cancel()
+            initObserverTask = nil
+            authFailedObserverTask = nil
+            initObserverID = nil
+            authFailedObserverID = nil
+            await startInitObservationIfNeeded()
+            await startAuthFailedObservationIfNeeded()
+        }
+        guard !isInvalidated else { return }
+        authenticationFailureMessage = nil
         isConnected = true
         transportConnectionID &+= 1
+        authenticationToken = nil
+        authenticationAttemptID = nil
         do {
             try await authenticate()
         } catch {
@@ -335,39 +293,84 @@ extension ABSSocketSession {
     }
 
     private func authenticate() async throws {
-        guard let currentToken else { return }
+        guard let currentToken, isConnected, !requiresNewSession else { return }
+        guard authenticationAttemptID == nil else { return }
+        let attemptID = UUID()
+        authenticationAttemptID = attemptID
+        authenticationToken = currentToken
         setAuthState(.authenticating)
         do {
             try await client.emit(AuthEvent.self, currentToken)
         } catch {
-            setAuthState(.unauthenticated)
+            if authenticationAttemptID == attemptID {
+                // A failed asynchronous send may have reached the server. Retire the
+                // uncertain transport; retain the newest desired token for an explicit reconnect.
+                await disconnectUncertainAuthentication(message: error.localizedDescription)
+            }
             throw error
         }
     }
 
-    private func handleInit(_ payload: InitEvent.Schema) {
-        guard isConnected, authState == .authenticating else { return }
+    func handleInit(_ payload: InitEvent.Schema, observerID: UUID) async {
+        guard initObserverID == observerID, isConnected, let completedToken = authenticationToken else { return }
+        authenticationToken = nil
+        authenticationAttemptID = nil
+
+        if let sessionUserID, sessionUserID != payload.userId {
+            requiresNewSession = true
+            await disconnectUncertainAuthentication(message: "Account changes require a new socket session.")
+            return
+        }
+        sessionUserID = payload.userId
+        if sessionServerURL == nil { sessionServerURL = currentServerURL }
+        guard completedToken == currentToken else {
+            await authenticateQueuedToken()
+            return
+        }
 
         if authenticatedTransportConnectionID != transportConnectionID {
             authenticatedConnectionID &+= 1
             authenticatedTransportConnectionID = transportConnectionID
         }
-
-        setAuthState(
-            .authenticated(
-                connectionID: authenticatedConnectionID,
-                userID: payload.userId,
-                username: payload.username
-            )
-        )
+        setAuthState(.authenticated(
+            connectionID: authenticatedConnectionID,
+            userID: payload.userId,
+            username: payload.username
+        ))
     }
 
-    private func handleAuthFailure(_ payload: AuthFailedEvent.Schema) {
-        guard isConnected, authState == .authenticating else { return }
-        setAuthState(.failed(message: payload.message))
+    func handleAuthFailure(message: String, observerID: UUID) async {
+        guard authFailedObserverID == observerID, isConnected, let completedToken = authenticationToken else { return }
+        authenticationToken = nil
+        authenticationAttemptID = nil
+        guard completedToken == currentToken else {
+            await authenticateQueuedToken()
+            return
+        }
+        setAuthState(.failed(message: message))
     }
 
-    private func setAuthState(_ state: AuthState) {
+    private func authenticateQueuedToken() async {
+        do {
+            try await authenticate()
+        } catch {
+            setAuthState(.failed(message: error.localizedDescription))
+        }
+    }
+
+    func disconnectUncertainAuthentication(message: String) async {
+        authenticationFailureMessage = message
+        connectionIntentID = nil
+        credentialRevision &+= 1
+        isConnected = false
+        authenticationToken = nil
+        authenticationAttemptID = nil
+        authenticatedTransportConnectionID = nil
+        await client.disconnect()
+        setAuthState(.failed(message: message))
+    }
+
+    func setAuthState(_ state: AuthState) {
         guard authState != state else { return }
         authState = state
         for continuation in authStateContinuations.values {

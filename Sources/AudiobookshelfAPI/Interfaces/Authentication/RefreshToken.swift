@@ -8,7 +8,7 @@
 import Foundation
 import RagnarNetworking
 
-/// Generate a new authentication token from a User's refresh token.
+/// Refreshes credentials for an authentication session using its refresh token.
 public struct RefreshToken: Interface {
 
     // MARK: Request
@@ -27,10 +27,12 @@ public struct RefreshToken: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Login Request
+        /// Refresh Token Request
         ///
         /// - Parameters:
-        ///   - refreshToken: JWT refresh token
+        ///   - refreshToken: The JWT refresh token. A nonempty header takes precedence over
+        ///     the refresh token cookie and requests the refresh token in the response body.
+        ///     The server also updates the refresh token cookie on success.
         public init(refreshToken: String) {
             self.headers = [
                 "x-refresh-token": refreshToken
@@ -46,8 +48,8 @@ public struct RefreshToken: Interface {
         /// The authenticated user.
         public let user: User
 
-        /// The ID of the first library in the list the user has access to.
-        public let userDefaultLibraryID: String
+        /// The ID of the first library the user can access, or nil if no library is accessible.
+        public let userDefaultLibraryID: String?
 
         /// The server's settings.
         public let serverSettings: ServerSettings
@@ -77,7 +79,7 @@ public struct RefreshToken: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// Invalid username or password.
+            /// The refresh token is missing, invalid, or no longer usable.
             .code(401, .error(AudiobookshelfError.unauthorized))
         ]
     )

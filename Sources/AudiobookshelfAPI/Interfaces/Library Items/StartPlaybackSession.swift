@@ -88,10 +88,18 @@ public extension StartPlaybackSession.Request {
     struct DeviceInfo: Encodable, Sendable {
         public let deviceId: String?
         public let clientVersion: String?
+        /// Transmitted for compatibility; the server derives deviceName instead.
         public let deviceName: String?
+        /// Transmitted for compatibility; the server uses User-Agent instead.
         public let browserName: String?
+        /// Transmitted for compatibility; the server uses User-Agent instead.
         public let osName: String?
+        /// Transmitted for compatibility; the server uses User-Agent instead.
         public let osVersion: String?
+        public let manufacturer: String?
+        public let model: String?
+        public let sdkVersion: String?
+        public let clientName: String?
 
         public init(
             deviceId: String? = nil,
@@ -99,7 +107,11 @@ public extension StartPlaybackSession.Request {
             deviceName: String? = nil,
             browserName: String? = nil,
             osName: String? = nil,
-            osVersion: String? = nil
+            osVersion: String? = nil,
+            manufacturer: String? = nil,
+            model: String? = nil,
+            sdkVersion: String? = nil,
+            clientName: String? = nil
         ) {
             self.deviceId = deviceId
             self.clientVersion = clientVersion
@@ -107,6 +119,10 @@ public extension StartPlaybackSession.Request {
             self.browserName = browserName
             self.osName = osName
             self.osVersion = osVersion
+            self.manufacturer = manufacturer
+            self.model = model
+            self.sdkVersion = sdkVersion
+            self.clientName = clientName
         }
     }
 }

@@ -41,8 +41,8 @@ public struct SearchPodcastEpisode: Interface {
     // MARK: Response
 
     public struct Response: Decodable, Sendable, InterfaceResponse {
-        /// Required wire episodes, parsed RSS matches on 2.26.0+; [] for none, multiple allowed.
-        public let episodes: [PodcastFeedEpisode]
+        /// Ranked matches on 2.26.0+; each contains its parsed RSS episode. Empty when none match.
+        public let episodes: [Match]
     }
 
     public enum AudiobookshelfError: Error, Sendable {
@@ -65,4 +65,14 @@ public struct SearchPodcastEpisode: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
+}
+
+public extension SearchPodcastEpisode {
+
+    struct Match: Decodable, Sendable {
+
+        public let episode: PodcastFeedEpisode
+
+    }
+
 }

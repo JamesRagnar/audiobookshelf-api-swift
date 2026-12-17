@@ -5,11 +5,9 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct User {
 
-    /// The ID of the user. Only the root user has the root ID.
+    /// The UUID of the user, including the root account.
     public let id: String
 
     /// The username of the user.
@@ -18,7 +16,7 @@ public struct User {
     /// The email address of the user. Will be null if not set.
     public let email: String?
 
-    /// Whether the user has an OpenID link. Will be null if not applicable.
+    /// Whether the user has an OpenID link. The browser user representation sends a Boolean.
     public let hasOpenIDLink: Bool?
 
     /// The type of the user.
@@ -58,7 +56,8 @@ public struct User {
     /// The user's permissions.
     public let permissions: UserPermissions
 
-    /// The IDs of libraries accessible to the user. An empty array means all libraries are accessible.
+    /// The IDs of libraries accessible to the user when `permissions.accessAllLibraries` is false.
+    /// An empty selection grants no libraries when that permission is false.
     public let librariesAccessible: [String]
 
     /// Wire itemTagsSelected selection list (2.26.0+). accessAllTags bypasses it;

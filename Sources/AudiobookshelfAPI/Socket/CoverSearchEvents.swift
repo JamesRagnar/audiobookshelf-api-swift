@@ -2,10 +2,7 @@
 //  CoverSearchEvents.swift
 //  AudiobookshelfAPI
 //
-//  Created by Claude on 2026-01-29.
-//
 
-import Foundation
 import RagnarSocketIO
 
 /// Cover search result streamed to client.
@@ -25,8 +22,14 @@ public extension CoverSearchResult {
         /// The unique request ID for this search.
         public let requestId: String
 
-        /// The cover image URL.
-        public let cover: String
+        /// Cover image URLs returned by this provider.
+        public let covers: [String]
+
+        /// Number of covers in this provider result.
+        public let total: Int
+
+        /// The first cover, when present. Prefer `covers` to consume the entire provider result.
+        public var cover: String? { covers.first }
 
         /// The source provider name.
         public let provider: String
@@ -70,8 +73,8 @@ public extension CoverSearchError {
 
     struct CustomResponse: Decodable, Sendable {
 
-        /// The unique request ID for this search.
-        public let requestId: String
+        /// Request ID, omitted when rejecting a request that supplied no ID.
+        public let requestId: String?
 
         /// Error message.
         public let error: String
@@ -100,8 +103,8 @@ public extension CoverSearchProviderError {
         /// Provider name that failed.
         public let provider: String
 
-        /// Error message from provider.
-        public let error: String
+        /// Error message; the server manager's outer failure callback can omit this argument.
+        public let error: String?
 
     }
 

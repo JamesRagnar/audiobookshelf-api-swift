@@ -49,9 +49,11 @@ struct PodcastRSSContractTests {
 
     @Test(arguments: [0, 2])
     func searchAllowsEmptyAndMultipleRSSMatches(count: Int) throws {
-        let entries = Array(repeating: Fixtures.rssEpisode, count: count).joined(separator: ",")
+        let match = "{\"episode\":\(Fixtures.rssEpisode)}"
+        let entries = Array(repeating: match, count: count).joined(separator: ",")
         let response = try Fixtures.response(SearchPodcastEpisode.self, "{\"episodes\":[\(entries)]}")
         #expect(response.episodes.count == count)
+        #expect(response.episodes.allSatisfy { $0.episode.enclosure.url == "https://example.invalid/episode.mp3" })
     }
 
     @Test(arguments: [nil, 0, -1, 3, 10] as [Int?])

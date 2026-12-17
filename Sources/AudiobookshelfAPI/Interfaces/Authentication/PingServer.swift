@@ -8,7 +8,7 @@
 import Foundation
 import RagnarNetworking
 
-///
+/// Checks server reachability and returns a JSON success flag.
 public struct PingServer: Interface {
 
     // MARK: Request

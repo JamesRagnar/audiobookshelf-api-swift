@@ -38,10 +38,10 @@ public struct UpdateCollection: Interface {
         ///
         /// - Parameters:
         ///   - collectionID: The ID of the collection.
-        ///   - libraryID: The ID of the library the collection belongs to.
+        ///   - libraryID: Legacy field ignored by the server. The collection stays in its existing library.
         ///   - name: The name of the collection.
         ///   - description: The collection's description.
-        ///   - books: The IDs of book library items that are in the collection.
+        ///   - books: Reorders existing books by their library item IDs. An empty list leaves the order unchanged.
         public init(
             collectionID: String,
             libraryID: String,
@@ -54,9 +54,15 @@ public struct UpdateCollection: Interface {
             self.body = Payload(
                 libraryID: libraryID,
                 name: name,
-                description: description,
+                description: description.map { .value($0) },
                 books: books
             )
+        }
+
+        /// Updates selected fields without requiring an ignored library identifier.
+        public init(collectionID: String, update: Payload) {
+            self.path = "/api/collections/\(collectionID)"
+            self.body = update
         }
 
     }
@@ -89,13 +95,28 @@ public extension UpdateCollection.Request {
 
     struct Payload: RequestBody, Encodable, Sendable {
 
-        let libraryID: String
+        let libraryID: String?
 
-        let name: String
+        let name: String?
 
-        let description: String?
+        let description: NullableUpdate<String>?
 
         let books: [String]?
+
+        /// Omits unchanged fields. Use `.null` to clear the collection description.
+        public init(name: String? = nil, description: NullableUpdate<String>? = nil, books: [String]? = nil) {
+            self.libraryID = nil
+            self.name = name
+            self.description = description
+            self.books = books
+        }
+
+        init(libraryID: String, name: String, description: NullableUpdate<String>?, books: [String]?) {
+            self.libraryID = libraryID
+            self.name = name
+            self.description = description
+            self.books = books
+        }
 
     }
 

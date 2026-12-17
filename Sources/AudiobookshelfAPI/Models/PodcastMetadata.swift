@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct PodcastMetadata {
 
     /// The title of the podcast. Will be null if unknown.

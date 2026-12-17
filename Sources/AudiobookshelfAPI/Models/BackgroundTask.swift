@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2026-01-29.
 //
 
-import Foundation
-
 /// A long running background task on 2.26.0+.
 /// Optional translation/description/error fields accept missing/null; completed tasks can clear them.
 public struct BackgroundTask {

@@ -46,7 +46,10 @@ public struct UpdatePodcastEpisode: Interface {
         ///   - season: Season identifier (optional).
         ///   - episode: Episode number (optional).
         ///   - episodeType: Episode type (optional).
-        ///   - publishedAt: Publication timestamp (optional).
+        ///   - publishedAt: Publication timestamp in epoch milliseconds (optional).
+        ///   - chapters: Replace chapters, or pass [] to clear them. Stable servers and pinned v3
+        ///     ignore the whole field when any chapter has an empty title or start equal to zero.
+        ///     Development master accepts finite zero starts. Nil omits the field.
         public init(
             podcastId: String,
             episodeId: String,
@@ -58,7 +61,8 @@ public struct UpdatePodcastEpisode: Interface {
             season: String? = nil,
             episode: String? = nil,
             episodeType: String? = nil,
-            publishedAt: Int? = nil
+            publishedAt: Int? = nil,
+            chapters: [BookChapter]? = nil
         ) {
             self.path = "/api/podcasts/\(podcastId)/episode/\(episodeId)"
             self.body = Payload(
@@ -70,7 +74,8 @@ public struct UpdatePodcastEpisode: Interface {
                 season: season,
                 episode: episode,
                 episodeType: episodeType,
-                publishedAt: publishedAt
+                publishedAt: publishedAt,
+                chapters: chapters
             )
         }
 
@@ -81,7 +86,7 @@ public struct UpdatePodcastEpisode: Interface {
     /// The expanded library item the episode belongs to.
     ///
     /// The server responds with the whole item rather than the updated episode, matching
-    /// `DeletePodcastEpisode`.
+    /// The delete endpoint instead returns the ordinary library-item serializer.
     public typealias Response = LibraryItem
 
     public enum AudiobookshelfError: Error, Sendable {
@@ -115,6 +120,7 @@ public extension UpdatePodcastEpisode.Request {
         let episode: String?
         let episodeType: String?
         let publishedAt: Int?
+        let chapters: [BookChapter]?
     }
 
     /// A change to an episode's enclosure.

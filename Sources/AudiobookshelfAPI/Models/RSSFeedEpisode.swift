@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct RSSFeedEpisode {
 
     /// The ID of the RSS feed episode.
@@ -30,8 +28,8 @@ public struct RSSFeedEpisode {
     /// The author of the RSS feed episode.
     public let author: String?
 
-    /// Whether the RSS feed episode is explicit.
-    public let explicit: String?
+    /// Whether the generated RSS feed episode is explicit. Null means unspecified.
+    public let explicit: Bool?
 
     /// The duration (in seconds) of the RSS feed episode.
     public let duration: Float?

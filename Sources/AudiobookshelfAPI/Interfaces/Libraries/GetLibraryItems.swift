@@ -13,8 +13,8 @@ import RagnarNetworking
 /// Book libraries support the common and book-only values. Podcast libraries
 /// support the common and podcast-only values. The server treats `sequence` as
 /// meaningful for series-filtered book results and falls back to title sorting
-/// for other book queries. Progress sorting uses the authenticated user's
-/// progress, with items that have no progress sorted last.
+/// for other book queries. Since server 2.29.0, progress sorting also works without
+/// a progress filter and places items without progress last.
 public enum LibraryItemSort: String, CaseIterable, Sendable {
 
     /// Common to book and podcast libraries.
@@ -32,7 +32,9 @@ public enum LibraryItemSort: String, CaseIterable, Sendable {
     case mediaMetadataAuthorName = "media.metadata.authorName"
     case sequence
     case progress
+    /// Requires server 2.29.0; older servers fall back to title sorting.
     case progressCreatedAt = "progress.createdAt"
+    /// Requires server 2.29.0; older servers fall back to title sorting.
     case progressFinishedAt = "progress.finishedAt"
 
     /// Supported by podcast libraries.
@@ -75,8 +77,7 @@ public struct GetLibraryItems: Interface {
         /// - Parameters:
         ///   - libraryID: The ID of the library.
         ///   - limit: Limit the number of returned results per page. If 0, no limit will be applied.
-        /// - page: The page number (0 indexed) to request. If there is no limit applied, then page will have no effect
-        /// and all results will be returned.
+        ///   - page: Zero-based page; ignored when no limit applies.
         ///   - sort: The server-supported field to sort the results by. Valid values depend on the library media type;
         ///     see `LibraryItemSort`.
         ///   - descending: Whether to reverse the sort order. 0 for false, 1 for true.

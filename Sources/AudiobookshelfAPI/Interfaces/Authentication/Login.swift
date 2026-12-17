@@ -34,7 +34,8 @@ public struct Login: Interface {
         /// - Parameters:
         ///   - username: The username to log in with.
         ///   - password: The password of the user.
-        ///   - returnRefreshToken: If true, returns the user's refresh token in response body
+        ///   - returnRefreshToken: If true, the server returns the refresh token in the response body.
+        ///     Otherwise, it sets a refresh token cookie and returns a null refresh token in the body.
         public init(
             username: String,
             password: String,
@@ -59,8 +60,8 @@ public struct Login: Interface {
         /// The authenticated user.
         public let user: User
 
-        /// The ID of the first library in the list the user has access to.
-        public let userDefaultLibraryID: String
+        /// The ID of the first library the user can access, or nil if no library is accessible.
+        public let userDefaultLibraryID: String?
 
         /// The server's settings.
         public let serverSettings: ServerSettings

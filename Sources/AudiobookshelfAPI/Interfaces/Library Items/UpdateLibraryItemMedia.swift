@@ -48,7 +48,12 @@ public struct UpdateLibraryItemMedia: Interface {
 
     public struct Response: Decodable, Sendable, InterfaceResponse {
 
+        /// Convenience value: true for Boolean true or a nonempty cover URL.
+        /// Missing, null, false and an empty string are false. See rawUpdated for the wire value.
         public let updated: Bool
+
+        /// Exact wire value. Nil means omitted; `.null` preserves an explicit JSON null.
+        public let rawUpdated: JSONValue?
 
         public let libraryItem: LibraryItem
 
@@ -59,6 +64,9 @@ public struct UpdateLibraryItemMedia: Interface {
 
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
+            rawUpdated = container.contains(.updated)
+                ? try container.decode(JSONValue.self, forKey: .updated)
+                : nil
             if !container.contains(.updated) {
                 updated = false
             } else if try container.decodeNil(forKey: .updated) {
@@ -101,6 +109,7 @@ public struct UpdateLibraryItemMedia: Interface {
 public extension UpdateLibraryItemMedia.Request {
 
     struct LibraryItemMediaPayload: RequestBody, Encodable, Sendable {
+        /// Nil fields are omitted. Empty metadata strings clear stored nullable strings.
         public let metadata: LibraryItemMediaMetadata?
         public let tags: [String]?
         public let autoDownloadEpisodes: Bool?

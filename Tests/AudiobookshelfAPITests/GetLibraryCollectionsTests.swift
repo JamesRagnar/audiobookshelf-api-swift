@@ -17,7 +17,10 @@ struct GetLibraryCollectionsTests {
 
     @Test
     func responseDecodesWithoutNumPages() throws {
-        let body = Data(#"{"results":[],"total":0,"limit":0,"page":0,"sortDesc":false,"minified":false,"include":""}"#.utf8)
+        let body = Data(#"""
+        {"results":[],"total":0,"limit":0,"page":0,"sortDesc":false,"minified":false,
+        "include":""}
+        """#.utf8)
         let response = try GetLibraryCollections.handle((data: body, response: makeResponse()))
 
         #expect(response.results.isEmpty)

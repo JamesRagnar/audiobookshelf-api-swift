@@ -41,7 +41,7 @@ public struct PlaylistBatchAddItems: Interface {
 
         public let headers: [String: String]? = nil
 
-        public typealias Body = ArrayBody<Item>
+        public typealias Body = Payload
 
         public let body: Body
 
@@ -51,13 +51,13 @@ public struct PlaylistBatchAddItems: Interface {
         ///
         /// - Parameters:
         ///   - playlistID: The ID of the playlist.
-        ///   - items: The items to add to the playlist.
+        ///   - items: The nonempty list of items to add to the playlist.
         public init(
             playlistID: String,
             items: [Item]
         ) {
             self.path = "/api/playlists/\(playlistID)/batch/add"
-            self.body = ArrayBody(items)
+            self.body = Payload(items: items)
         }
 
     }
@@ -81,15 +81,24 @@ public struct PlaylistBatchAddItems: Interface {
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// One or more of the provided items does not have a libraryItemId.
+            /// The item list is empty, invalid, or references missing library items.
             .code(400, .error(AudiobookshelfError.badRequest)),
             /// The playlist does not belong to the authenticated user.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No playlist with the provided ID exists.
+            /// The playlist does not exist or belongs to an inaccessible library.
             .code(404, .error(AudiobookshelfError.notFound)),
-            /// The provided items array was empty or did not exist.
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
+
+}
+
+public extension PlaylistBatchAddItems.Request {
+
+    struct Payload: RequestBody, Encodable, Sendable {
+
+        public let items: [Item]
+
+    }
 
 }

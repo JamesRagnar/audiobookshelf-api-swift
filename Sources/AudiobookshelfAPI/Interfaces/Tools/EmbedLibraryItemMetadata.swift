@@ -19,7 +19,7 @@ public struct EmbedLibraryItemMetadata: Interface {
 
         public let path: String
 
-        public let queryItems: [URLQueryItem]? = nil
+        public let queryItems: [URLQueryItem]?
 
         public let headers: [String: String]? = nil
 
@@ -31,10 +31,15 @@ public struct EmbedLibraryItemMetadata: Interface {
 
         public init(
             itemId: String,
-            backup: Bool? = nil
+            backup: Bool? = nil,
+            forceEmbedChapters: Bool? = nil
         ) {
             self.path = "/api/tools/item/\(itemId)/embed-metadata"
             self.body = Payload(backup: backup)
+            var queryItems: [URLQueryItem] = []
+            queryItems.appendIfPresent("backup", backup.map { $0 ? "1" : "0" })
+            queryItems.appendIfPresent("forceEmbedChapters", forceEmbedChapters.map { $0 ? "1" : "0" })
+            self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
 
     }

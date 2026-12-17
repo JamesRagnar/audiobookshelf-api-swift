@@ -5,8 +5,6 @@
 //  Created by James Harquail on 2024-11-18.
 //
 
-import Foundation
-
 public struct Author {
 
     /// The ID of the author.
@@ -19,8 +17,8 @@ public struct Author {
     /// - Note: Author Minified - Removed Attribute
     public let asin: String?
 
-    /// The name of the author.
-    public let name: String
+    /// The name of the author. The author update endpoint can clear this to null.
+    public let name: String?
 
     /// A description of the author. Will be null if there is none.
     /// - Note: Author Minified - Removed Attribute
