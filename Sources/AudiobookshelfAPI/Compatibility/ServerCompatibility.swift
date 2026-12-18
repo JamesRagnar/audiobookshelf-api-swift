@@ -1,11 +1,5 @@
-//
-//  ServerCompatibility.swift
-//  AudiobookshelfAPI
-//
-
 /// The result of evaluating a server version string against the package's known-compatible range.
 public enum CompatibilityResult: Sendable, Equatable {
-
     /// The server version is in the stable range or is an explicitly audited prerelease.
     case supported
 
@@ -17,7 +11,6 @@ public enum CompatibilityResult: Sendable, Equatable {
 
     /// The version string is neither a recognized stable release nor an audited prerelease.
     case unknownVersionFormat
-
 }
 
 /// Evaluates audiobookshelf server version strings against the package's known-compatible range.
@@ -28,7 +21,6 @@ public enum CompatibilityResult: Sendable, Equatable {
 /// - Maximum supported stable minor: **2.39**
 /// - Audited prerelease: **3.0.0-beta**; see compatibility documentation for the source pin.
 public enum ServerCompatibility: Sendable {
-
     private static let auditedPrereleases: Set<String> = ["3.0.0-beta"]
 
     private static let minimumVersion = Version(major: 2, minor: 26, patch: 0)
@@ -55,13 +47,11 @@ public enum ServerCompatibility: Sendable {
     public static func isSupported(serverVersion: String) -> Bool {
         evaluate(serverVersion: serverVersion) == .supported
     }
-
 }
 
 // MARK: - Version
 
 private struct Version: Comparable {
-
     let major: Int
     let minor: Int
     let patch: Int
@@ -100,5 +90,4 @@ private struct Version: Comparable {
         if lhs.minor != rhs.minor { return lhs.minor < rhs.minor }
         return lhs.patch < rhs.patch
     }
-
 }

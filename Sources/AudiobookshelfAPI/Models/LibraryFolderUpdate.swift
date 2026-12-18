@@ -1,9 +1,9 @@
-/// Complete replacement folder-list entry on 2.26.0...2.37.1.
+/// An entry in a complete replacement library-folder list.
 /// Omitted existing IDs remove folders and associated library items. [] removes all folders.
 public enum LibraryFolderUpdate: Encodable, Sendable {
-
     /// Retains an existing folder using required wire id; does not move or rename it.
     case existing(id: String)
+
     /// Creates a folder using required server-local wire path.
     case new(path: String)
 
@@ -18,5 +18,4 @@ public enum LibraryFolderUpdate: Encodable, Sendable {
         case .new(let path): try container.encode(path, forKey: .path)
         }
     }
-
 }

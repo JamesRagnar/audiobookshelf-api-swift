@@ -1,20 +1,12 @@
-//
-//  UpdateLibrary.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update library configuration.
 public struct UpdateLibrary: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/libraries/{libraryId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -29,7 +21,7 @@ public struct UpdateLibrary: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Library Request
+        /// Creates a request to update library.
         ///
         /// - Parameters:
         ///   - libraryId: The ID of the library to update.
@@ -62,23 +54,28 @@ public struct UpdateLibrary: Interface {
                 settings: settings
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``UpdateLibrary``.
     public typealias Response = Library
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateLibrary``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// Invalid library configuration payload.
+        /// Invalid library configuration payload (HTTP 400).
         case badRequest
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -88,13 +85,11 @@ public struct UpdateLibrary: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateLibrary.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateLibrary.Request {
+    /// The JSON body encoded by ``UpdateLibrary/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let name: String?
 
         let folders: [LibraryFolderUpdate]?
@@ -105,7 +100,5 @@ public extension UpdateLibrary.Request {
         let mediaType: String?
         let displayOrder: Int?
         let settings: LibrarySettingsUpdate?
-
     }
-
 }

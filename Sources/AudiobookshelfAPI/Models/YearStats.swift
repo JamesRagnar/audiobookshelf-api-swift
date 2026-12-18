@@ -2,49 +2,44 @@ import Foundation
 
 /// User year statistics on 2.26.0+. Arrays are required even when empty.
 public struct YearStats: Decodable, Sendable {
-
+    /// An author ranked in the user's yearly listening statistics.
     public struct TopAuthor: Decodable, Sendable {
-
         /// Required wire name: author name (2.26.0+).
         public let name: String
 
         /// Required wire time: rounded listening seconds (2.26.0+).
         public let time: Int
-
     }
 
+    /// A genre ranked in the user's yearly listening statistics.
     public struct TopGenre: Decodable, Sendable {
-
         /// Required wire genre: genre name (2.26.0+).
         public let genre: String
 
         /// Required wire time: rounded listening seconds (2.26.0+).
         public let time: Int
-
     }
 
+    /// A narrator ranked by yearly listening activity.
     public struct MostListenedNarrator: Decodable, Sendable {
-
         /// Required wire name: narrator name (2.26.0+).
         public let name: String
 
         /// Required wire time: rounded listening seconds (2.26.0+).
         public let time: Int
-
     }
 
+    /// The month with the most listening activity.
     public struct MostListenedMonth: Decodable, Sendable {
-
         /// Required wire month: zero-based month: 0 January through 11 December (2.26.0+).
         public let month: Int
 
         /// Required wire time: rounded listening seconds (2.26.0+).
         public let time: Int
-
     }
 
+    /// The longest audiobook represented in yearly statistics.
     public struct LongestAudiobook: Decodable, Sendable {
-
         /// Required wire id: book ID, not library-item ID (2.26.0+).
         public let id: String
 
@@ -68,7 +63,6 @@ public struct YearStats: Decodable, Sendable {
             duration = try container.decode(Int.self, forKey: .duration)
             finishedAt = try container.decodeISODate(forKey: .finishedAt)
         }
-
     }
 
     /// Required wire totalListeningSessions: session count (2.26.0+).
@@ -109,5 +103,4 @@ public struct YearStats: Decodable, Sendable {
 
     /// Required wire finishedBooksWithCovers: finished library-item IDs selected for covers (2.26.0+).
     public let finishedBooksWithCovers: [String]
-
 }

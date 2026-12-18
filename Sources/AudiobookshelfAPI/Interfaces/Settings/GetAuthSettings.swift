@@ -1,20 +1,12 @@
-//
-//  GetAuthSettings.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get authentication settings.
 public struct GetAuthSettings: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/auth-settings`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/auth-settings"
@@ -27,66 +19,75 @@ public struct GetAuthSettings: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `GET /api/auth-settings`.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
-    public static let responses = ResponseContract<Response>(
-        success: .exact(200),
-        failures: [
-            .code(403, .error(AudiobookshelfError.forbidden))
-        ]
-    )
-
-}
-
-public extension GetAuthSettings {
-
-    struct Response: Decodable, Sendable, InterfaceResponse {
-
+    /// Local login and OpenID configuration returned to an administrator.
+    public struct Response: Decodable, Sendable, InterfaceResponse {
+        /// The custom message displayed on the login form.
         public let authLoginCustomMessage: String?
 
+        /// Enabled authentication methods, such as `local` and `openid`.
         public let authActiveAuthMethods: [String]
 
+        /// The OpenID Connect issuer URL.
         public let authOpenIDIssuerURL: String?
 
+        /// The OpenID authorization endpoint URL.
         public let authOpenIDAuthorizationURL: String?
 
+        /// The OpenID token endpoint URL.
         public let authOpenIDTokenURL: String?
 
+        /// The OpenID user-info endpoint URL.
         public let authOpenIDUserInfoURL: String?
 
+        /// The URL of the OpenID JSON Web Key Set.
         public let authOpenIDJwksURL: String?
 
+        /// The OpenID logout endpoint URL.
         public let authOpenIDLogoutURL: String?
 
+        /// The signing algorithm used to verify OpenID tokens.
         public let authOpenIDTokenSigningAlgorithm: String
 
+        /// The label of the OpenID login button.
         public let authOpenIDButtonText: String
 
+        /// Whether the login form automatically starts OpenID authentication.
         public let authOpenIDAutoLaunch: Bool
 
+        /// Whether OpenID authentication may create new accounts.
         public let authOpenIDAutoRegister: Bool
 
+        /// The account field used to match an OpenID identity to an existing user.
         public let authOpenIDMatchExistingBy: String?
 
+        /// The server subfolder used when constructing OpenID redirect URLs.
         public let authOpenIDSubfolderForRedirectURLs: String?
 
+        /// The OpenID client identifier.
         public let authOpenIDClientID: String?
 
+        /// The OpenID client secret.
         public let authOpenIDClientSecret: String?
 
+        /// The allowed OpenID redirect URIs for mobile applications.
         public let authOpenIDMobileRedirectURIs: [String]?
 
+        /// The OpenID claim containing group membership.
         public let authOpenIDGroupClaim: String?
 
+        /// The OpenID claim containing advanced permissions.
         public let authOpenIDAdvancedPermsClaim: String?
 
+        /// The sample permissions document as a JSON string.
         public let authOpenIDSamplePermissions: String
 
-        enum CodingKeys: String, CodingKey {
+        private enum CodingKeys: String, CodingKey {
             case authLoginCustomMessage
             case authActiveAuthMethods
             case authOpenIDIssuerURL
@@ -144,13 +145,22 @@ public extension GetAuthSettings {
             )
             authOpenIDSamplePermissions = try container.decode(String.self, forKey: .authOpenIDSamplePermissions)
         }
-
     }
 
-    enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``GetAuthSettings``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
 
+    // MARK: - Response Contract
+
+    public static let responses = ResponseContract<Response>(
+        success: .exact(200),
+        failures: [
+            .code(403, .error(AudiobookshelfError.forbidden))
+        ]
+    )
 }

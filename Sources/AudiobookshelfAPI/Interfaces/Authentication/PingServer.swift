@@ -1,20 +1,12 @@
-//
-//  PingServer.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-20.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Checks server reachability and returns a JSON success flag.
 public struct PingServer: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /ping`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/ping"
@@ -27,22 +19,21 @@ public struct PingServer: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Ping Server Request
+        /// Creates a request to ping server.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The server's reachability acknowledgement.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// Will always be true.
         public let success: Bool
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

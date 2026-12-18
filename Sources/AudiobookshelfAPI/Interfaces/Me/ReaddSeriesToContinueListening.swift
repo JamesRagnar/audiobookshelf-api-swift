@@ -1,21 +1,13 @@
-//
-//  ReaddSeriesToContinueListening.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Mutates the user's series-hide list rather than item progress.
 /// This endpoint re-adds a series to the "Continue Listening" shelf.
 public struct ReaddSeriesToContinueListening: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/series/{seriesId}/readd-to-continue-listening`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -28,28 +20,29 @@ public struct ReaddSeriesToContinueListening: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Readd Series To Continue Listening Request
+        /// Creates a request to restore a series to Continue Listening.
         ///
         /// - Parameter seriesId: The ID of the series to re-add to continue listening.
         public init(seriesId: String) {
             self.path = "/api/me/series/\(seriesId)/readd-to-continue-listening"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
     /// Full user on changed and already-satisfied operations (2.26.0+).
     public typealias Response = User
 
     /// Unknown series returns 404.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [.code(404, .error(AudiobookshelfError.notFound))]
     )
-
 }

@@ -1,28 +1,19 @@
-//
-//  GetPersonalizedLibrary.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-22.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint returns a library's personalized view for home page display.
 public struct GetPersonalizedLibrary: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}/personalized`.
     public struct Request: InterfaceRequest {
-
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
-
             /// Admin/book share context on 2.26.0+; detail requires expanded=true.
             /// Inclusion is not guaranteed on every entity/shelf variant.
             case share
 
             case rssfeed
-
         }
 
         public let method: RequestMethod = .get
@@ -37,7 +28,7 @@ public struct GetPersonalizedLibrary: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Personalized Library Request
+        /// Creates a request to retrieve personalized library.
         ///
         /// - Parameters:
         ///   - libraryID: The ID of the library.
@@ -55,41 +46,42 @@ public struct GetPersonalizedLibrary: Interface {
             queryItems.appendIfPresent("include", include?.joined())
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetPersonalizedLibrary``.
     public typealias Response = [Shelf]
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+    /// Endpoint failures reported by ``GetPersonalizedLibrary``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
+        /// The user cannot access the library, or no library with the provided ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The user cannot access the library, or no library with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension GetPersonalizedLibrary {
-
-    struct Shelf: Decodable, Sendable {
-
+extension GetPersonalizedLibrary {
+    /// A personalized shelf with entities selected by its shelf type.
+    public struct Shelf: Decodable, Sendable {
         /// The ID of the shelf.
         public let id: String
 
@@ -108,7 +100,7 @@ public extension GetPersonalizedLibrary {
         /// The category of the shelf.
         public let category: String?
 
-        enum CodingKeys: CodingKey {
+        private enum CodingKeys: CodingKey {
             case id
             case label
             case labelStringKey
@@ -141,8 +133,9 @@ public extension GetPersonalizedLibrary {
         }
     }
 
-    enum Entity: Decodable, Sendable {
-
+    /// A library item, series or author carried by a personalized shelf.
+    public enum Entity: Decodable, Sendable {
+        /// The identifier of the contained library item, series or author.
         public var id: String {
             switch self {
             case .libraryItem(let item):
@@ -161,11 +154,10 @@ public extension GetPersonalizedLibrary {
         case series(Series)
 
         case author(Author)
-
     }
 
-    enum ShelfType: String, Decodable, Sendable {
-
+    /// The entity category used to decode a personalized shelf.
+    public enum ShelfType: String, Decodable, Sendable {
         case book
 
         case series
@@ -175,7 +167,5 @@ public extension GetPersonalizedLibrary {
         case episode
 
         case podcast
-
     }
-
 }

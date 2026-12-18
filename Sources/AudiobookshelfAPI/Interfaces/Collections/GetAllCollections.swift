@@ -1,10 +1,3 @@
-//
-//  GetAllCollections.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-24.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -14,11 +7,10 @@ import RagnarNetworking
 /// partially visible collection can still contain its original book list. This wrapper preserves
 /// the returned wire representation; it does not apply consumer access policy.
 public struct GetAllCollections: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/collections`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/collections"
@@ -31,21 +23,21 @@ public struct GetAllCollections: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get All Collections Request
+        /// Creates a request to retrieve all collections.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The collections visible to the authenticated user.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The collections visible in this response.
         public let collections: [Collection]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

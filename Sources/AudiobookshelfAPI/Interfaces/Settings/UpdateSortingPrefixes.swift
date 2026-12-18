@@ -1,20 +1,12 @@
-//
-//  UpdateSortingPrefixes.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update sorting prefixes for titles.
 public struct UpdateSortingPrefixes: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/sorting-prefixes`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String = "/api/sorting-prefixes"
@@ -29,33 +21,38 @@ public struct UpdateSortingPrefixes: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Sorting Prefixes Request
+        /// Creates a request to update sorting prefixes.
         ///
         /// - Parameters:
         ///   - prefixes: Array of sorting prefixes (e.g., ["the", "a", "an"]).
         public init(prefixes: [String]) {
             self.body = Payload(sortingPrefixes: prefixes)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The affected row count and server settings after changing sort prefixes.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The number of rows changed while applying sorting prefixes.
         public let rowsUpdated: Int
 
+        /// The server settings returned by the operation.
         public let serverSettings: ServerSettings
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateSortingPrefixes``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -64,15 +61,11 @@ public struct UpdateSortingPrefixes: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension UpdateSortingPrefixes.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateSortingPrefixes.Request {
+    /// The JSON body encoded by ``UpdateSortingPrefixes/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let sortingPrefixes: [String]
-
     }
-
 }

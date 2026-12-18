@@ -1,12 +1,5 @@
-//
-//  PlaybackSession.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct PlaybackSession {
-
+/// A playback session with media, device and listening-position details.
+public struct PlaybackSession: Sendable {
     /// The ID of the playback session.
     public let id: String
 
@@ -86,7 +79,7 @@ public struct PlaybackSession {
     /// The time (in ms since POSIX epoch) when the playback session was last updated.
     public let updatedAt: Int
 
-    // MARK: Playback Session Expanded
+    // MARK: - Playback Session Expanded
 
     /// The audio tracks that are being played with the playback session.
     /// - Note: Playback Session Expanded - Added Attribute
@@ -100,11 +93,9 @@ public struct PlaybackSession {
     /// The library item of the playback session.
     /// - Note: Playback Session Expanded - Added Attribute
     public let libraryItem: LibraryItem?
-
 }
 
 extension PlaybackSession: Decodable {
-
     private enum CodingKeys: CodingKey {
         case id
         case userId
@@ -175,16 +166,16 @@ extension PlaybackSession: Decodable {
         videoTrack = try container.decodeIfPresent(VideoTrack.self, forKey: .videoTrack)
         libraryItem = try container.decodeIfPresent(LibraryItem.self, forKey: .libraryItem)
     }
-
 }
-extension PlaybackSession: Sendable {}
 
 extension PlaybackSession {
-
     /// Required metadata object selected by the containing session's mediaType.
     /// Standalone decoding uses the containing session object and its discriminator.
     public enum MediaMetadata: Decodable, Sendable {
+        /// Metadata for book playback.
         case book(BookMetadata)
+
+        /// Metadata for podcast playback.
         case podcast(PodcastMetadata)
 
         private enum CodingKeys: CodingKey {
@@ -203,16 +194,15 @@ extension PlaybackSession {
         }
     }
 
-    public enum MediaType: String {
-
+    /// The discriminator selecting the playback session's media category.
+    public enum MediaType: String, Decodable, Sendable {
         case book
 
         case podcast
-
     }
 
-    public enum PlayMethod: Int {
-
+    /// The server playback mode, including direct, transcoded and local playback.
+    public enum PlayMethod: Int, Decodable, Sendable {
         case directPlay = 0
 
         case directStream = 1
@@ -220,21 +210,10 @@ extension PlaybackSession {
         case transcode = 2
 
         case local = 3
-
     }
 
     /// Placeholder for future video playback support.
     /// The audiobookshelf server does not currently support video media types.
     /// This struct is intentionally empty and will always be null in API responses.
-    public struct VideoTrack {}
-
+    public struct VideoTrack: Decodable, Sendable {}
 }
-
-extension PlaybackSession.MediaType: Decodable {}
-extension PlaybackSession.MediaType: Sendable {}
-
-extension PlaybackSession.PlayMethod: Decodable {}
-extension PlaybackSession.PlayMethod: Sendable {}
-
-extension PlaybackSession.VideoTrack: Decodable {}
-extension PlaybackSession.VideoTrack: Sendable {}

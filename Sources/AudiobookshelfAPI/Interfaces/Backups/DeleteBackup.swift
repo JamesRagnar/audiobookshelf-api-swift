@@ -1,20 +1,12 @@
-//
-//  DeleteBackup.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Delete a backup.
 public struct DeleteBackup: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/backups/{backupId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,26 +19,31 @@ public struct DeleteBackup: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Backup Request
+        /// Creates a request to delete backup.
         ///
         /// - Parameter backupId: The ID of the backup to delete.
         public init(backupId: String) {
             self.path = "/api/backups/\(backupId)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``DeleteBackup``.
     public typealias Response = BackupsResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeleteBackup``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -55,5 +52,4 @@ public struct DeleteBackup: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

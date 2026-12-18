@@ -1,12 +1,5 @@
-//
-//  Playlist.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Playlist {
-
+/// An ordered playlist of library items and optional podcast episodes.
+public struct Playlist: Decodable, Sendable {
     /// The ID of the playlist.
     public let id: String
 
@@ -32,8 +25,4 @@ public struct Playlist {
 
     /// The time (in ms since POSIX epoch) when the playlist was created.
     public let createdAt: Int
-
 }
-
-extension Playlist: Decodable {}
-extension Playlist: Sendable {}

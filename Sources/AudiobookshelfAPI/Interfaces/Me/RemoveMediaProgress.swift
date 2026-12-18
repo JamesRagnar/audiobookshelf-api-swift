@@ -1,20 +1,12 @@
-//
-//  RemoveMediaProgress.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2025-02-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint removes a media progress entry from your user.
 public struct RemoveMediaProgress: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/me/progress/{mediaProgressID}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,7 +19,7 @@ public struct RemoveMediaProgress: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Remove Media Progress Request
+        /// Creates a request to remove media progress.
         ///
         /// - Parameter mediaProgressID: The ID of the media progress to remove.
         public init(
@@ -35,18 +27,22 @@ public struct RemoveMediaProgress: Interface {
         ) {
             self.path = "/api/me/progress/\(mediaProgressID)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``RemoveMediaProgress``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -54,5 +50,4 @@ public struct RemoveMediaProgress: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

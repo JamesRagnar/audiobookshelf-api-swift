@@ -1,20 +1,12 @@
-//
-//  PlaylistAddItem.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint adds an item to a playlist and returns the updated playlist.
 public struct PlaylistAddItem: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/playlists/{playlistID}/item`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -29,7 +21,7 @@ public struct PlaylistAddItem: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Playlist Add Item Request
+        /// Creates a request to add an item to a playlist.
         ///
         /// - Parameters:
         ///   - playlistID: The ID of the playlist.
@@ -46,50 +38,47 @@ public struct PlaylistAddItem: Interface {
                 episodeId: episodeID
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``PlaylistAddItem``.
     public typealias Response = Playlist
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``PlaylistAddItem``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// No library item with the provided ID exists, the library item is in a different library from the playlist,
+        /// the library item is already in the playlist, the library item is not a podcast and an episodeId was
+        /// provided, the library item is a podcast and an episodeId was not provided, or no podcast episode with the
+        /// provided ID exists in the library item (HTTP 400).
         case badRequest
 
+        /// The playlist does not belong to the authenticated user (HTTP 403).
         case forbidden
 
+        /// No playlist with the provided ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// No library item with the provided ID exists, the library item is in a different library
-            /// from the playlist,
-            /// the library item is already in the playlist, the library item is not a podcast and an episodeId was
-            /// provided, the library item is a podcast and an episodeId was not provided, or no podcast
-            /// episode with the
-            /// provided ID exists in the library item.
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// The playlist does not belong to the authenticated user.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No playlist with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension PlaylistAddItem.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension PlaylistAddItem.Request {
+    /// The JSON body encoded by ``PlaylistAddItem/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let libraryItemId: String
 
         let episodeId: String?
-
     }
-
 }

@@ -26,20 +26,11 @@ The ebook fraction convention is 0 through 1. The server stores a locator string
 
 ## 2.38.0 Access Denial
 
-On server 2.38.0+, `PatchMediaProgress` returns 403 (`forbidden`) for inaccessible books or podcast
-episodes and 400 for an episode paired with a different library-item ID. A nonempty
-`BatchCreateUpdateMediaProgress` batch returns 200 while skipping rejected entries, even when all
-entries are rejected. There are no per-entry receipts; an absent or empty batch returns 400.
-Progress GET and DELETE did not gain these new item-access checks. Partial-write and shared-record
-semantics above still apply.
+On server 2.38.0+, `PatchMediaProgress` returns 403 (`forbidden`) for inaccessible books or podcast episodes and 400 for an episode paired with a different library-item ID. A nonempty `BatchCreateUpdateMediaProgress` batch returns 200 while skipping rejected entries, even when all entries are rejected. There are no per-entry receipts; an absent or empty batch returns 400. Progress GET and DELETE did not gain these new item-access checks. Partial-write and shared-record semantics above still apply.
 
 ## 2.39.0 Update Field Filtering
 
-Existing-record updates only assign duration, currentTime, isFinished, hideFromContinueListening,
-ebookLocation, ebookProgress and finishedAt as stored fields. Legacy progress calculation and
-lastUpdate timestamp handling run separately. `createdAt` applies when creating a record, not
-when updating one. Existing optional request fields remain valid; nil omits values and explicit
-zero/false still transmit. Identity fields select the target and cannot rewrite its ownership.
+Existing-record updates only assign duration, currentTime, isFinished, hideFromContinueListening, ebookLocation, ebookProgress and finishedAt as stored fields. Legacy progress calculation and lastUpdate timestamp handling run separately. `createdAt` applies when creating a record, not when updating one. Existing optional request fields remain valid; nil omits values and explicit zero/false still transmit. Identity fields select the target and cannot rewrite its ownership.
 
 ## Source-Verified Server Behavior
 

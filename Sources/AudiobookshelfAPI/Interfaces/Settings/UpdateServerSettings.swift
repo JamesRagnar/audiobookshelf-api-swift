@@ -1,20 +1,12 @@
-//
-//  UpdateServerSettings.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update server settings.
 public struct UpdateServerSettings: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/settings`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String = "/api/settings"
@@ -33,24 +25,28 @@ public struct UpdateServerSettings: Interface {
         public init(settings: Body) {
             self.body = settings
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The server configuration returned after applying settings.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The server settings returned by the operation.
         public let serverSettings: ServerSettings
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateServerSettings``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -59,16 +55,17 @@ public struct UpdateServerSettings: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension UpdateServerSettings.Request {
-
+extension UpdateServerSettings.Request {
     /// Update payload for `/api/settings`.
-    struct ServerSettingsUpdate: RequestBody, Encodable, Sendable {
-
+    public struct ServerSettingsUpdate: RequestBody, Encodable, Sendable {
+        /// A cron expression or an explicit disabled schedule.
         public enum ScheduleValue: Encodable, Sendable, Equatable {
+            /// Enables the schedule using the supplied cron expression.
             case cron(String)
+
+            /// Disables the schedule using the server's wire representation.
             case disabled
 
             public func encode(to encoder: Encoder) throws {
@@ -83,14 +80,27 @@ public extension UpdateServerSettings.Request {
             }
         }
 
+        /// Whether the scanner extracts subtitles from titles.
         public var scannerParseSubtitle: Bool?
+
+        /// Whether scanning searches for missing covers.
         public var scannerFindCovers: Bool?
+
+        /// The cover provider used by the scanner.
         public var scannerCoverProvider: String?
+
+        /// Whether matched metadata takes precedence over existing metadata.
         public var scannerPreferMatchedMetadata: Bool?
+
+        /// Whether filesystem watching is disabled server-wide.
         public var scannerDisableWatcher: Bool?
 
+        /// Whether covers are stored alongside library-item files.
         public var storeCoverWithItem: Bool?
+
+        /// Whether metadata is stored alongside library-item files.
         public var storeMetadataWithItem: Bool?
+
         /// Legacy setting supported by Audiobookshelf before v2.36.1.
         /// Audiobookshelf v2.36.1 and later ignore this value; it remains encoded for older supported servers.
         public var metadataFileFormat: String?
@@ -103,14 +113,20 @@ public extension UpdateServerSettings.Request {
         /// Audiobookshelf v2.36.1 and later ignore this value; it remains encoded for older supported servers.
         public var rateLimitLoginWindow: Int?
 
+        /// Whether the web client may be embedded in an iframe.
         public var allowIframe: Bool?
 
         /// Legacy setting supported by Audiobookshelf before v2.36.1.
         /// Audiobookshelf v2.36.1 and later ignore this value; it remains encoded for older supported servers.
         public var backupPath: String?
 
+        /// The backup cron schedule, or `.disabled` to disable scheduled backups.
         public var backupSchedule: ScheduleValue?
+
+        /// The number of backup archives to retain.
         public var backupsToKeep: Int?
+
+        /// The maximum backup size, in gigabytes; fractional values are preserved.
         public var maxBackupSize: Double?
 
         /// Legacy setting supported by Audiobookshelf before v2.36.1.
@@ -121,20 +137,35 @@ public extension UpdateServerSettings.Request {
         /// Audiobookshelf v2.36.1 and later ignore this value; it remains encoded for older supported servers.
         public var loggerScannerLogsToKeep: Int?
 
+        /// The server's numeric home-bookshelf view setting.
         public var homeBookshelfView: Int?
+
+        /// The server's numeric library-bookshelf view setting.
         public var bookshelfView: Int?
 
         /// Legacy setting supported by Audiobookshelf before v2.36.1.
         /// Audiobookshelf v2.36.1 and later ignore this value; it remains encoded for older supported servers.
         public var podcastEpisodeSchedule: String?
 
+        /// Whether title sorting ignores configured prefixes.
         public var sortingIgnorePrefix: Bool?
 
+        /// Whether Chromecast support is enabled.
         public var chromecastEnabled: Bool?
+
+        /// The server's date display format.
         public var dateFormat: String?
+
+        /// The server's time display format.
         public var timeFormat: String?
+
+        /// The metadata language.
         public var language: String?
+
+        /// Origins permitted by the server's cross-origin configuration.
         public var allowedOrigins: [String]?
+
+        /// The numeric server logging threshold.
         public var logLevel: Int?
 
         private enum CodingKeys: String, CodingKey {
@@ -198,6 +229,7 @@ public extension UpdateServerSettings.Request {
             try container.encodeIfPresent(logLevel, forKey: .logLevel)
         }
 
+        /// Creates a partial server-settings update, preserving explicit false, zero and empty values.
         public init(
             scannerParseSubtitle: Bool? = nil,
             scannerFindCovers: Bool? = nil,
@@ -256,5 +288,4 @@ public extension UpdateServerSettings.Request {
             self.logLevel = logLevel
         }
     }
-
 }

@@ -2,7 +2,6 @@ import Foundation
 
 /// Property-local ISO dates; never changes the caller's date decoding strategy.
 extension KeyedDecodingContainer {
-
     func decodeISODate(forKey key: Key) throws -> Date {
         let string = try decode(String.self, forKey: key)
         let pattern = #"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"#
@@ -26,5 +25,4 @@ extension KeyedDecodingContainer {
         guard contains(key), try !decodeNil(forKey: key) else { return nil }
         return try decodeISODate(forKey: key)
     }
-
 }

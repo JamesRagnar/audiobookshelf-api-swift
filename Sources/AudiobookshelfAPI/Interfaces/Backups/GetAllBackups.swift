@@ -1,20 +1,12 @@
-//
-//  GetAllBackups.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// List all backups.
 public struct GetAllBackups: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/backups`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/backups"
@@ -27,19 +19,24 @@ public struct GetAllBackups: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `GET /api/backups`.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetAllBackups``.
     public typealias Response = BackupsResponse
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetAllBackups``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -47,5 +44,4 @@ public struct GetAllBackups: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }

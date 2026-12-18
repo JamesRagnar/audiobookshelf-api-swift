@@ -1,20 +1,12 @@
-//
-//  BatchEmbedMetadata.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Batch embed metadata into audio files for multiple library items.
 public struct BatchEmbedMetadata: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/tools/batch/embed-metadata`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/tools/batch/embed-metadata"
@@ -29,9 +21,11 @@ public struct BatchEmbedMetadata: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Batch Embed Metadata Request
+        /// Creates a request to embed metadata in a batch of items.
         ///
         /// - Parameters:
+        ///   - backup: Whether to request backups of the original files.
+        ///   - forceEmbedChapters: Whether to force embedding chapter metadata.
         ///   - libraryItemIds: Array of library item IDs to embed metadata for.
         public init(libraryItemIds: [String], backup: Bool? = nil, forceEmbedChapters: Bool? = nil) {
             self.body = Payload(libraryItemIds: libraryItemIds)
@@ -40,20 +34,25 @@ public struct BatchEmbedMetadata: Interface {
             queryItems.appendIfPresent("forceEmbedChapters", forceEmbedChapters.map { $0 ? "1" : "0" })
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``BatchEmbedMetadata``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -62,15 +61,11 @@ public struct BatchEmbedMetadata: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension BatchEmbedMetadata.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension BatchEmbedMetadata.Request {
+    /// The JSON body encoded by ``BatchEmbedMetadata/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let libraryItemIds: [String]
-
     }
-
 }

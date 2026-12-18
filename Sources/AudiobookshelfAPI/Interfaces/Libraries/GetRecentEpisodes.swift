@@ -1,20 +1,12 @@
-//
-//  GetRecentEpisodes.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint returns the most recent podcast episodes in a library.
 public struct GetRecentEpisodes: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryId}/recent-episodes`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,7 +19,7 @@ public struct GetRecentEpisodes: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Recent Episodes Request
+        /// Creates a request to retrieve recent episodes.
         /// - Parameters:
         ///   - libraryId: The ID of the library.
         ///   - limit: The maximum number of episodes to return.
@@ -44,13 +36,12 @@ public struct GetRecentEpisodes: Interface {
             queryItems.appendIfPresent("page", page?.description)
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Recent episodes with the applied page and limit, without a total count.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The recent podcast episodes.
         public let episodes: [PodcastEpisode]
 
@@ -59,20 +50,23 @@ public struct GetRecentEpisodes: Interface {
 
         /// The page set in the request.
         public let page: Int
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+    /// Endpoint failures reported by ``GetRecentEpisodes``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -82,5 +76,4 @@ public struct GetRecentEpisodes: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

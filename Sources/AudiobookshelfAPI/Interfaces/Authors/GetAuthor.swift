@@ -1,26 +1,17 @@
-//
-//  GetAuthor.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-21.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves an author.
 public struct GetAuthor: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/authors/{authorID}`.
     public struct Request: InterfaceRequest {
-
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
-
             case items
 
             case series
-
         }
 
         public let method: RequestMethod = .get
@@ -35,11 +26,11 @@ public struct GetAuthor: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Author Request
+        /// Creates a request to retrieve author.
         ///
         /// - Parameters:
         ///   - authorID: The ID of the author.
-        /// - include: A comma separated list of what to include with the author. The options are items and series.
+        ///   - include: A comma separated list of what to include with the author. The options are items and series.
         /// series will only have an effect if items are included.
         ///   - libraryID: Legacy query parameter. The server uses the author's library association to resolve items.
         public init(
@@ -54,25 +45,27 @@ public struct GetAuthor: Interface {
             queryItems.appendIfPresent("library", libraryID)
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetAuthor``.
     public typealias Response = Author
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetAuthor``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The author does not exist or, on server 2.36.1+, belongs to an inaccessible library (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The author does not exist or, on server 2.36.1+, belongs to an inaccessible library.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

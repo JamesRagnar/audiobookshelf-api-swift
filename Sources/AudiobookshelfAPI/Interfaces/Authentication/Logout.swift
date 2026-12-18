@@ -1,21 +1,13 @@
-//
-//  Logout.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint logs out a client from the server.
 /// The server can return success even when the refresh token matches no session.
 public struct Logout: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /logout`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/logout"
@@ -28,7 +20,7 @@ public struct Logout: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Logout Request
+        /// Creates a request to log out.
         ///
         /// - Parameters:
         ///   - refreshToken: The JWT refresh token. An existing refresh token cookie
@@ -45,24 +37,23 @@ public struct Logout: Interface {
             ]
             self.queryItems = allDevices ? [URLQueryItem(name: "allDevices", value: "1")] : nil
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The optional redirect supplied after logout.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// OIDC logout URL
         public let redirectURL: String?
 
-        enum CodingKeys: String, CodingKey {
+        private enum CodingKeys: String, CodingKey {
             case redirectURL = "redirect_url"
         }
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

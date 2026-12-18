@@ -1,10 +1,3 @@
-//
-//  UpdateCollection.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -15,11 +8,10 @@ import RagnarNetworking
 /// This decodes to nil and does not mean the mutation failed. A partially visible collection contains
 /// only visible books. A genuinely empty collection returns an object with an empty books array.
 public struct UpdateCollection: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/collections/{collectionID}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -34,7 +26,7 @@ public struct UpdateCollection: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Collection Request
+        /// Creates a request to update collection.
         ///
         /// - Parameters:
         ///   - collectionID: The ID of the collection.
@@ -64,37 +56,38 @@ public struct UpdateCollection: Interface {
             self.path = "/api/collections/\(collectionID)"
             self.body = update
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The visible collection, or JSON null after a successful permission-filtered mutation.
     public typealias Response = Collection?
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateCollection``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// A user with update permissions is required to update collections (HTTP 403).
         case forbidden
 
+        /// No collection with the specified ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// A user with update permissions is required to update collections.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No collection with the specified ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateCollection.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateCollection.Request {
+    /// The JSON body encoded by ``UpdateCollection/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let libraryID: String?
 
         let name: String?
@@ -117,7 +110,5 @@ public extension UpdateCollection.Request {
             self.description = description
             self.books = books
         }
-
     }
-
 }

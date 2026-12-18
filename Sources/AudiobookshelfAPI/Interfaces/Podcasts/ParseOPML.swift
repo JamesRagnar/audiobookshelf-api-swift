@@ -1,20 +1,12 @@
-//
-//  ParseOPML.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Parse an OPML file to extract RSS feed URLs.
 public struct ParseOPML: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/podcasts/opml/parse`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/podcasts/opml/parse"
@@ -29,31 +21,35 @@ public struct ParseOPML: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Parse OPML Request
+        /// Creates a request to parse OPML.
         ///
         /// - Parameters:
         ///   - opmlText: The OPML XML content as a string.
         public init(opmlText: String) {
             self.body = Payload(opmlText: opmlText)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The podcast feed entries parsed from the submitted OPML document.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The podcast entries parsed from the OPML document.
         public let feeds: [OPMLFeed]
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``ParseOPML``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -62,27 +58,22 @@ public struct ParseOPML: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension ParseOPML.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension ParseOPML.Request {
+    /// The JSON body encoded by ``ParseOPML/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let opmlText: String
-
     }
-
 }
 
-public extension ParseOPML {
-
-    struct OPMLFeed: Decodable, Sendable {
-
+extension ParseOPML {
+    /// A podcast title and feed URL parsed from an OPML document.
+    public struct OPMLFeed: Decodable, Sendable {
+        /// The podcast title parsed from the OPML entry.
         public let title: String
 
+        /// The podcast RSS feed URL.
         public let feedUrl: String
-
     }
-
 }

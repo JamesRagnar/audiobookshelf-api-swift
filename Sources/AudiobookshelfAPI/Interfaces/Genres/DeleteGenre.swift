@@ -1,20 +1,12 @@
-//
-//  DeleteGenre.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Delete a genre from all library items.
 public struct DeleteGenre: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/genres/{encodedGenre}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,7 +19,7 @@ public struct DeleteGenre: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Genre Request
+        /// Creates a request to delete genre.
         ///
         /// - Parameters:
         ///   - genre: The genre name to delete.
@@ -35,22 +27,25 @@ public struct DeleteGenre: Interface {
             let encodedGenre = Base64URL.encode(genre)
             self.path = "/api/genres/\(encodedGenre)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The number of items affected by removing the genre.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The number of library items changed by the operation.
         public let numItemsUpdated: Int
-
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``DeleteGenre``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -58,5 +53,4 @@ public struct DeleteGenre: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }

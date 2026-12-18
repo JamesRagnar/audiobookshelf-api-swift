@@ -1,10 +1,3 @@
-//
-//  UpdatePassword.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-27.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -14,11 +7,10 @@ import RagnarNetworking
 /// can rotate the session matched by a refresh token. A refresh cookie takes precedence over
 /// the header in session matching. Older servers change the password without rotating sessions.
 public struct UpdatePassword: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/me/password`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String = "/api/me/password"
@@ -33,7 +25,7 @@ public struct UpdatePassword: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Password Request
+        /// Creates a request to update password.
         ///
         /// - Parameters:
         ///   - currentPassword: The user's current password. Server 2.26.3+ accepts null for passwordless root.
@@ -54,10 +46,10 @@ public struct UpdatePassword: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The password-change outcome and rotated credentials when returned as JSON.
     public struct Response: Decodable, Sendable {
-
         /// Whether the password was updated.
         public let success: Bool
 
@@ -67,27 +59,28 @@ public struct UpdatePassword: Interface {
         /// a change without rotation, or a server older than 2.36.0.
         public let user: RotatedTokens?
 
+        /// Credentials returned when the server rotates the retained authentication session.
         public struct RotatedTokens: Decodable, Sendable {
-
             /// The new JWT access token. Replaces the token used for bearer authentication.
             public let accessToken: String
 
             /// The new JWT refresh token. Replaces the token stored for this session.
             public let refreshToken: String
-
         }
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The current password was incorrect, or the new password was invalid.
+    /// Endpoint failures reported by ``UpdatePassword``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The current password was incorrect, or the new password was invalid (HTTP 400).
         case badRequest
 
-        /// Guest users cannot change their password.
+        /// Guest users cannot change their password (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -98,9 +91,9 @@ public struct UpdatePassword: Interface {
     )
 }
 
-public extension UpdatePassword.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
+extension UpdatePassword.Request {
+    /// The JSON body encoded by ``UpdatePassword/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let password: String?
         let newPassword: String?
 
@@ -124,7 +117,6 @@ public extension UpdatePassword.Request {
 /// The server sends rotated tokens as JSON when the request asks for token delivery in the body.
 /// Other successful outcomes use the plain-text `OK` response.
 extension UpdatePassword.Response: InterfaceResponse {
-
     public static func decode(
         from data: Data,
         metadata: HTTPResponseSnapshot,
@@ -136,5 +128,4 @@ extension UpdatePassword.Response: InterfaceResponse {
 
         return try decoder.decode(UpdatePassword.Response.self, from: data)
     }
-
 }

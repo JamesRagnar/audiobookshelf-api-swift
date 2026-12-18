@@ -1,20 +1,12 @@
-//
-//  SearchExternalBooks.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Search for books via external providers.
 public struct SearchExternalBooks: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/search/books`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/search/books"
@@ -27,7 +19,7 @@ public struct SearchExternalBooks: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Search External Books Request
+        /// Creates a request to search external books.
         ///
         /// - Parameters:
         ///   - title: The book title to search for.
@@ -47,19 +39,28 @@ public struct SearchExternalBooks: Interface {
             items.appendIfPresent("id", libraryItemID)
             self.queryItems = items.isEmpty ? nil : items
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``SearchExternalBooks``.
     public typealias Response = [ExternalBookSearchResult]
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``SearchExternalBooks``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
-        /// Item lookup failed. This response is explicit starting with server 2.31.0.
+
+        /// Item lookup failed. This response is explicit starting with server 2.31.0 (HTTP 404).
         case notFound
+
+        /// The server could not complete the operation (HTTP 500).
         case internalServerError
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -69,5 +70,4 @@ public struct SearchExternalBooks: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }

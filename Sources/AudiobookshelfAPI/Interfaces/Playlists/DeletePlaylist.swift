@@ -1,20 +1,12 @@
-//
-//  DeletePlaylist.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint deletes a playlist.
 public struct DeletePlaylist: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/playlists/{playlistID}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,35 +19,37 @@ public struct DeletePlaylist: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Playlist Request
+        /// Creates a request to delete playlist.
         ///
         /// - Parameter playlistID: The ID of the playlist.
         public init(playlistID: String) {
             self.path = "/api/playlists/\(playlistID)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeletePlaylist``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The playlist does not belong to the authenticated user (HTTP 403).
         case forbidden
 
+        /// No playlist with the provided ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The playlist does not belong to the authenticated user.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No playlist with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

@@ -1,20 +1,12 @@
-//
-//  DeleteLibrary.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Delete a library.
 public struct DeleteLibrary: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/libraries/{libraryId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,29 +19,34 @@ public struct DeleteLibrary: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Library Request
+        /// Creates a request to delete library.
         ///
         /// - Parameter libraryId: The ID of the library to delete.
         public init(libraryId: String) {
             self.path = "/api/libraries/\(libraryId)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``DeleteLibrary``.
     public typealias Response = Library
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeleteLibrary``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -59,5 +56,4 @@ public struct DeleteLibrary: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

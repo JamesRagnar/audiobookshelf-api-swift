@@ -1,22 +1,14 @@
-//
-//  GetLibraryAuthors.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint returns a library's authors.
 public struct GetLibraryAuthors: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}/authors`.
     public struct Request: InterfaceRequest {
-
+        /// Server sort keys accepted by ``GetLibraryAuthors``.
         public enum Sort: String, CaseIterable, Sendable {
-
             case name
 
             case lastFirst
@@ -26,7 +18,6 @@ public struct GetLibraryAuthors: Interface {
             case updatedAt
 
             case numBooks
-
         }
 
         public let method: RequestMethod = .get
@@ -41,7 +32,7 @@ public struct GetLibraryAuthors: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Authors Request
+        /// Creates a request to retrieve library authors.
         ///
         /// - Parameters:
         ///   - libraryID: The ID of the library.
@@ -66,13 +57,13 @@ public struct GetLibraryAuthors: Interface {
             queryItems.appendIfPresent("desc", descending.binaryString)
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Author results with pagination metadata when pagination is requested.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The associated authors.
         public let authors: [Author]
 
         /// The total number of matching authors when pagination is requested.
@@ -91,7 +82,6 @@ public struct GetLibraryAuthors: Interface {
         public let sortDesc: Bool?
 
         private enum CodingKeys: String, CodingKey {
-
             case authors
             case results
             case total
@@ -99,7 +89,6 @@ public struct GetLibraryAuthors: Interface {
             case page
             case sortBy
             case sortDesc
-
         }
 
         public init(from decoder: any Decoder) throws {
@@ -115,24 +104,25 @@ public struct GetLibraryAuthors: Interface {
             self.sortBy = try container.decodeIfPresent(String.self, forKey: .sortBy)
             self.sortDesc = try container.decodeIfPresent(Bool.self, forKey: .sortDesc)
         }
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+    /// Endpoint failures reported by ``GetLibraryAuthors``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
-        /// No library exists with the given ID.
+        /// No library exists with the given ID (HTTP 404).
         case notFound
-
     }
 
+    // MARK: - Response Contract
+
     public static let responses = ResponseContract<Response>(
-        /// The requested authors.
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
@@ -140,5 +130,4 @@ public struct GetLibraryAuthors: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

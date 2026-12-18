@@ -1,20 +1,12 @@
-//
-//  MatchAuthor.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-27.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Match author metadata
 public struct MatchAuthor: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/authors/{authorId}/match`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -29,7 +21,7 @@ public struct MatchAuthor: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Match Author Request
+        /// Creates a request to match author.
         ///
         /// - Parameters:
         ///   - authorId: The ID of the author.
@@ -51,17 +43,29 @@ public struct MatchAuthor: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The matched author and whether its metadata changed.
     public struct Response: Decodable, Sendable, InterfaceResponse {
+        /// Whether the server reports that data changed.
         public let updated: Bool
+
+        /// The author returned by the operation.
         public let author: Author
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``MatchAuthor``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
+
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -72,9 +76,9 @@ public struct MatchAuthor: Interface {
     )
 }
 
-public extension MatchAuthor.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
+extension MatchAuthor.Request {
+    /// The JSON body encoded by ``MatchAuthor/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let query: String?
         let asin: String?
         let region: String?

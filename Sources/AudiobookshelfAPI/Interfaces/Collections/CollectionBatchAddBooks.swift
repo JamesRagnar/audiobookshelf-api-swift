@@ -1,10 +1,3 @@
-//
-//  CollectionBatchAddBooks.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -15,11 +8,10 @@ import RagnarNetworking
 /// This decodes to nil and does not mean the mutation failed. A partially visible collection contains
 /// only visible books. A genuinely empty collection returns an object with an empty books array.
 public struct CollectionBatchAddBooks: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/collections/{collectionID}/batch/add`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -46,46 +38,46 @@ public struct CollectionBatchAddBooks: Interface {
             self.path = "/api/collections/\(collectionID)/batch/add"
             self.body = Payload(books: bookIDs)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The visible collection, or JSON null after a successful permission-filtered mutation.
     public typealias Response = Collection?
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CollectionBatchAddBooks``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The request supplied no valid book library item IDs for this collection's library (HTTP 400).
         case badRequest
 
+        /// A user with update permissions is required to update collections (HTTP 403).
         case forbidden
 
+        /// No collection with the specified ID exists (HTTP 404).
         case notFound
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The request supplied no valid book library item IDs for this collection's library.
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// A user with update permissions is required to update collections.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No collection with the specified ID exists.
             .code(404, .error(AudiobookshelfError.notFound)),
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }
 
-public extension CollectionBatchAddBooks.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CollectionBatchAddBooks.Request {
+    /// The JSON body encoded by ``CollectionBatchAddBooks/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let books: [String]
-
     }
-
 }

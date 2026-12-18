@@ -17,38 +17,9 @@
 - `Sources/AudiobookshelfAPI/Socket/`: realtime socket types and `ABSSocketSession`
 - `Sources/AudiobookshelfAPI/Compatibility/`: server compatibility helpers
 
-## Why Use It
+## Server Compatibility
 
-- Keeps API integration typed and explicit
-- Centralizes endpoint paths, parameters, and response handling
-- Reduces ad hoc decoding and transport glue in app code
-- Supports both request/response and realtime integration patterns
-
-## Supported Server Range
-
-**Supported stable range: `audiobookshelf` `>= 2.26.0` and `<= 2.39.x`**
-
-The audited `3.0.0-beta` prerelease is also recognized. See the compatibility guide for the exact server source pin and the limitation of reused beta labels.
-
-Some members require a newer server than the minimum. See `Documentation/compatibility.md` for the
-per-version list.
-
-Use `ServerCompatibility` to gate behavior at runtime:
-
-```swift
-import AudiobookshelfAPI
-
-switch ServerCompatibility.evaluate(serverVersion: status.serverVersion) {
-case .supported:
-    break
-case .belowMinimum:
-    // Require a newer audiobookshelf server
-case .aboveTestedRange:
-    // Newer server version; proceed carefully
-case .unknownVersionFormat:
-    // Could not parse server version
-}
-```
+Supported stable range: Audiobookshelf **2.26.0 through 2.39.x**. The source-pinned `3.0.0-beta` prerelease is also recognized. Individual operations can require a newer server than the minimum. Use `ServerCompatibility` with the version from `CheckServerStatus`; see the [compatibility guide](Documentation/compatibility.md) for operation gates and prerelease scope.
 
 ## Requirements
 
@@ -110,16 +81,18 @@ let item = try await client.send(
 )
 ```
 
-See the guides in `Documentation/` for request flow, compatibility handling, socket integration, and package architecture.
+See the [integration guides](Documentation/README.md) for request flow, compatibility handling, socket integration, and package architecture.
 
 ## Documentation
 
-- Documentation index: `Documentation/README.md`
-- Architecture overview: `Documentation/architecture.md`
-- Request guide: `Documentation/requests.md`
-- Compatibility guide: `Documentation/compatibility.md`
-- Socket guide: `Documentation/sockets.md`
+- [Integration guides](Documentation/README.md)
+- [Architecture and ownership](Documentation/architecture.md)
+- [Requests and authentication](Documentation/requests.md)
+- [Server compatibility](Documentation/compatibility.md)
+- [Socket integration](Documentation/sockets.md)
+- [Media progress](Documentation/media-progress.md)
+- [Migrating earlier Swift APIs](Documentation/migration.md)
 
 ## License
 
-Apache License 2.0. See `LICENSE.txt`.
+Apache License 2.0. See [LICENSE.txt](LICENSE.txt).

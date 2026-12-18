@@ -1,20 +1,12 @@
-//
-//  CreateNotification.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Create a new notification.
 public struct CreateNotification: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/notifications`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/notifications"
@@ -29,6 +21,7 @@ public struct CreateNotification: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `POST /api/notifications`.
         public init(
             eventName: String,
             urls: [String],
@@ -48,20 +41,25 @@ public struct CreateNotification: Interface {
                 type: type
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``CreateNotification``.
     public typealias Response = NotificationSettings
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CreateNotification``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -70,13 +68,11 @@ public struct CreateNotification: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension CreateNotification.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CreateNotification.Request {
+    /// The JSON body encoded by ``CreateNotification/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let eventName: String
 
         let urls: [String]
@@ -90,7 +86,5 @@ public extension CreateNotification.Request {
         let enabled: Bool
 
         let type: String?
-
     }
-
 }

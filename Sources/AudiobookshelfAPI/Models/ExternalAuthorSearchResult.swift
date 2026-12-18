@@ -1,12 +1,5 @@
-//
-//  ExternalAuthorSearchResult.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
-public struct ExternalAuthorSearchResult {
-
+/// An author match from an external metadata provider.
+public struct ExternalAuthorSearchResult: Decodable, Sendable {
     /// The name of the author.
     public let name: String
 
@@ -20,8 +13,4 @@ public struct ExternalAuthorSearchResult {
 
     /// The ASIN of the author.
     public let asin: String?
-
 }
-
-extension ExternalAuthorSearchResult: Decodable {}
-extension ExternalAuthorSearchResult: Sendable {}

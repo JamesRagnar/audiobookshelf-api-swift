@@ -1,13 +1,5 @@
-//
-//  DeviceInfo.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 /// Session device information. Historical sessions without an associated device may send an empty object.
-public struct DeviceInfo {
-
+public struct DeviceInfo: Sendable {
     /// Unique identifier.
     public let id: String?
 
@@ -52,11 +44,9 @@ public struct DeviceInfo {
 
     /// Version of the client, as provided in the request.
     public let clientVersion: String?
-
 }
 
 extension DeviceInfo: Decodable {
-
     private enum CodingKeys: CodingKey {
         case id, userId, deviceId, ipAddress, browserName, browserVersion, osName, osVersion
         case deviceName, deviceType, manufacturer, model, sdkVersion, clientName, clientVersion
@@ -89,6 +79,4 @@ extension DeviceInfo: Decodable {
         clientName = try container.decodeIfPresent(String.self, forKey: .clientName)
         clientVersion = try container.decodeIfPresent(String.self, forKey: .clientVersion)
     }
-
 }
-extension DeviceInfo: Sendable {}

@@ -1,12 +1,5 @@
-//
-//  BookMetadata.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct BookMetadata {
-
+/// Descriptive book metadata and optional author, narrator and series associations.
+public struct BookMetadata: Sendable {
     /// The title of the book. Will be null if unknown.
     public let title: String?
 
@@ -61,7 +54,7 @@ public struct BookMetadata {
     /// Whether the book is abridged.
     public let abridged: Bool?
 
-    // MARK: BookMetadata Minified + Expanded
+    // MARK: - BookMetadata Minified + Expanded
 
     /// The title of the book with any prefix moved to the end.
     /// - Note: Book Metadata Minified - Added Attribute
@@ -87,12 +80,10 @@ public struct BookMetadata {
     /// - Note: Book Metadata Minified - Added Attribute
     /// - Note: Book Metadata Expanded - Added Attribute
     public let seriesName: String?
-
 }
 
 extension BookMetadata: Decodable {
-
-    enum CodingKeys: CodingKey {
+    private enum CodingKeys: CodingKey {
         case title
         case subtitle
         case authors
@@ -148,7 +139,4 @@ extension BookMetadata: Decodable {
             self.series = nil
         }
     }
-
 }
-
-extension BookMetadata: Sendable {}

@@ -1,67 +1,52 @@
-/// Library settings writes on 2.26.0...2.37.1. Nil properties omit their keys.
+/// A partial library-settings write. Nil properties omit their keys.
+///
 /// Media-inapplicable settings are ignored. Metadata source names remain open strings:
-/// folderStructure, audioMetatags, nfoFile, txtFiles, opfFile and absMetadata.
+/// `folderStructure`, `audioMetatags`, `nfoFile`, `txtFiles`, `opfFile` and `absMetadata`.
 public struct LibrarySettingsUpdate: Encodable, Sendable {
-
-    /// Wire key coverAspectRatio: 0 rectangular, 1 square; nil omits.
+    /// Cover shape: 0 for rectangular covers, 1 for square covers.
     public let coverAspectRatio: Int?
 
-    /// Wire key disableWatcher: Disable folder watcher; nil omits.
+    /// Whether the library filesystem watcher is disabled.
     public let disableWatcher: Bool?
 
-    /// Wire key skipMatchingMediaWithAsin: Book-only ASIN matching rule; nil omits.
+    /// Whether to skip metadata matching for books that already have an ASIN.
     public let skipMatchingMediaWithAsin: Bool?
 
-    /// Wire key skipMatchingMediaWithIsbn: Book-only ISBN matching rule; nil omits.
+    /// Whether to skip metadata matching for books that already have an ISBN.
     public let skipMatchingMediaWithIsbn: Bool?
 
-    /// Wire key audiobooksOnly: Book-only setting to hide ebook-only items; nil omits.
+    /// Whether to hide ebook-only items in a book library.
     public let audiobooksOnly: Bool?
 
-    /// Wire key epubsAllowScriptedContent: Book-only EPUB script permission; nil omits.
+    /// Whether EPUB scripted content is allowed in a book library.
     public let epubsAllowScriptedContent: Bool?
 
-    /// Wire key hideSingleBookSeries: Book-only single-book series visibility; nil omits.
+    /// Whether to hide series containing only one book.
     public let hideSingleBookSeries: Bool?
 
-    /// Wire key onlyShowLaterBooksInContinueSeries: Book-only continue-series visibility; nil omits.
+    /// Whether Continue Series includes only later books in a series.
     public let onlyShowLaterBooksInContinueSeries: Bool?
 
-    /// Wire key metadataPrecedence: Book-only ordered sources; [] explicitly empties the list; nil omits.
+    /// Ordered metadata sources for books; an empty array explicitly empties the list.
     public let metadataPrecedence: [String]?
 
-    /// Wire key autoScanCronExpression: update null disables auto-scan; nil omits.
+    /// The automatic scan cron expression; explicit null disables scanning during update.
     /// Creation ignores null/empty and keeps its default.
     public let autoScanCronExpression: NullableUpdate<String>?
 
-    /// Wire key podcastSearchRegion: Podcast-only region; update accepts null; creation ignores null/empty; nil omits.
+    /// The podcast search region; updates accept explicit null, while creation ignores null or empty values.
     public let podcastSearchRegion: NullableUpdate<String>?
 
-    /// Wire key markAsFinishedPercentComplete: 0...100 percent; null clears the threshold; nil omits.
+    /// The completion threshold in percent (0...100); explicit null clears it.
     public let markAsFinishedPercentComplete: NullableUpdate<Double>?
 
-    /// Wire key markAsFinishedTimeRemaining: Nonnegative seconds; null clears the threshold; nil omits.
+    /// The completion threshold in nonnegative seconds; explicit null clears it.
     public let markAsFinishedTimeRemaining: NullableUpdate<Double>?
 
-    /// Creates a partial settings write. Every argument uses its matching wire key.
-    /// Omitted arguments preserve settings during update; creation uses server defaults.
-    /// NullableUpdate.null sends JSON null, with the property-specific behavior above.
-    /// - Parameters:
-    ///   - coverAspectRatio: Wire coverAspectRatio, 0 rectangular/1 square; nil omits.
-    ///   - disableWatcher: Wire disableWatcher Boolean; nil omits.
-    ///   - skipMatchingMediaWithAsin: Book-only wire Boolean; nil omits.
-    ///   - skipMatchingMediaWithIsbn: Book-only wire Boolean; nil omits.
-    ///   - audiobooksOnly: Book-only wire Boolean hiding ebook-only items; nil omits.
-    ///   - epubsAllowScriptedContent: Book-only wire Boolean allowing EPUB scripts; nil omits.
-    ///   - hideSingleBookSeries: Book-only wire Boolean; nil omits.
-    ///   - onlyShowLaterBooksInContinueSeries: Book-only wire Boolean; nil omits.
-    ///   - metadataPrecedence: Ordered open source-name strings; nil omits, [] empties.
-    ///   - autoScanCronExpression: Cron string or explicit null; nil omits.
-    ///     Update null disables scanning; creation ignores null/empty and retains defaults.
-    ///   - podcastSearchRegion: Podcast region string or explicit null; nil omits.
-    ///     Creation ignores null/empty and retains defaults.
-    ///   - markAsFinishedPercentComplete: 0...100 percent or null to clear; nil omits.
-    ///   - markAsFinishedTimeRemaining: Nonnegative fractional seconds or null to clear; nil omits.
+    /// Creates a partial update, or supplies settings for library creation.
+    ///
+    /// Omitted values preserve existing settings during update and use server defaults during creation.
+    /// Use ``NullableUpdate/null`` only for the property-specific clearing behavior documented above.
     public init(
         coverAspectRatio: Int? = nil,
         disableWatcher: Bool? = nil,
@@ -91,5 +76,4 @@ public struct LibrarySettingsUpdate: Encodable, Sendable {
         self.markAsFinishedPercentComplete = markAsFinishedPercentComplete
         self.markAsFinishedTimeRemaining = markAsFinishedTimeRemaining
     }
-
 }

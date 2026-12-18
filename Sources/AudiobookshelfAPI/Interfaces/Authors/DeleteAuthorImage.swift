@@ -1,20 +1,12 @@
-//
-//  DeleteAuthorImage.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Delete an author image.
 public struct DeleteAuthorImage: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/authors/{authorId}/image`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,34 +19,38 @@ public struct DeleteAuthorImage: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Author Image Request
+        /// Creates a request to delete author image.
         ///
         /// - Parameters:
         ///   - authorId: The ID of the author.
         public init(authorId: String) {
             self.path = "/api/authors/\(authorId)/image"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The author record after removing its image.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The author returned by the operation.
         public let author: Author
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeleteAuthorImage``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
-        /// No author exists with the given ID.
+        /// No author exists with the given ID (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -64,5 +60,4 @@ public struct DeleteAuthorImage: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

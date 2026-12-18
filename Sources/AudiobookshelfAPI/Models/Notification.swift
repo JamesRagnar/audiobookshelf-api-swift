@@ -1,12 +1,5 @@
-//
-//  Notification.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Notification {
-
+/// A configured notification destination and event subscription.
+public struct Notification: Codable, Sendable {
     /// The ID of the notification.
     public let id: String
 
@@ -46,9 +39,4 @@ public struct Notification {
 
     /// The time (in ms since POSIX epoch) when the notification was created.
     public let createdAt: Int
-
 }
-
-extension Notification: Decodable {}
-extension Notification: Encodable {}
-extension Notification: Sendable {}

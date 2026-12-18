@@ -1,20 +1,12 @@
-//
-//  RenameTag.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Rename a tag across all library items.
 public struct RenameTag: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/tags/rename`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/tags/rename"
@@ -29,7 +21,7 @@ public struct RenameTag: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Rename Tag Request
+        /// Creates a request to rename tag.
         ///
         /// - Parameters:
         ///   - tag: The current tag name.
@@ -40,26 +32,31 @@ public struct RenameTag: Interface {
         ) {
             self.body = Payload(tag: tag, newTag: newTag)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The number of affected items and whether the rename merged tags.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// Whether the rename merged the tag with an existing tag.
         public let tagMerged: Bool
 
+        /// The number of library items changed by the operation.
         public let numItemsUpdated: Int
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``RenameTag``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -68,17 +65,13 @@ public struct RenameTag: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension RenameTag.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension RenameTag.Request {
+    /// The JSON body encoded by ``RenameTag/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let tag: String
 
         let newTag: String
-
     }
-
 }

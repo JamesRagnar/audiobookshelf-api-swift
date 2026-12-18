@@ -1,20 +1,12 @@
-//
-//  Login.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-19.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint logs in a client to the server, returning information about the user and server.
 public struct Login: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /login`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/login"
@@ -29,7 +21,7 @@ public struct Login: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Login Request
+        /// Creates a request to log in.
         ///
         /// - Parameters:
         ///   - username: The username to log in with.
@@ -50,13 +42,12 @@ public struct Login: Interface {
                 password: password
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The authenticated account, initial library selection and server configuration.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The authenticated user.
         public let user: User
 
@@ -72,40 +63,38 @@ public struct Login: Interface {
         /// The eReader devices available to the authenticated user.
         public let ereaderDevices: [EReaderDevice]?
 
-        enum CodingKeys: String, CodingKey {
+        private enum CodingKeys: String, CodingKey {
             case user
             case userDefaultLibraryID = "userDefaultLibraryId"
             case serverSettings
             case source = "Source"
             case ereaderDevices
         }
-
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``Login``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// Invalid username or password (HTTP 401).
         case unauthorized
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// Invalid username or password.
             .code(401, .error(AudiobookshelfError.unauthorized))
         ]
     )
-
 }
 
-public extension Login.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension Login.Request {
+    /// The JSON body encoded by ``Login/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let username: String
 
         let password: String
-
     }
-
 }

@@ -1,12 +1,5 @@
-//
-//  PodcastEpisodeEnclosure.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct PodcastEpisodeEnclosure {
-
+/// The source audio enclosure associated with a stored podcast episode.
+public struct PodcastEpisodeEnclosure: Decodable, Sendable {
     /// The URL where the podcast episode's audio file was downloaded from.
     ///
     /// The server only emits an enclosure object at all when this value is set, so it is always present.
@@ -27,8 +20,4 @@ public struct PodcastEpisodeEnclosure {
     /// Byte count in server-generated RSS feed episodes, which use `size` instead of `length`.
     /// Parsed podcast feeds and downloaded episode enclosures normally omit this key.
     public let size: Int?
-
 }
-
-extension PodcastEpisodeEnclosure: Decodable {}
-extension PodcastEpisodeEnclosure: Sendable {}

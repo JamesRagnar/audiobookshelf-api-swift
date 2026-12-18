@@ -1,20 +1,12 @@
-//
-//  GetTasks.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get all running tasks.
 public struct GetTasks: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/tasks`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/tasks"
@@ -27,7 +19,7 @@ public struct GetTasks: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Tasks Request
+        /// Creates a request to retrieve tasks.
         ///
         /// - Parameters:
         ///   - includeQueue: Whether to include queued task data.
@@ -38,36 +30,35 @@ public struct GetTasks: Interface {
             }
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Running tasks and optional pending task queues.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The currently running background tasks.
         public let tasks: [BackgroundTask]
 
+        /// Pending task queues, when included by the server.
         public let queuedTaskData: QueuedTaskData?
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }
 
-public extension GetTasks {
-
-    struct QueuedTaskData: Decodable, Sendable {
-
+extension GetTasks {
+    /// Task queues that have not yet started processing.
+    public struct QueuedTaskData: Decodable, Sendable {
         /// Queued metadata embedding tasks.
         public let embedMetadata: [EmbedMetadataTask]
-
     }
 
-    struct EmbedMetadataTask: Decodable, Sendable {
-
+    /// A library item waiting for metadata embedding.
+    public struct EmbedMetadataTask: Decodable, Sendable {
         /// The ID of the library item.
         public let libraryItemId: String
 
@@ -100,7 +91,5 @@ public extension GetTasks {
 
         /// Effective forceEmbedChapters and backupFiles flags.
         public let options: [String: Bool]?
-
     }
-
 }

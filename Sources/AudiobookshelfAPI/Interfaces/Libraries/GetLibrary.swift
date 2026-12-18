@@ -1,20 +1,13 @@
-//
-//  GetLibrary.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-21.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves a library.
 public struct GetLibrary: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}`.
     public struct Request: InterfaceRequest {
-
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
             case filterData = "filterdata"
         }
@@ -31,7 +24,7 @@ public struct GetLibrary: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Request
+        /// Creates a request to retrieve library.
         ///
         /// - Parameters:
         ///   - libraryID: The ID of the library to retrieve.
@@ -46,13 +39,12 @@ public struct GetLibrary: Interface {
             queryItems.appendIfPresent("include", include?.joined())
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
-    public struct Response: Sendable {
-
+    /// A library with optional filter, issue and playlist-count enrichments.
+    public struct Response: Sendable, InterfaceResponse {
         /// The library object. Always present in both response modes.
         public let library: Library
 
@@ -64,21 +56,23 @@ public struct GetLibrary: Interface {
 
         /// Number of user playlists in this library. Only present when requested with `?include=filterdata`.
         public let numUserPlaylists: Int?
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+    /// Endpoint failures reported by ``GetLibrary``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
-        /// The library does not exist.
+        /// The library does not exist (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -88,12 +82,10 @@ public struct GetLibrary: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
 extension GetLibrary.Response: Decodable {
-
-    enum CodingKeys: String, CodingKey {
+    private enum CodingKeys: String, CodingKey {
         case library
         case filterdata
         case issues
@@ -118,7 +110,4 @@ extension GetLibrary.Response: Decodable {
             self.library = try Library(from: decoder)
         }
     }
-
 }
-
-extension GetLibrary.Response: InterfaceResponse {}

@@ -1,20 +1,12 @@
-//
-//  UpdateNotificationSettings.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update notification settings.
 public struct UpdateNotificationSettings: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/notifications`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String = "/api/notifications"
@@ -58,20 +50,25 @@ public struct UpdateNotificationSettings: Interface {
                 replacement: false
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateNotificationSettings``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -80,13 +77,11 @@ public struct UpdateNotificationSettings: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension UpdateNotificationSettings.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateNotificationSettings.Request {
+    /// The JSON body encoded by ``UpdateNotificationSettings/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let appriseApiUrl: String?
 
         let maxFailedAttempts: Int?
@@ -112,19 +107,18 @@ public extension UpdateNotificationSettings.Request {
             try container.encodeIfPresent(maxNotificationQueue, forKey: .maxNotificationQueue)
             try container.encodeIfPresent(notificationDelay, forKey: .notificationDelay)
         }
-
     }
-
 }
 
-public extension UpdateNotificationSettings {
-
+extension UpdateNotificationSettings {
     /// Complete effective settings replacement on 2.26.0+.
-    struct Replacement: Encodable, Sendable {
+    public struct Replacement: Encodable, Sendable {
         /// Wire appriseApiUrl; explicit null clears, string sets.
         public let appriseApiUrl: String?
+
         /// Required wire retry limit; always sent.
         public let maxFailedAttempts: Int
+
         /// Required wire queue limit; always sent.
         public let maxNotificationQueue: Int
 
@@ -150,5 +144,4 @@ public extension UpdateNotificationSettings {
             try container.encode(maxNotificationQueue, forKey: .maxNotificationQueue)
         }
     }
-
 }

@@ -5,11 +5,10 @@ import RagnarNetworking
 /// Requires delete permission. One access-filtered `item_updated` event is emitted per changed podcast.
 /// The count confirms database removal; hard-delete file failures are logged by the server.
 public struct BatchDeletePodcastEpisodes: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/podcasts/episodes/batch/delete`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/podcasts/episodes/batch/delete"
@@ -29,31 +28,37 @@ public struct BatchDeletePodcastEpisodes: Interface {
             self.queryItems = hard.map { [URLQueryItem(name: "hard", value: $0 ? "1" : "0")] }
             self.body = Payload(episodes: episodes)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The batch-delete acknowledgement and number of removed episodes.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// Whether the server reports success for the operation.
         public let success: Bool
 
         /// Number of matched episodes removed, not the number requested.
         public let removed: Int
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``BatchDeletePodcastEpisodes``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
+        /// The server could not complete the operation (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -64,15 +69,11 @@ public struct BatchDeletePodcastEpisodes: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
-public extension BatchDeletePodcastEpisodes.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension BatchDeletePodcastEpisodes.Request {
+    /// The JSON body encoded by ``BatchDeletePodcastEpisodes/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let episodes: [PodcastEpisodeSelection]
-
     }
-
 }

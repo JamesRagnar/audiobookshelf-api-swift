@@ -1,22 +1,14 @@
-//
-//  GetAllSessions.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-23.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Retrieves playback sessions across users. Requires an authenticated administrator.
 public struct GetAllSessions: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/sessions`.
     public struct Request: InterfaceRequest {
-
+        /// Server sort keys accepted by ``GetAllSessions``.
         public enum Sort: String, CaseIterable, Sendable {
-
             case displayTitle
 
             case duration
@@ -32,7 +24,6 @@ public struct GetAllSessions: Interface {
             case updatedAt
 
             case createdAt
-
         }
 
         public let method: RequestMethod = .get
@@ -69,13 +60,12 @@ public struct GetAllSessions: Interface {
             queryItems.appendIfPresent("desc", descending?.binaryString)
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// A page of stored playback sessions, optionally scoped to a user.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The total number of matching sessions.
         public let total: Int
 
@@ -93,18 +83,20 @@ public struct GetAllSessions: Interface {
 
         /// Echoed back only when the request filtered by user.
         public let userId: String?
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``GetAllSessions``.
+    public enum AudiobookshelfError: Error, Sendable {
         /// Retained for source compatibility. This interface no longer maps HTTP 401 to this case.
         case unauthorized
 
-        /// Returned instead of 403 when the user is not an admin.
+        /// Returned instead of 403 when the user is not an admin (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -112,5 +104,4 @@ public struct GetAllSessions: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

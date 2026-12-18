@@ -1,20 +1,12 @@
-//
-//  Healthcheck.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-21.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint is a simple check to see if the server is operating and can respond.
 public struct Healthcheck: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /healthcheck`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/healthcheck"
@@ -27,17 +19,18 @@ public struct Healthcheck: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Healthcheck Request
+        /// Creates a request to check server health.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The raw UTF-8 response text returned by the server.
     public typealias Response = String
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

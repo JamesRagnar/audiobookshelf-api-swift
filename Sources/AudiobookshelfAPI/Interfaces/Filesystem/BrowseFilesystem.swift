@@ -1,20 +1,12 @@
-//
-//  BrowseFilesystem.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Browse the server filesystem.
 public struct BrowseFilesystem: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/filesystem`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/filesystem"
@@ -27,6 +19,7 @@ public struct BrowseFilesystem: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `GET /api/filesystem`.
         public init(path: String? = nil) {
             self.init(path: path, level: nil)
         }
@@ -38,20 +31,25 @@ public struct BrowseFilesystem: Interface {
             queryItems.appendIfPresent("level", level?.description)
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``BrowseFilesystem``.
     public typealias Response = BrowseFilesystemResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``BrowseFilesystem``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -60,27 +58,26 @@ public struct BrowseFilesystem: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension BrowseFilesystem {
-
-    struct BrowseFilesystemResponse: Decodable, Sendable, InterfaceResponse {
-
+extension BrowseFilesystem {
+    /// Filesystem conventions and directory entries returned by the browser.
+    public struct BrowseFilesystemResponse: Decodable, Sendable, InterfaceResponse {
+        /// Whether the server uses POSIX filesystem paths.
         public let posix: Bool
 
+        /// The directory entries returned for the requested path.
         public let directories: [Directory]
-
     }
 
-    struct Directory: Decodable, Sendable {
-
+    /// A directory entry returned by the server filesystem browser.
+    public struct Directory: Decodable, Sendable {
         public let path: String
 
+        /// The directory name returned by the browser.
         public let dirname: String
 
+        /// The directory level reported by the server.
         public let level: Int
-
     }
-
 }

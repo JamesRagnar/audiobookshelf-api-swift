@@ -1,20 +1,12 @@
-//
-//  GetLibraryOPML.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get OPML file for library podcasts.
 public struct GetLibraryOPML: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryId}/opml`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,30 +19,34 @@ public struct GetLibraryOPML: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library OPML Request
+        /// Creates a request to retrieve library OPML.
         ///
         /// - Parameter libraryId: The ID of the library.
         public init(libraryId: String) {
             self.path = "/api/libraries/\(libraryId)/opml"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The raw file bytes returned by the server.
     public typealias Response = Data
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``GetLibraryOPML``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -60,5 +56,4 @@ public struct GetLibraryOPML: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

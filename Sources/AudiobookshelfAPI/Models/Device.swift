@@ -1,13 +1,5 @@
-//
-//  Device.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 /// Device model serialized by the server with nullable user, network and client fields.
-public struct Device {
-
+public struct Device: Decodable, Sendable {
     /// Unique device identifier
     public let id: String
 
@@ -53,8 +45,4 @@ public struct Device {
 
     /// Client name (e.g., "Abs Web", "Abs Android")
     public let clientName: String?
-
 }
-
-extension Device: Decodable {}
-extension Device: Sendable {}

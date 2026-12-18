@@ -1,12 +1,5 @@
-//
-//  Book.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Book {
-
+/// Book media within a library item, including metadata and optional expanded file details.
+public struct Book: Decodable, Sendable {
     /// The ID of the book.
     public let id: String
 
@@ -37,7 +30,7 @@ public struct Book {
     /// - Note: Book Minified - Removed Attribute
     public let ebookFile: EBookFile?
 
-    // MARK: Book Minified
+    // MARK: - Book Minified
 
     /// The number of tracks the book's audio files have.
     /// - Note: Book Minified - Added Attribute
@@ -55,13 +48,13 @@ public struct Book {
     /// - Note: Book Minified - Added Attribute
     public let ebookFormat: String?
 
-    // MARK: Book Expanded
+    // MARK: - Book Expanded
 
     /// The book's audio tracks from the audio files.
     /// - Note: Book Expanded - Added Attribute
     public let tracks: [AudioTrack]?
 
-    // MARK: Book Minified + Expanded
+    // MARK: - Book Minified + Expanded
 
     /// The total length (in seconds) of the book.
     /// - Note: Book Minified - Added Attribute
@@ -72,8 +65,4 @@ public struct Book {
     /// - Note: Book Minified - Added Attribute
     /// - Note: Book Expanded - Added Attribute
     public let size: Int?
-
 }
-
-extension Book: Decodable {}
-extension Book: Sendable {}

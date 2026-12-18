@@ -1,20 +1,12 @@
-//
-//  RenameGenre.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Rename a genre across all library items.
 public struct RenameGenre: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/genres/rename`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/genres/rename"
@@ -29,7 +21,7 @@ public struct RenameGenre: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Rename Genre Request
+        /// Creates a request to rename genre.
         ///
         /// - Parameters:
         ///   - genre: The current genre name.
@@ -40,26 +32,31 @@ public struct RenameGenre: Interface {
         ) {
             self.body = Payload(genre: genre, newGenre: newGenre)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The number of affected items and whether the rename merged genres.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// Whether the rename merged the genre with an existing genre.
         public let genreMerged: Bool
 
+        /// The number of library items changed by the operation.
         public let numItemsUpdated: Int
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``RenameGenre``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -68,17 +65,13 @@ public struct RenameGenre: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension RenameGenre.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension RenameGenre.Request {
+    /// The JSON body encoded by ``RenameGenre/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let genre: String
 
         let newGenre: String
-
     }
-
 }

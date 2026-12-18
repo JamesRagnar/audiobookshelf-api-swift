@@ -1,20 +1,12 @@
-//
-//  FireTestEvent.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Fire a global test notification event.
 public struct FireTestEvent: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/notifications/test`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/notifications/test"
@@ -27,7 +19,7 @@ public struct FireTestEvent: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Fire Test Event Request
+        /// Creates a request to fire test event.
         ///
         /// - Parameters:
         ///   - fail: Set to true to intentionally fail the test notification.
@@ -38,19 +30,22 @@ public struct FireTestEvent: Interface {
             }
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``FireTestEvent``.
     public enum AudiobookshelfError: Error, Sendable {
-
-        /// Only admins may manage notifications.
+        /// Only admins may manage notifications (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -58,5 +53,4 @@ public struct FireTestEvent: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }

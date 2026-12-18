@@ -1,20 +1,12 @@
-//
-//  SearchExternalPodcasts.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Search for podcasts via iTunes.
 public struct SearchExternalPodcasts: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/search/podcast`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/search/podcast"
@@ -27,7 +19,7 @@ public struct SearchExternalPodcasts: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Search External Podcasts Request
+        /// Creates a request to search external podcasts.
         ///
         /// - Parameters:
         ///   - term: The search term for podcast search.
@@ -37,18 +29,25 @@ public struct SearchExternalPodcasts: Interface {
             items.appendIfPresent("country", country)
             self.queryItems = items
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
     /// Null for an explicitly empty term on server 2.31.0 and later.
     public typealias Response = [ExternalPodcastSearchResult]?
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``SearchExternalPodcasts``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
+
+        /// The server could not complete the operation (HTTP 500).
         case internalServerError
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -57,5 +56,4 @@ public struct SearchExternalPodcasts: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }

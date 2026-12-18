@@ -1,45 +1,34 @@
 /// Partial Boolean permissions write on 2.26.0+; nil omits a key, explicit false is sent.
 /// Library/tag selection arrays remain at the request's top level.
 public struct UserPermissionsPatch: Encodable, Sendable {
-
-    /// Optional wire download; nil preserves on update.
+    /// Permission to download media from the server.
     public let download: Bool?
 
-    /// Optional wire update; nil preserves on update.
+    /// Permission to update library items.
     public let update: Bool?
 
-    /// Optional wire delete; nil preserves on update.
+    /// Permission to delete library items.
     public let delete: Bool?
 
-    /// Optional wire upload; nil preserves on update.
+    /// Permission to upload items to the server.
     public let upload: Bool?
 
-    /// Optional wire createEreader; nil preserves on update.
+    /// Permission to create e-reader devices; exact wire casing.
     public let createEreader: Bool?
 
-    /// Optional wire accessAllLibraries; nil preserves on update.
+    /// Bypasses library selections.
     public let accessAllLibraries: Bool?
 
-    /// Optional wire accessAllTags; nil preserves on update.
+    /// Bypasses tag selections.
     public let accessAllTags: Bool?
 
-    /// Optional wire accessExplicitContent; nil preserves on update.
+    /// Permission to access explicit content.
     public let accessExplicitContent: Bool?
 
-    /// Optional wire selectedTagsNotAccessible; nil preserves on update.
+    /// Uses itemTagsSelected as a denylist when accessAllTags is false.
     public let selectedTagsNotAccessible: Bool?
 
-    /// Creates a Boolean patch; matching wire keys are omitted for nil arguments.
-    /// - Parameters:
-    ///   - download: Permission to download media from the server.
-    ///   - update: Permission to update library items.
-    ///   - delete: Permission to delete library items.
-    ///   - upload: Permission to upload items to the server.
-    ///   - createEreader: Permission to create e-reader devices; exact wire casing.
-    ///   - accessAllLibraries: Bypasses library selections.
-    ///   - accessAllTags: Bypasses tag selections.
-    ///   - accessExplicitContent: Permission to access explicit content.
-    ///   - selectedTagsNotAccessible: Uses itemTagsSelected as a denylist when accessAllTags is false.
+    /// Creates a permissions patch, omitting nil values and transmitting explicit false values.
     public init(
         download: Bool? = nil,
         update: Bool? = nil,
@@ -86,5 +75,4 @@ public struct UserPermissionsPatch: Encodable, Sendable {
         if let selectedTagsNotAccessible { values["selectedTagsNotAccessible"] = selectedTagsNotAccessible }
         return values
     }
-
 }

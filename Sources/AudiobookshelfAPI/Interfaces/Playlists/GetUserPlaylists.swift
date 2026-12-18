@@ -1,20 +1,12 @@
-//
-//  GetUserPlaylists.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves all playlists belonging to the authenticated user.
 public struct GetUserPlaylists: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/playlists`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/playlists"
@@ -27,21 +19,21 @@ public struct GetUserPlaylists: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get User Playlists Request
+        /// Creates a request to retrieve user playlists.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The authenticated user's playlists.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The playlists returned for the user.
         public let playlists: [Playlist]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

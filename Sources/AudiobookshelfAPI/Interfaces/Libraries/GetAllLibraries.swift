@@ -1,20 +1,12 @@
-//
-//  GetAllLibraries.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves all libraries accessible to the user.
 public struct GetAllLibraries: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/libraries"
@@ -27,22 +19,21 @@ public struct GetAllLibraries: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get All Libraries Request
+        /// Creates a request to retrieve all libraries.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The libraries accessible to the authenticated user.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The libraries visible to the authenticated user.
         public let libraries: [Library]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
-        /// The requested libraries.
         success: .exact(200)
     )
-
 }

@@ -1,10 +1,3 @@
-//
-//  CreateCollection.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -15,11 +8,10 @@ import RagnarNetworking
 /// This decodes to nil and does not mean the mutation failed. A partially visible collection contains
 /// only visible books. The server requires at least one valid book library item at creation.
 public struct CreateCollection: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/collections`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/collections"
@@ -34,7 +26,7 @@ public struct CreateCollection: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Create Collection Request
+        /// Creates a request to create collection.
         ///
         /// - Parameters:
         ///   - libraryID: The ID of the library the collection belongs to.
@@ -56,41 +48,42 @@ public struct CreateCollection: Interface {
 
             self.body = body
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The visible collection, or JSON null after a successful permission-filtered mutation.
     public typealias Response = Collection?
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CreateCollection``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// Missing or invalid collection data or books (HTTP 400).
         case badRequest
 
+        /// Update permission and library access are required (HTTP 403).
         case forbidden
 
+        /// The server could not commit the collection (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// Missing or invalid collection data or books.
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// Update permission and library access are required.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The server could not commit the collection.
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }
 
-public extension CreateCollection.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CreateCollection.Request {
+    /// The JSON body encoded by ``CreateCollection/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let libraryID: String
 
         let name: String
@@ -105,7 +98,5 @@ public extension CreateCollection.Request {
             case description
             case books
         }
-
     }
-
 }

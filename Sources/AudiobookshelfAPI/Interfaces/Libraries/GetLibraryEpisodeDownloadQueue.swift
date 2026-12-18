@@ -1,20 +1,12 @@
-//
-//  GetLibraryEpisodeDownloadQueue.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get episode download queue for a library.
 public struct GetLibraryEpisodeDownloadQueue: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryId}/episode-downloads`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,38 +19,40 @@ public struct GetLibraryEpisodeDownloadQueue: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Episode Download Queue Request
+        /// Creates a request to retrieve library episode download queue.
         ///
         /// - Parameter libraryId: The ID of the library.
         public init(libraryId: String) {
             self.path = "/api/libraries/\(libraryId)/episode-downloads"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The active podcast download and queued downloads for a library.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The episode currently downloading. Omitted when nothing in this library is downloading.
         public let currentDownload: PodcastEpisodeDownload?
 
         /// The episodes queued behind the current download.
         public let queue: [PodcastEpisodeDownload]
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+    /// Endpoint failures reported by ``GetLibraryEpisodeDownloadQueue``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -68,5 +62,4 @@ public struct GetLibraryEpisodeDownloadQueue: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

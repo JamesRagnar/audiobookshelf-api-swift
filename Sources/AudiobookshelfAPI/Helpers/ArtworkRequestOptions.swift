@@ -1,10 +1,3 @@
-//
-//  ArtworkRequestOptions.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-07-10.
-//
-
 import Foundation
 
 /// Shared scaling and cache-busting options for public artwork requests.
@@ -17,7 +10,6 @@ import Foundation
 ///
 /// Used by endpoints that serve a library item's cover or an author's image.
 public struct ArtworkRequestOptions: Sendable {
-
     /// The requested width of the image.
     public var width: Int?
 
@@ -33,6 +25,7 @@ public struct ArtworkRequestOptions: Sendable {
     /// Whether to get the raw image file instead of a scaled version.
     public var raw: Bool?
 
+    /// Creates artwork options; omitted values use the endpoint's server defaults.
     public init(
         width: Int? = nil,
         height: Int? = nil,
@@ -59,5 +52,4 @@ public struct ArtworkRequestOptions: Sendable {
         }
         return queryItems
     }
-
 }

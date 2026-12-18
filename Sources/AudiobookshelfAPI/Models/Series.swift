@@ -1,12 +1,5 @@
-//
-//  Series.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Series {
-
+/// A book series with optional library, progress and feed enrichments.
+public struct Series: Sendable {
     /// The ID of the series.
     public let id: String
 
@@ -33,14 +26,14 @@ public struct Series {
     /// - Note: Series Sequence - Removed Attribute
     public let updatedAt: Int?
 
-    // MARK: Series Num Books + Books
+    // MARK: - Series Num Books + Books
 
     /// The name of the series with any prefix moved to the end.
     /// - Note: Series Books - Added Attribute
     /// - Note: Series Num Books - Added Attribute
     public let nameIgnorePrefix: String?
 
-    // MARK: Series Num Books
+    // MARK: - Series Num Books
 
     /// The IDs of the library items in the series.
     /// - Note: Series Num Books - Added Attribute
@@ -53,7 +46,7 @@ public struct Series {
     /// Comma-separated or range-based sequence values for collapsed subseries responses.
     public let seriesSequenceList: String?
 
-    // MARK: Series Books
+    // MARK: - Series Books
 
     /// The name of the series with any prefix removed.
     /// - Note: Series Books - Added Attribute
@@ -73,13 +66,13 @@ public struct Series {
     /// - Note: Series Books - Added Attribute
     public let totalDuration: Float?
 
-    // MARK: Series Sequence
+    // MARK: - Series Sequence
 
     /// The position in the series the book is.
     /// - Note: Series Sequence - Added Attribute
     public let sequence: String?
 
-    // MARK: Series Progress
+    // MARK: - Series Progress
 
     /// If progress was requested, the series' progress.
     public let progress: SeriesProgress?
@@ -87,13 +80,13 @@ public struct Series {
     /// If rssfeed was requested, the series' open RSS feed. Will be null if the series' RSS feed is closed.
     public let rssFeed: RSSFeed?
 
-    // MARK: Series Author
+    // MARK: - Series Author
 
     /// The items in the series. Each library item's media's metadata will have a series attribute, a Series Sequence,
     /// which is the matching series.
     public let items: [LibraryItem]?
 
-    // MARK: Series Personalized
+    // MARK: - Series Personalized
 
     /// Whether the user has started listening to the series.
     /// - Note: Series Personalized - Added Attribute
@@ -118,12 +111,10 @@ public struct Series {
     /// - Important: If present, will be single item in array. `LibraryItem` contained in Array to break circular
     /// reference cycle
     public let firstBookUnread: [LibraryItem]?
-
 }
 
 extension Series: Decodable {
-
-    enum CodingKeys: CodingKey {
+    private enum CodingKeys: CodingKey {
         case id
         case libraryId
         case name
@@ -176,5 +167,3 @@ extension Series: Decodable {
         self.firstBookUnread = try container.decodeIfPresent(LibraryItem.self, forKey: .firstBookUnread).map { [$0] }
     }
 }
-
-extension Series: Sendable {}

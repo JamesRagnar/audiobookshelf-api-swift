@@ -1,20 +1,12 @@
-//
-//  RemoveCustomMetadataProvider.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Remove a custom metadata provider.
 public struct RemoveCustomMetadataProvider: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/custom-metadata-providers/{providerId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,23 +19,29 @@ public struct RemoveCustomMetadataProvider: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `DELETE /api/custom-metadata-providers/{providerId}`.
         public init(providerId: String) {
             self.path = "/api/custom-metadata-providers/\(providerId)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``RemoveCustomMetadataProvider``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -52,5 +50,4 @@ public struct RemoveCustomMetadataProvider: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

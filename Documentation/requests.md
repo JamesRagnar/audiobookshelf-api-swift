@@ -62,4 +62,4 @@ The response type determines how a successful body is consumed. `Data` preserves
 - Keep `APIClient` ownership and credential storage in your application layer.
 - Use interface types directly instead of constructing endpoint strings in application code.
 - Use the configured base URL path for server subpath deployments.
-- Check individual version requirements in the compatibility guide. `ServerCompatibility` evaluates the overall stable range and explicitly audited prereleases; it does not gate individual members.
+- Check individual version requirements in the [compatibility guide](compatibility.md). `ServerCompatibility` evaluates the overall stable range and explicitly audited prereleases; it does not gate individual members.

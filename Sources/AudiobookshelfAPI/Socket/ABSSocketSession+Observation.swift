@@ -4,7 +4,6 @@ import RagnarSocketIO
 // MARK: - Authentication Observation
 
 extension ABSSocketSession {
-
     private struct AuthFailedEvent: SocketEvent {
         static let name = "auth_failed"
 
@@ -131,5 +130,4 @@ extension ABSSocketSession {
         guard !isInvalidated, let error else { return false }
         return error as? SocketIOError != .invalidated
     }
-
 }

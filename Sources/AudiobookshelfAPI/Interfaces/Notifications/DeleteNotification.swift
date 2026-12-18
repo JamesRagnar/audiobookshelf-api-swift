@@ -1,20 +1,12 @@
-//
-//  DeleteNotification.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Delete a notification.
 public struct DeleteNotification: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/notifications/{notificationId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,29 +19,32 @@ public struct DeleteNotification: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Notification Request
+        /// Creates a request to delete notification.
         ///
         /// - Parameters:
         ///   - notificationId: The ID of the notification to delete.
         public init(notificationId: String) {
             self.path = "/api/notifications/\(notificationId)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``DeleteNotification``.
     public typealias Response = NotificationSettings
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// Only admins may manage notifications.
+    /// Endpoint failures reported by ``DeleteNotification``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// Only admins may manage notifications (HTTP 403).
         case forbidden
 
-        /// No notification exists with the given ID.
+        /// No notification exists with the given ID (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -58,5 +53,4 @@ public struct DeleteNotification: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

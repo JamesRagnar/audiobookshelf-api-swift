@@ -1,10 +1,3 @@
-//
-//  BatchCreateUpdateMediaProgress.swift.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -12,13 +5,17 @@ import RagnarNetworking
 /// Optional write fields are omitted when nil. Explicit zero and false values are transmitted.
 /// Audio and ebook positions share a record with one completion state and aggregate timestamps.
 public struct BatchCreateUpdateMediaProgress: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/me/progress/batch/update`.
     public struct Request: InterfaceRequest {
-
+        /// A partial progress update identified by library item and optional episode.
+        ///
+        /// Nil position fields are omitted; audio and ebook positions can be updated independently.
+        /// A partial progress update identified by library item and optional episode.
+        ///
+        /// Nil position fields are omitted; audio and ebook positions can be updated independently.
         public struct ProgressItem: Encodable, Sendable {
-
             /// The ID of the library item the media progress is for.
             public let libraryItemId: String
 
@@ -63,6 +60,7 @@ public struct BatchCreateUpdateMediaProgress: Interface {
             /// The completion percentage used when marking the media as finished.
             public let markAsFinishedPercentComplete: Float?
 
+            /// Creates an item-specific partial progress update; nil values are omitted.
             public init(
                 libraryItemId: String,
                 episodeId: String? = nil,
@@ -94,7 +92,6 @@ public struct BatchCreateUpdateMediaProgress: Interface {
                 self.markAsFinishedTimeRemaining = markAsFinishedTimeRemaining
                 self.markAsFinishedPercentComplete = markAsFinishedPercentComplete
             }
-
         }
 
         public let method: RequestMethod = .patch
@@ -111,31 +108,33 @@ public struct BatchCreateUpdateMediaProgress: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Batch Create/Update Media Progress Request
+        /// Creates a request to update a batch of media-progress records.
         ///
         /// - Parameter progressItems: The Progress items to update
         public init(progressItems: [ProgressItem]) {
             self.body = ArrayBody(progressItems)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``BatchCreateUpdateMediaProgress``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The provided array must have a non-zero length (HTTP 400).
         case badRequest
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The provided array must have a non-zero length.
             .code(400, .error(AudiobookshelfError.badRequest))
         ]
     )
-
 }

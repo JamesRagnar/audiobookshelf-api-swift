@@ -1,20 +1,12 @@
-//
-//  GetLibraryStats.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-22.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint returns a library's stats.
 public struct GetLibraryStats: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}/stats`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,19 +19,18 @@ public struct GetLibraryStats: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Stats Request
+        /// Creates a request to retrieve library stats.
         ///
         /// - Parameter libraryID: The ID of the library.
         public init(libraryID: String) {
             self.path = "/api/libraries/\(libraryID)/stats"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Library totals and item, author and genre aggregates.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The total amount of library items in the library.
         public let totalItems: Int
 
@@ -69,37 +60,37 @@ public struct GetLibraryStats: Interface {
 
         /// The genres in the library.
         public let genresWithCount: [GenreStats]
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+    /// Endpoint failures reported by ``GetLibraryStats``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
+        /// The user cannot access the library, or no library with the provided ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The user cannot access the library, or no library with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension GetLibraryStats.Response {
-
-    struct LibraryItemDurationStats: Decodable, Sendable {
-
+extension GetLibraryStats.Response {
+    /// A library item paired with its duration statistic.
+    public struct LibraryItemDurationStats: Decodable, Sendable {
         /// The ID of the library item.
         public let id: String
 
@@ -108,11 +99,10 @@ public extension GetLibraryStats.Response {
 
         /// The duration (in seconds) of the library item.
         public let duration: Double?
-
     }
 
-    struct LibraryItemSizeStats: Decodable, Sendable {
-
+    /// A library item paired with its storage-size statistic.
+    public struct LibraryItemSizeStats: Decodable, Sendable {
         /// The ID of the library item.
         public let id: String
 
@@ -121,11 +111,10 @@ public extension GetLibraryStats.Response {
 
         /// The size (in bytes) of the library item.
         public let size: Int
-
     }
 
-    struct AuthorStats: Decodable, Sendable {
-
+    /// An author and the number of associated books.
+    public struct AuthorStats: Decodable, Sendable {
         /// The ID of the author.
         public let id: String
 
@@ -134,17 +123,14 @@ public extension GetLibraryStats.Response {
 
         /// The number of books by the author in the library.
         public let count: Int
-
     }
 
-    struct GenreStats: Decodable, Sendable {
-
+    /// A genre and the number of associated items.
+    public struct GenreStats: Decodable, Sendable {
         /// The name of the genre.
         public let genre: String
 
         /// The number of items in the library with the genre.
         public let count: Int
-
     }
-
 }

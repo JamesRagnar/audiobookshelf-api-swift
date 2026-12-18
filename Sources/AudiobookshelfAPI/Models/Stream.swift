@@ -1,12 +1,5 @@
-//
-//  Stream.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Stream {
-
+/// A transcode stream associated with a playback session.
+public struct Stream: Decodable, Sendable {
     /// The ID of the stream. It will be the same as the ID of the playback session that the stream is for.
     public let id: String
 
@@ -36,8 +29,4 @@ public struct Stream {
 
     /// Whether transcoding is complete.
     public let isTranscodeComplete: Bool
-
 }
-
-extension Stream: Decodable {}
-extension Stream: Sendable {}

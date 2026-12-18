@@ -1,14 +1,7 @@
-//
-//  RSSFeed.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 import Foundation
 
-public struct RSSFeed {
-
+/// An RSS feed published by Audiobookshelf for an item, collection or series.
+public struct RSSFeed: Sendable {
     /// The ID of the RSS feed.
     public let id: UUID
 
@@ -55,12 +48,10 @@ public struct RSSFeed {
 
     /// The time (in ms since POSIX epoch) when the entity (library item, collection, etc.) was last updated.
     public let entityUpdatedAt: Int?
-
 }
 
 extension RSSFeed: Decodable {
-
-    enum CodingKeys: String, CodingKey {
+    private enum CodingKeys: String, CodingKey {
         case id, slug, userId, entityType, entityId, coverPath, serverAddress
         case feedUrl, meta, episodes, createdAt, updatedAt, entityUpdatedAt
     }
@@ -86,5 +77,3 @@ extension RSSFeed: Decodable {
         self.entityUpdatedAt = try container.decodeIfPresent(Int.self, forKey: .entityUpdatedAt)
     }
 }
-
-extension RSSFeed: Sendable {}

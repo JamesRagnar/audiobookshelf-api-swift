@@ -1,10 +1,3 @@
-//
-//  CollectionBatchRemoveBooks.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -15,11 +8,10 @@ import RagnarNetworking
 /// This decodes to nil and does not mean the mutation failed. A partially visible collection contains
 /// only visible books. A genuinely empty collection returns an object with an empty books array.
 public struct CollectionBatchRemoveBooks: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/collections/{collectionID}/batch/remove`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -34,7 +26,7 @@ public struct CollectionBatchRemoveBooks: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Collection Batch Remove Books Request
+        /// Creates a request to remove books from a collection.
         ///
         /// - Parameters:
         ///   - collectionID: The ID of the collection.
@@ -46,43 +38,42 @@ public struct CollectionBatchRemoveBooks: Interface {
             self.path = "/api/collections/\(collectionID)/batch/remove"
             self.body = Payload(books: bookIDs)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The visible collection, or JSON null after a successful permission-filtered mutation.
     public typealias Response = Collection?
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CollectionBatchRemoveBooks``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// A user with update permissions is required to update collections (HTTP 403).
         case forbidden
 
+        /// No collection with the specified ID exists (HTTP 404).
         case notFound
 
+        /// The provided books array must not be empty (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// A user with update permissions is required to update collections.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No collection with the specified ID exists.
             .code(404, .error(AudiobookshelfError.notFound)),
-            /// The provided books array must not be empty.
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
-public extension CollectionBatchRemoveBooks.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CollectionBatchRemoveBooks.Request {
+    /// The JSON body encoded by ``CollectionBatchRemoveBooks/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let books: [String]
-
     }
-
 }

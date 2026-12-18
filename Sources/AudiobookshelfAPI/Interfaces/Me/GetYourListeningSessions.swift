@@ -1,20 +1,12 @@
-//
-//  GetYourListeningSessions.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-21.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves your listening sessions.
 public struct GetYourListeningSessions: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/listening-sessions`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/me/listening-sessions"
@@ -27,8 +19,8 @@ public struct GetYourListeningSessions: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Your Listening Sessions Request
-        /// 
+        /// Creates a request to retrieve your listening sessions.
+        ///
         /// - Parameters:
         ///   - itemsPerPage: The number of listening sessions to retrieve per page. The server defaults to 10.
         ///   - page: The page (0 indexed) to retrieve. The server defaults to 0.
@@ -41,13 +33,12 @@ public struct GetYourListeningSessions: Interface {
             queryItems.appendIfPresent("page", page?.description)
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// A page of the authenticated user's listening history.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The total number of listening sessions.
         public let total: Int
 
@@ -62,11 +53,11 @@ public struct GetYourListeningSessions: Interface {
 
         /// The requested listening sessions.
         public let sessions: [PlaybackSession]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

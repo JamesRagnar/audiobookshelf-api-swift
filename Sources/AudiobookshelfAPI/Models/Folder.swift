@@ -1,13 +1,5 @@
-//
-//  Folder.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 /// - Note: Only provide fullPath when creating a new folder. The other attributes will be automatically set.
-public struct Folder {
-
+public struct Folder: Decodable, Sendable {
     /// The ID of the folder. (Read Only)
     public let id: String
 
@@ -19,8 +11,4 @@ public struct Folder {
 
     /// The time (in ms since POSIX epoch) when the folder was added. (Read Only)
     public let addedAt: Int
-
 }
-
-extension Folder: Decodable {}
-extension Folder: Sendable {}

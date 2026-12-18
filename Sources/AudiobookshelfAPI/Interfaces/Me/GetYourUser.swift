@@ -1,20 +1,12 @@
-//
-//  GetYourUser.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-21.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves your user.
 public struct GetYourUser: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/me"
@@ -27,17 +19,18 @@ public struct GetYourUser: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Your User Request
+        /// Creates a request to retrieve your user.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetYourUser``.
     public typealias Response = User
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

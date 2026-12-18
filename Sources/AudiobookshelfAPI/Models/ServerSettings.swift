@@ -1,12 +1,5 @@
-//
-//  ServerSettings.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct ServerSettings {
-
+/// Server-wide configuration, including optional and historical settings.
+public struct ServerSettings: Sendable {
     /// The ID of the server settings.
     public let id: String
 
@@ -160,12 +153,10 @@ public struct ServerSettings {
     /// `backupSchedule` and `podcastEpisodeSchedule` are evaluated in this zone.
     /// - Note: Requires server `>= 2.36.0`. Null on older servers.
     public let timeZone: String?
-
 }
 
 extension ServerSettings: Decodable {
-
-    enum CodingKeys: String, CodingKey {
+    private enum CodingKeys: String, CodingKey {
         case id
         case scannerFindCovers
         case scannerCoverProvider
@@ -296,5 +287,3 @@ extension ServerSettings: Decodable {
         timeZone = try container.decodeIfPresent(String.self, forKey: .timeZone)
     }
 }
-
-extension ServerSettings: Sendable {}

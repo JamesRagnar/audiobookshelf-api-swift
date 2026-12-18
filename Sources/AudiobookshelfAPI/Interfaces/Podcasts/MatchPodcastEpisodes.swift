@@ -1,20 +1,12 @@
-//
-//  MatchPodcastEpisodes.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2025-01-27.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Match and update podcast episode metadata.
 public struct MatchPodcastEpisodes: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/podcasts/{podcastId}/match-episodes`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -27,7 +19,7 @@ public struct MatchPodcastEpisodes: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Match Podcast Episodes Request
+        /// Creates a request to match podcast episodes.
         ///
         /// - Parameters:
         ///   - podcastId: The ID of the podcast library item.
@@ -38,22 +30,32 @@ public struct MatchPodcastEpisodes: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The number of episodes changed by matching.
     public struct Response: Decodable, Sendable, InterfaceResponse {
+        /// The number of episodes changed by matching.
         public let numEpisodesUpdated: Int
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``MatchPodcastEpisodes``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
+
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-        /// You do not have access to this library item, or you lack the required permission.
+
+        /// You do not have access to this library item, or you lack the required permission (HTTP 403).
         case forbidden
 
-        /// The library item exists but is not a podcast.
+        /// The library item exists but is not a podcast (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),

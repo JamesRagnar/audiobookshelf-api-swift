@@ -1,27 +1,18 @@
-//
-//  GetSeriesById.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-21.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get a single series by ID.
 /// The server deprecates this route in favor of a library-scoped series lookup.
 public struct GetSeriesById: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/series/{seriesID}`.
     public struct Request: InterfaceRequest {
-
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
-
             case progress
 
             case rssFeed = "rssfeed"
-
         }
 
         public let method: RequestMethod = .get
@@ -36,7 +27,7 @@ public struct GetSeriesById: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Series by ID Request
+        /// Creates a request to retrieve series by ID.
         ///
         /// - Parameters:
         ///   - seriesID: The ID of the series.
@@ -51,25 +42,27 @@ public struct GetSeriesById: Interface {
             queryItems.appendIfPresent("include", include?.joined())
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetSeriesById``.
     public typealias Response = Series
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetSeriesById``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The series does not exist or contains no books accessible to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The series does not exist or contains no books accessible to the caller.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

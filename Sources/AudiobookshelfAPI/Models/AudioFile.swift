@@ -1,12 +1,5 @@
-//
-//  AudioFile.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct AudioFile {
-
+/// An audio file and the technical metadata collected by the scanner.
+public struct AudioFile: Decodable, Sendable {
     /// The index of the audio file.
     public let index: Int
 
@@ -84,8 +77,4 @@ public struct AudioFile {
 
     /// The MIME type of the audio file.
     public let mimeType: String
-
 }
-
-extension AudioFile: Decodable {}
-extension AudioFile: Sendable {}

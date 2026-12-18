@@ -1,20 +1,12 @@
-//
-//  SearchCovers.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2025-01-27.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Search for cover images from metadata providers.
 public struct SearchCovers: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/search/covers`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/search/covers"
@@ -48,12 +40,27 @@ public struct SearchCovers: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Cover URL results returned by the metadata provider.
+    public struct Response: Decodable, Sendable, InterfaceResponse {
+        /// Cover URLs returned directly by the metadata providers.
+        /// Null for an empty podcast title on server 2.31.0 and later.
+        public let results: [String]?
+    }
+
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``SearchCovers``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
+
+        /// The server could not complete the operation (HTTP 500).
         case internalError
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -62,16 +69,4 @@ public struct SearchCovers: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-}
-
-public extension SearchCovers {
-
-    struct Response: Decodable, Sendable, InterfaceResponse {
-
-        /// Cover URLs returned directly by the metadata providers.
-        /// Null for an empty podcast title on server 2.31.0 and later.
-        public let results: [String]?
-
-    }
-
 }

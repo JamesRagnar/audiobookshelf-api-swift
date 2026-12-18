@@ -1,20 +1,12 @@
-//
-//  CreateUser.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Create a new user.
 public struct CreateUser: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/users`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/users"
@@ -31,6 +23,11 @@ public struct CreateUser: Interface {
 
         /// User write on 2.26.0+.
         /// - Parameters:
+        ///   - librariesAccessible: Selected library IDs, used when access to all libraries is disabled.
+        ///   - isActive: Whether the account is enabled.
+        ///   - type: The account role used by server permission checks.
+        ///   - password: The account password.
+        ///   - username: The account username.
         ///   - email: Optional wire email; nil omits. Omission leaves email null.
         ///   - itemTagsSelected: Optional top-level wire tag list; nil defaults to [];
         ///     [] explicitly clears selection. accessAllTags bypasses this list.
@@ -59,28 +56,31 @@ public struct CreateUser: Interface {
                 itemTagsSelected: itemTagsSelected
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The newly created user account.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The newly created user.
         public let user: User
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CreateUser``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
-        /// The user could not be saved.
+        /// The user could not be saved (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -90,13 +90,11 @@ public struct CreateUser: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
-public extension CreateUser.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CreateUser.Request {
+    /// The JSON body encoded by ``CreateUser/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let username: String
 
         let password: String
@@ -112,7 +110,5 @@ public extension CreateUser.Request {
         let email: String?
 
         let itemTagsSelected: [String]?
-
     }
-
 }

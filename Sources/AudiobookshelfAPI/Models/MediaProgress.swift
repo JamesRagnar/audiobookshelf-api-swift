@@ -1,14 +1,9 @@
-//
-//  MediaProgress.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-17.
-//
-
 import Foundation
 
-public struct MediaProgress {
-
+/// A user's combined audio and ebook progress for a book or podcast episode.
+///
+/// Positions and completion share one record; listening sessions are separate history entries.
+public struct MediaProgress: Sendable {
     /// Opaque progress-record identifier returned by the server. This is distinct from the
     /// library-item, episode, and media-item identifiers. Use it when removing this record.
     public let id: String
@@ -78,7 +73,7 @@ public struct MediaProgress {
     /// Missing/null means not included. ISO-8601, unlike the integer progress timestamps.
     public let mediaUpdatedAt: Date?
 
-    // MARK: Media Progress With Media
+    // MARK: - Media Progress With Media
 
     /// The media of the library item the media progress is for.
     /// - Note: Media Progress with Media - Added Attribute
@@ -87,22 +82,21 @@ public struct MediaProgress {
     /// The podcast episode the media progress is for. Will only exist if the media progress is for a podcast episode.
     /// - Note: Media Progress with Media - Added Attribute
     public let episode: PodcastEpisode?
-
 }
 
 extension MediaProgress {
-
-    public enum Media {
+    /// Book or podcast metadata included with an enriched progress record.
+    public enum Media: Sendable {
+        /// Book metadata included with this progress record.
         case book(Book)
+
+        /// Podcast metadata included with this progress record.
         case podcast(Podcast)
     }
 }
 
-extension MediaProgress.Media: Sendable {}
-
 extension MediaProgress: Decodable {
-
-    enum CodingKeys: CodingKey {
+    private enum CodingKeys: CodingKey {
         case id
         case userId
         case libraryItemId
@@ -162,7 +156,4 @@ extension MediaProgress: Decodable {
             media = nil
         }
     }
-
 }
-
-extension MediaProgress: Sendable {}

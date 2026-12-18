@@ -1,20 +1,12 @@
-//
-//  UpdateAuthor.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update author metadata.
 public struct UpdateAuthor: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/authors/{authorId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -29,7 +21,7 @@ public struct UpdateAuthor: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Author Request
+        /// Creates a request to update author.
         ///
         /// - Parameters:
         ///   - authorId: The ID of the author to update.
@@ -58,13 +50,12 @@ public struct UpdateAuthor: Interface {
             self.path = "/api/authors/\(authorId)"
             self.body = update
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The updated author and the server's merge/change indicators.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The updated author. When `merged` is true this is the author that was merged into.
         public let author: Author
 
@@ -73,20 +64,23 @@ public struct UpdateAuthor: Interface {
 
         /// Whether any field actually changed. Absent when the author was merged.
         public let updated: Bool?
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The request body contained no updatable keys.
+    /// Endpoint failures reported by ``UpdateAuthor``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The request body contained no updatable keys (HTTP 400).
         case badRequest
 
-        /// You do not have the update permission.
+        /// You do not have the update permission (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -96,13 +90,11 @@ public struct UpdateAuthor: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateAuthor.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateAuthor.Request {
+    /// The JSON body encoded by ``UpdateAuthor/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let name: NullableUpdate<String>?
 
         let description: NullableUpdate<String>?
@@ -123,7 +115,5 @@ public extension UpdateAuthor.Request {
             self.imagePath = imagePath
             self.asin = asin
         }
-
     }
-
 }

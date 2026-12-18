@@ -1,7 +1,6 @@
 /// A nullable write value, available throughout the maintained server range.
 /// An optional property containing nil omits its wire key; `.null` sends JSON null.
 public enum NullableUpdate<Value: Encodable & Sendable>: Encodable, Sendable {
-
     /// Sends the underlying value.
     case value(Value)
 
@@ -15,5 +14,4 @@ public enum NullableUpdate<Value: Encodable & Sendable>: Encodable, Sendable {
         case .null: try container.encodeNil()
         }
     }
-
 }

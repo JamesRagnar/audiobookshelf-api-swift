@@ -1,20 +1,12 @@
-//
-//  EncodeLibraryItemM4B.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Encode an audiobook to M4B format.
 public struct EncodeLibraryItemM4B: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/tools/item/{itemId}/encode-m4b`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -30,6 +22,7 @@ public struct EncodeLibraryItemM4B: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `POST /api/tools/item/{itemId}/encode-m4b`.
         public init(
             itemId: String,
             bitrate: String? = nil,
@@ -48,22 +41,28 @@ public struct EncodeLibraryItemM4B: Interface {
                 channels: channels
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``EncodeLibraryItemM4B``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -73,19 +72,15 @@ public struct EncodeLibraryItemM4B: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension EncodeLibraryItemM4B.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension EncodeLibraryItemM4B.Request {
+    /// The JSON body encoded by ``EncodeLibraryItemM4B/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let bitrate: String?
 
         let codec: String?
 
         let channels: Int?
-
     }
-
 }

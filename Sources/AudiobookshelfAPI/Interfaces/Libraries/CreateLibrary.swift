@@ -1,20 +1,12 @@
-//
-//  CreateLibrary.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Create a new library.
 public struct CreateLibrary: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/libraries`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/libraries"
@@ -29,7 +21,7 @@ public struct CreateLibrary: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Create Library Request
+        /// Creates a request to create library.
         ///
         /// - Parameters:
         ///   - name: The name of the library.
@@ -55,22 +47,28 @@ public struct CreateLibrary: Interface {
                 settings: settings
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``CreateLibrary``.
     public typealias Response = Library
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CreateLibrary``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The server could not complete the operation (HTTP 500).
         case internalServerError
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -80,21 +78,20 @@ public struct CreateLibrary: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
-public extension CreateLibrary.Request {
-
+extension CreateLibrary.Request {
     /// Creation-only folder object with required wire path (2.26.0+).
-    struct FolderPath: Encodable, Sendable {
+    public struct FolderPath: Encodable, Sendable {
         /// Required server-local folder path.
         public let path: String
+
         /// Creates a folder object; path is always transmitted.
         public init(path: String) { self.path = path }
     }
 
-    struct Payload: RequestBody, Encodable, Sendable {
-
+    /// The JSON body encoded by ``CreateLibrary/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let name: String
 
         let folders: [FolderPath]
@@ -106,7 +103,5 @@ public extension CreateLibrary.Request {
         let provider: String?
 
         let settings: LibrarySettingsUpdate?
-
     }
-
 }

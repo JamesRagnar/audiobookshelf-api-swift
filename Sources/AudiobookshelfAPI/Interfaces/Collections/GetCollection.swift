@@ -1,24 +1,15 @@
-//
-//  GetCollection.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves a collection.
 public struct GetCollection: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/collections/{collectionID}`.
     public struct Request: InterfaceRequest {
-
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
-
             case rssfeed
-
         }
 
         public let method: RequestMethod = .get
@@ -33,7 +24,7 @@ public struct GetCollection: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Collection Request
+        /// Creates a request to retrieve collection.
         ///
         /// - Parameters:
         ///   - collectionID: The ID of the collection.
@@ -48,25 +39,27 @@ public struct GetCollection: Interface {
             queryItems.appendIfPresent("include", include?.joined())
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetCollection``.
     public typealias Response = Collection
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetCollection``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The collection is missing or inaccessible, or no books are visible to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The collection is missing or inaccessible, or no books are visible to the caller.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

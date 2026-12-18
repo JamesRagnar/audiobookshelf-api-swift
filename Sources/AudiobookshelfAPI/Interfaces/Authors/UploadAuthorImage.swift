@@ -1,20 +1,12 @@
-//
-//  UploadAuthorImage.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Upload an author image from a URL.
 public struct UploadAuthorImage: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/authors/{authorId}/image`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -29,7 +21,7 @@ public struct UploadAuthorImage: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Upload Author Image Request
+        /// Creates a request to upload author image.
         ///
         /// - Parameters:
         ///   - authorId: The ID of the author.
@@ -41,29 +33,34 @@ public struct UploadAuthorImage: Interface {
             self.path = "/api/authors/\(authorId)/image"
             self.body = Payload(url: url)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The author record after uploading its image.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The author returned by the operation.
         public let author: Author
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UploadAuthorImage``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
 
-        /// No author exists with the given ID.
+        /// No author exists with the given ID (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -74,15 +71,11 @@ public struct UploadAuthorImage: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }
 
-public extension UploadAuthorImage.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UploadAuthorImage.Request {
+    /// The JSON body encoded by ``UploadAuthorImage/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let url: String
-
     }
-
 }

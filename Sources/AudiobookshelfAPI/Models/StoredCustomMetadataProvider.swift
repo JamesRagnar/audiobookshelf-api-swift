@@ -1,16 +1,8 @@
-//
-//  StoredCustomMetadataProvider.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-07-28.
-//
-
 /// The stored database row for a custom metadata provider, as returned by the REST endpoints.
 ///
 /// Exposes `url` and `authHeaderValue`, and carries no `slug`. ``CustomMetadataProvider`` is the
 /// filtered shape used by the socket events.
-public struct StoredCustomMetadataProvider {
-
+public struct StoredCustomMetadataProvider: Decodable, Sendable {
     /// The ID of the provider.
     public let id: String
 
@@ -25,8 +17,4 @@ public struct StoredCustomMetadataProvider {
 
     /// The value sent in the Authorization header, when one was configured.
     public let authHeaderValue: String?
-
 }
-
-extension StoredCustomMetadataProvider: Decodable {}
-extension StoredCustomMetadataProvider: Sendable {}
