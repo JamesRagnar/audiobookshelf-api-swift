@@ -19,10 +19,7 @@
 
 ## Server Compatibility
 
-Supported stable range: Audiobookshelf **2.26.0 through 2.39.x**. The source-pinned `3.0.0-beta`
-prerelease is also recognized. Individual operations can require a newer server than the minimum.
-Use `ServerCompatibility` with the version from `CheckServerStatus`; see the
-[compatibility guide](Documentation/compatibility.md) for operation gates and prerelease scope.
+Supported stable range: Audiobookshelf **2.26.0 through 2.39.x**. The source-pinned `3.0.0-beta` prerelease is also recognized. Individual operations can require a newer server than the minimum. Use `ServerCompatibility` with the version from `CheckServerStatus`; see the [compatibility guide](Documentation/compatibility.md) for operation gates and prerelease scope.
 
 ## Requirements
 
@@ -95,7 +92,6 @@ See the [integration guides](Documentation/README.md) for request flow, compatib
 - [Socket integration](Documentation/sockets.md)
 - [Media progress](Documentation/media-progress.md)
 - [Migrating earlier Swift APIs](Documentation/migration.md)
-- [Contributing and code conventions](CONTRIBUTING.md)
 
 ## License
 

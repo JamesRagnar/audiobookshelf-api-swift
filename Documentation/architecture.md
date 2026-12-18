@@ -46,10 +46,7 @@ The package is not responsible for:
 - `Sources/AudiobookshelfAPI/Compatibility/`: server-version helpers
 - `Sources/AudiobookshelfAPI/Helpers/`: wire helpers and shared artwork options
 
-REST interfaces use `APIKeys`, `LibraryItems`, `PublicShares` and `RSSFeeds` directory names.
-Shared models stay in `Models`; their same-module transport conformances live in
-`Interfaces/Model+InterfaceResponse.swift`. Tests are grouped by interfaces, models, sockets,
-compatibility and support. See [Contributing](../CONTRIBUTING.md) for declaration and documentation conventions.
+REST interfaces use `APIKeys`, `LibraryItems`, `PublicShares` and `RSSFeeds` directory names. Shared models stay in `Models`; their same-module transport conformances live in `Interfaces/Model+InterfaceResponse.swift`. Tests are grouped by interfaces, models, sockets, compatibility and support.
 
 ## Integration Model
 

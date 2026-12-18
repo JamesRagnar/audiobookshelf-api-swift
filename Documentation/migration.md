@@ -1,7 +1,6 @@
 # Swift API Migration
 
-This guide records earlier contract corrections; the presentation cleanup does not rename public symbols
-or change payload shapes. See [compatibility](compatibility.md) for server-version requirements.
+This guide records earlier contract corrections; the presentation cleanup does not rename public symbols or change payload shapes. See [compatibility](compatibility.md) for server-version requirements.
 
 Existing initializers are retained where they can express a valid request. These source changes preserve actual server states rather than inventing IDs, names or empty collections:
 
@@ -32,20 +31,12 @@ Use explicit partial-write payloads, such as `UpdateAuthor.Request(authorId:upda
 
 ## Podcast Chapters
 
-`PodcastEpisode.chapters` and episode updates use `PodcastChapter`, whose `id` and `end` are optional
-and positions use `Double`. Convert explicitly typed `[BookChapter]` episode writes to `[PodcastChapter]`
-and handle absent identifiers/end positions when reading. Book chapters retain required fields.
-`PlaybackSession.chapters` uses `PlaybackChapters`; switch over `.book` and `.podcast` to access the
-media-specific array.
+`PodcastEpisode.chapters` and episode updates use `PodcastChapter`, whose `id` and `end` are optional and positions use `Double`. Convert explicitly typed `[BookChapter]` episode writes to `[PodcastChapter]` and handle absent identifiers/end positions when reading. Book chapters retain required fields. `PlaybackSession.chapters` uses `PlaybackChapters`; switch over `.book` and `.podcast` to access the media-specific array.
 
 ## Collection Mutation Results
 
-Collection creation, update and book mutations return `Collection?`. Handle nil as successful completion
-without a visible collection representation, rather than an error or an empty collection.
+Collection creation, update and book mutations return `Collection?`. Handle nil as successful completion without a visible collection representation, rather than an error or an empty collection.
 
 ## Naming Compatibility
 
-Existing `Id`/`Url` property spellings, `GetSeriesById`, `GetLibrarySeriesById`, `RssFeedOpenEvent`,
-`RssFeedClosedEvent` and socket payload names such as `Body` and `CustomResponse` remain available.
-The source conventions prefer `ID`, `URL`, `RSS` and `Payload` for new APIs; they do not require callers
-to migrate existing names.
+Existing `Id`/`Url` property spellings, `GetSeriesById`, `GetLibrarySeriesById`, `RssFeedOpenEvent`, `RssFeedClosedEvent` and socket payload names such as `Body` and `CustomResponse` remain available. The source conventions prefer `ID`, `URL`, `RSS` and `Payload` for new APIs; they do not require callers to migrate existing names.

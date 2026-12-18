@@ -4,12 +4,9 @@ Supported stable server range: `>= 2.26.0` and `<= 2.39.x`.
 
 Audited prerelease: `3.0.0-beta` at [server commit fefdf5c2e77c](https://github.com/advplyr/audiobookshelf/tree/fefdf5c2e77c62c3b530e51d1dbe7e5db2a8418f). The evaluator recognizes this label. Beta builds can reuse the same version string; this source audit does not establish behavior for every deployment reporting that label. Later prereleases and stable 3.0.0 are outside this declaration. Validation comprised source tracing, client contract tests and Apple-platform builds, with no live v3 server integration run.
 
-`ServerCompatibility` evaluates the overall range. It does not gate individual members, so check the
-server version before using anything listed below.
+`ServerCompatibility` evaluates the overall range. It does not gate individual members, so check the server version before using anything listed below.
 
-Overall range support does not guarantee identical behavior for every operation across server patch
-releases. In particular, callers should check the full server patch version before offering legacy
-settings writes or library-scoped narrator mutations.
+Overall range support does not guarantee identical behavior for every operation across server patch releases. In particular, callers should check the full server patch version before offering legacy settings writes or library-scoped narrator mutations.
 
 ## Runtime Evaluation
 
@@ -55,85 +52,43 @@ Source-review baseline: [v2.39.0, commit 59fedc7ebd3f](https://github.com/advply
 
 ## 2.38.0
 
-- `PatchMediaProgress` returns 403 (`forbidden`) for inaccessible books or podcast episodes, and
-  400 for an episode paired with a different library-item ID. Batch writes skip rejected entries
-  and return 200 for a nonempty batch, even if all entries are rejected, with no per-entry receipts.
-  An absent or empty batch returns 400. These new item-access checks apply to writes; progress
-  GET and DELETE did not gain them.
-- `CreateCollection`, `UpdateCollection`, `CollectionAddBook`, `CollectionRemoveBook`,
-  `CollectionBatchAddBooks`, and `CollectionBatchRemoveBooks` return `Collection?`.
-  On 2.38.0+, mutation results are filtered for the requesting user's tag and explicit-content
-  permissions. JSON `null` means successful completion with no visible representation of a
-  nonempty collection. A partially visible collection contains only visible books; an actually
-  empty collection remains an object with `books: []`.
-- Removing a collection book requires update permission. Whole-collection deletion still
-  requires delete permission.
-- Deleting another user's persisted playback session requires admin/root access in addition to
-  the endpoint's existing permission rules.
+- `PatchMediaProgress` returns 403 (`forbidden`) for inaccessible books or podcast episodes, and 400 for an episode paired with a different library-item ID. Batch writes skip rejected entries and return 200 for a nonempty batch, even if all entries are rejected, with no per-entry receipts. An absent or empty batch returns 400. These new item-access checks apply to writes; progress GET and DELETE did not gain them.
+- `CreateCollection`, `UpdateCollection`, `CollectionAddBook`, `CollectionRemoveBook`, `CollectionBatchAddBooks`, and `CollectionBatchRemoveBooks` return `Collection?`. On 2.38.0+, mutation results are filtered for the requesting user's tag and explicit-content permissions. JSON `null` means successful completion with no visible representation of a nonempty collection. A partially visible collection contains only visible books; an actually empty collection remains an object with `books: []`.
+- Removing a collection book requires update permission. Whole-collection deletion still requires delete permission.
+- Deleting another user's persisted playback session requires admin/root access in addition to the endpoint's existing permission rules.
 - `GetLibraryItemsInProgress` excludes inaccessible items.
-- With access to all libraries disabled, an empty library allow list returns no libraries.
-  With access to all tags disabled, an empty tag allow list denies all items; an empty tag block
-  list denies none.
-- Authorized multipart request shapes remain unchanged. Scanner deduplication, iTunes author
-  cleanup, and sanitization of podcast description/subtitle read from audio tags require no new
-  package fields or request encoding.
+- With access to all libraries disabled, an empty library allow list returns no libraries. With access to all tags disabled, an empty tag allow list denies all items; an empty tag block list denies none.
+- Authorized multipart request shapes remain unchanged. Scanner deduplication, iTunes author cleanup, and sanitization of podcast description/subtitle read from audio tags require no new package fields or request encoding.
 
-See [socket audiences](sockets.md#2380-event-audiences) for event delivery and
-[migration](migration.md#collection-mutation-results) for nullable-result handling.
+See [socket audiences](sockets.md#2380-event-audiences) for event delivery and [migration](migration.md#collection-mutation-results) for nullable-result handling.
 
 ## 2.37.2
 
-Source-review baseline: Audiobookshelf `v2.37.2`, commit
-`edb1f7efc92ecacdef51aafb4d9d5054ce10604f`. The RSS image URL and empty external-book
-search response fixtures are source-derived. The search test verifies package response handling,
-not execution of the upstream provider fix.
+Source-review baseline: Audiobookshelf `v2.37.2`, commit `edb1f7efc92ecacdef51aafb4d9d5054ce10604f`. The RSS image URL and empty external-book search response fixtures are source-derived. The search test verifies package response handling, not execution of the upstream provider fix.
 
-`RSSFeedMetadata.imageUrl` can contain a relative cover path with a cache-busting query, such as
-`/feed/feed-slug/cover.jpg?ts=1792786680000`. Preserve the complete string. This applies to
-library-item, collection, and series feeds. Covers without a timestamp have no query suffix;
-the missing-cover fallback remains `/Logo.png`.
+`RSSFeedMetadata.imageUrl` can contain a relative cover path with a cache-busting query, such as `/feed/feed-slug/cover.jpg?ts=1792786680000`. Preserve the complete string. This applies to library-item, collection, and series feeds. Covers without a timestamp have no query suffix; the missing-cover fallback remains `/Logo.png`.
 
-Audible searches with missing/null upstream products now return an empty result array instead
-of failing inside the provider. `SearchExternalBooks.Response` remains nonoptional.
+Audible searches with missing/null upstream products now return an empty result array instead of failing inside the provider. `SearchExternalBooks.Response` remains nonoptional.
 
 The server accepts repeated multipart file fields. `UploadFile.Request` supplies one file per request.
 
-`ROUTER_BASE_PATH` is normalized to an empty root prefix or a prefix with a leading slash and no
-trailing slash. Existing REST and socket construction already preserves a configured URL prefix;
-no request-construction change is required.
+`ROUTER_BASE_PATH` is normalized to an empty root prefix or a prefix with a leading slash and no trailing slash. Existing REST and socket construction already preserves a configured URL prefix; no request-construction change is required.
 
 ## 2.37.0 and 2.37.1
 
-API-key JWT socket authentication and Audible external-book explicit flags start at 2.37.0.
-Access tokens remain supported; refresh tokens are not socket credentials.
-External-book explicit is optional, with missing/null meaning unknown.
+API-key JWT socket authentication and Audible external-book explicit flags start at 2.37.0. Access tokens remain supported; refresh tokens are not socket credentials. External-book explicit is optional, with missing/null meaning unknown.
 
-Local cover PATCH still selects an image path. On 2.37.0+ its normalized path must match
-metadata.path of a scanned file belonging to the item. URL download uses POST with url;
-image bytes use a multipart POST part named cover.
+Local cover PATCH still selects an image path. On 2.37.0+ its normalized path must match metadata.path of a scanned file belonging to the item. URL download uses POST with url; image bytes use a multipart POST part named cover.
 
-Resized/cached artwork identifiers must be UUIDs. Invalid/nonpositive requested dimensions
-become unspecified; positive values clamp to 4096. The cache defaults missing width to 400,
-uses proportional height when omitted, and requires positive safe integer dimensions with
-webp/jpeg/png. Raw requests bypass resized-cache handling. Existing query serialization is
-unchanged. Library-cover accelerated delivery retains its 204 response mapping.
+Resized/cached artwork identifiers must be UUIDs. Invalid/nonpositive requested dimensions become unspecified; positive values clamp to 4096. The cache defaults missing width to 400, uses proportional height when omitted, and requires positive safe integer dimensions with webp/jpeg/png. Raw requests bypass resized-cache handling. Existing query serialization is unchanged. Library-cover accelerated delivery retains its 204 response mapping.
 
 ## 2.36.1
 
-The server silently ignores these seven legacy `/api/settings` properties while returning HTTP 200:
-`metadataFileFormat`, `rateLimitLoginRequests`, `rateLimitLoginWindow`, `backupPath`,
-`loggerDailyLogsToKeep`, `loggerScannerLogsToKeep`, and `podcastEpisodeSchedule`. A nil property is
-omitted by the client. A non-nil legacy property is still encoded and sent. Deprecation does not
-suppress transmission, and HTTP 200 does not prove that a supplied setting changed.
+The server silently ignores these seven legacy `/api/settings` properties while returning HTTP 200: `metadataFileFormat`, `rateLimitLoginRequests`, `rateLimitLoginWindow`, `backupPath`, `loggerDailyLogsToKeep`, `loggerScannerLogsToKeep`, and `podcastEpisodeSchedule`. A nil property is omitted by the client. A non-nil legacy property is still encoded and sent. Deprecation does not suppress transmission, and HTTP 200 does not prove that a supplied setting changed.
 
-The typed media payload omits `ebookFile`, `chapters`, and `audioFiles`; those remain response fields.
-This client-side omission is separate from the server ignoring those fields if another client sends
-them. Chapter writes use `UpdateLibraryItemChapters`.
+The typed media payload omits `ebookFile`, `chapters`, and `audioFiles`; those remain response fields. This client-side omission is separate from the server ignoring those fields if another client sends them. Chapter writes use `UpdateLibraryItemChapters`.
 
-Resized artwork accepts `webp`, `jpeg`, and `png`. Auth custom messages are sanitized by the server,
-so the returned value may differ from submitted HTML. Missing-share requests require the session
-cookie obtained through `GetMediaShare`. Narrator mutations are library-isolated on v2.36.1; older
-supported servers may affect matching narrators in other libraries.
+Resized artwork accepts `webp`, `jpeg`, and `png`. Auth custom messages are sanitized by the server, so the returned value may differ from submitted HTML. Missing-share requests require the session cookie obtained through `GetMediaShare`. Narrator mutations are library-isolated on v2.36.1; older supported servers may affect matching narrators in other libraries.
 
 ## 2.36.0
 
@@ -154,32 +109,21 @@ The following members require 2.36.0 or have the older-server behavior listed be
 
 Other behavior from 2.36.0:
 
-- `UpdatePassword` destroys the user's other authentication sessions. A matching refresh cookie or
-  `refreshToken` header keeps one session alive; the cookie takes precedence. The header also requests
-  rotated tokens in the JSON response. Without it, a cookie-only rotation returns status text and
-  `Response.user` is nil. If neither credential matches a session, all sessions are invalidated.
+- `UpdatePassword` destroys the user's other authentication sessions. A matching refresh cookie or `refreshToken` header keeps one session alive; the cookie takes precedence. The header also requests rotated tokens in the JSON response. Without it, a cookie-only rotation returns status text and `Response.user` is nil. If neither credential matches a session, all sessions are invalidated.
 - Refresh tokens no longer authenticate REST or socket requests. Use access tokens.
-- The refresh token grace period defaults to 10 minutes, up from 1, and is configurable. Retrying a refresh with a superseded token
-  returns the current refresh token and issues a fresh access token instead of failing.
-- Expanded library item JSON is now a superset of minified. `LibraryItem.numFiles`, `Book.numTracks`,
-  `Book.numAudioFiles`, `Book.numChapters`, `Book.ebookFormat`, `Podcast.numEpisodes` and
-  `Podcast.size` are populated on expanded responses and `item_updated` payloads, where they were
-  previously null.
-- `UpdatePodcastEpisode` can set an enclosure with no type or length, so
-  `PodcastEpisodeEnclosure.type` and `PodcastEpisodeEnclosure.length` are easier to encounter as null.
+- The refresh token grace period defaults to 10 minutes, up from 1, and is configurable. Retrying a refresh with a superseded token returns the current refresh token and issues a fresh access token instead of failing.
+- Expanded library item JSON is now a superset of minified. `LibraryItem.numFiles`, `Book.numTracks`, `Book.numAudioFiles`, `Book.numChapters`, `Book.ebookFormat`, `Podcast.numEpisodes` and `Podcast.size` are populated on expanded responses and `item_updated` payloads, where they were previously null.
+- `UpdatePodcastEpisode` can set an enclosure with no type or length, so `PodcastEpisodeEnclosure.type` and `PodcastEpisodeEnclosure.length` are easier to encounter as null.
 - `DownloadMultipleLibraryItems` returns 403 when the user lacks access to any requested item.
 - `DeleteUser` returns 403 rather than 400 when the target is the root user.
 
 ## 2.33.2
 
-Share playback sessions first include optional coverAspectRatio: 0 rectangular, 1 square.
-Ordinary sessions omit it; older and null values decode as nil.
+Share playback sessions first include optional coverAspectRatio: 0 rectangular, 1 square. Ordinary sessions omit it; older and null values decode as nil.
 
 ## 2.32.0
 
-External-book tags change from comma-separated strings to string arrays. Both representations
-remain supported; unrelated types fail decoding. Provider publishedYear remains normalized
-from either a string or integer.
+External-book tags change from comma-separated strings to string arrays. Both representations remain supported; unrelated types fail decoding. Provider publishedYear remains normalized from either a string or integer.
 
 ## 2.31.0
 
@@ -189,8 +133,6 @@ from either a string or integer.
 
 ## 2.30.0
 
-Streaming cover-search commands and events become available, including SearchCoversEvent,
-CancelCoverSearchEvent, CoverSearchResult, CoverSearchComplete and CoverSearchError.
-Their payload shapes are unchanged.
+Streaming cover-search commands and events become available, including SearchCoversEvent, CancelCoverSearchEvent, CoverSearchResult, CoverSearchComplete and CoverSearchError. Their payload shapes are unchanged.
 
 For earlier Swift source changes, see the [migration guide](migration.md).
