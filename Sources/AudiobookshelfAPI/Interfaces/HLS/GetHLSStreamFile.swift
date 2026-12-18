@@ -1,20 +1,12 @@
-//
-//  GetHLSStreamFile.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-27.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get HLS stream file (playlist or segment).
 public struct GetHLSStreamFile: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /hls/{streamId}/{file}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,7 +19,7 @@ public struct GetHLSStreamFile: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Get HLS Stream File Request
+        /// Creates a request to retrieve HLS stream file.
         ///
         /// - Parameters:
         ///   - streamId: The stream ID (UUID).
@@ -37,14 +29,23 @@ public struct GetHLSStreamFile: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The raw file bytes returned by the server.
     public typealias Response = Data
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetHLSStreamFile``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
+
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),

@@ -1,12 +1,5 @@
-//
-//  StreamProgress.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct StreamProgress {
-
+/// Transcode progress, segment ranges and timing for an active stream.
+public struct StreamProgress: Decodable, Sendable {
     /// The ID of the stream the progress is for.
     public let stream: String
 
@@ -41,8 +34,4 @@ public struct StreamProgress {
         }
         chunks = decodedChunks
     }
-
 }
-
-extension StreamProgress: Decodable {}
-extension StreamProgress: Sendable {}

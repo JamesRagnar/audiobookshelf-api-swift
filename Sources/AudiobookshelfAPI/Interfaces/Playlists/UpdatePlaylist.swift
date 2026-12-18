@@ -1,20 +1,12 @@
-//
-//  UpdatePlaylist.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint updates a playlist and returns it.
 public struct UpdatePlaylist: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/playlists/{playlistID}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -29,7 +21,7 @@ public struct UpdatePlaylist: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Playlist Request
+        /// Creates a request to update playlist.
         ///
         /// - Parameters:
         ///   - playlistID: The ID of the playlist.
@@ -55,41 +47,42 @@ public struct UpdatePlaylist: Interface {
                 }
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``UpdatePlaylist``.
     public typealias Response = Playlist
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The item order or submitted item references are invalid.
+    /// Endpoint failures reported by ``UpdatePlaylist``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The item order or submitted item references are invalid (HTTP 400).
         case badRequest
 
+        /// The playlist does not belong to the authenticated user (HTTP 403).
         case forbidden
 
+        /// No playlist with the provided ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// The playlist does not belong to the authenticated user.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No playlist with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdatePlaylist.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdatePlaylist.Request {
+    /// The JSON body encoded by ``UpdatePlaylist/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let name: String
 
         let description: String?
@@ -99,19 +92,15 @@ public extension UpdatePlaylist.Request {
         /// Optional array of playlist items for reordering existing items.
         /// Must contain all existing items in the desired order.
         let items: [Item]?
-
     }
 
     /// Request-specific model for playlist items in update body.
     /// Only includes the minimal fields required by the server.
-    struct Item: Encodable, Sendable {
-
+    public struct Item: Encodable, Sendable {
         /// The ID of the library item.
         let libraryItemId: String
 
         /// The ID of the podcast episode (if applicable).
         let episodeId: String?
-
     }
-
 }

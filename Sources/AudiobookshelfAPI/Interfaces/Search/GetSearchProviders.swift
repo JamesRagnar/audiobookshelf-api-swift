@@ -1,21 +1,13 @@
-//
-//  GetSearchProviders.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get all available metadata search providers.
 /// - Note: This endpoint was added in server `2.31.0`.
 public struct GetSearchProviders: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/search/providers`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/search/providers"
@@ -28,24 +20,27 @@ public struct GetSearchProviders: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `GET /api/search/providers`.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Available metadata providers grouped by search category.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The available providers grouped by search category.
         public let providers: Providers
-
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetSearchProviders``.
     public enum AudiobookshelfError: Error, Sendable {
-
-        /// Endpoint is unavailable on server versions before `2.31.0`.
+        /// Endpoint is unavailable on server versions before `2.31.0` (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -53,27 +48,27 @@ public struct GetSearchProviders: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension GetSearchProviders {
-
-    struct Providers: Decodable, Sendable {
-
+extension GetSearchProviders {
+    /// Available metadata providers grouped by search category.
+    public struct Providers: Decodable, Sendable {
+        /// Providers that support book metadata searches.
         public let books: [Provider]
 
+        /// Providers that support book-cover searches.
         public let booksCovers: [Provider]
 
+        /// Providers that support podcast searches.
         public let podcasts: [Provider]
-
     }
 
-    struct Provider: Decodable, Sendable {
-
+    /// A provider identifier and its display label.
+    public struct Provider: Decodable, Sendable {
+        /// The provider identifier to send in search requests.
         public let value: String
 
+        /// The provider display label.
         public let text: String
-
     }
-
 }

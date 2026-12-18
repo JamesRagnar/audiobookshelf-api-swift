@@ -1,20 +1,12 @@
-//
-//  TestNotification.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Test a specific notification by sending a test message.
 public struct TestNotification: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/notifications/{notificationId}/test`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,33 +19,38 @@ public struct TestNotification: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Test Notification Request
+        /// Creates a request to test notification.
         ///
         /// - Parameters:
         ///   - notificationId: The ID of the notification to test.
         public init(notificationId: String) {
             self.path = "/api/notifications/\(notificationId)/test"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``TestNotification``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
 
-        /// Only admins may manage notifications.
+        /// Only admins may manage notifications (HTTP 403).
         case forbidden
 
-        /// No notification exists with the given ID.
+        /// No notification exists with the given ID (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -64,5 +61,4 @@ public struct TestNotification: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }

@@ -1,20 +1,12 @@
-//
-//  DeleteCollection.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint deletes a collection from the database.
 public struct DeleteCollection: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/collections/{collectionID}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,35 +19,37 @@ public struct DeleteCollection: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Collection Request
+        /// Creates a request to delete collection.
         ///
         /// - Parameter collectionID: The ID of the collection.
         public init(collectionID: String) {
             self.path = "/api/collections/\(collectionID)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeleteCollection``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// A user with delete permissions is required to delete a collection (HTTP 403).
         case forbidden
 
+        /// No collection with the specified ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// A user with delete permissions is required to delete a collection.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No collection with the specified ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

@@ -1,17 +1,9 @@
-//
-//  ExternalBookSearchResult.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 
-public struct ExternalBookSearchResult {
-
+/// A book match normalized from an external metadata provider.
+public struct ExternalBookSearchResult: Sendable {
     /// Series match information returned by metadata providers.
     public struct SeriesMatch: Decodable, Sendable {
-
         /// The series name.
         public let name: String
 
@@ -22,7 +14,6 @@ public struct ExternalBookSearchResult {
             case name = "series"
             case sequence
         }
-
     }
 
     /// The title of the book. Custom providers may omit it.
@@ -90,11 +81,9 @@ public struct ExternalBookSearchResult {
 
     /// A match confidence score from 0.0 to 1.0 (Audible only, when matching a library item).
     public let matchConfidence: Double?
-
 }
 
 extension ExternalBookSearchResult: Decodable {
-
     private enum CodingKeys: String, CodingKey {
         case title, subtitle, author, narrator, publisher, publishedYear
         case description, descriptionPlain, cover, isbn, asin
@@ -141,7 +130,4 @@ extension ExternalBookSearchResult: Decodable {
         abridged = try container.decodeIfPresent(Bool.self, forKey: .abridged)
         matchConfidence = try container.decodeIfPresent(Double.self, forKey: .matchConfidence)
     }
-
 }
-
-extension ExternalBookSearchResult: Sendable {}

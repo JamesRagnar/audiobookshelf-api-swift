@@ -1,20 +1,12 @@
-//
-//  DeleteBookmark.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint deletes a bookmark at a specific time for a library item.
 public struct DeleteBookmark: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/me/item/{libraryItemId}/bookmark/{time}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,7 +19,7 @@ public struct DeleteBookmark: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Bookmark Request
+        /// Creates a request to delete bookmark.
         ///
         /// - Parameters:
         ///   - libraryItemId: The ID of the library item containing the bookmark.
@@ -38,22 +30,28 @@ public struct DeleteBookmark: Interface {
         ) {
             self.path = "/api/me/item/\(libraryItemId)/bookmark/\(time)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeleteBookmark``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -63,5 +61,4 @@ public struct DeleteBookmark: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

@@ -1,12 +1,5 @@
-//
-//  EReaderDevice.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
-public struct EReaderDevice {
-
+/// An email delivery destination for ebooks, including optional access restrictions.
+public struct EReaderDevice: Codable, Sendable {
     /// The name of the eReader device.
     public let name: String
 
@@ -19,6 +12,7 @@ public struct EReaderDevice {
     /// The users allowed to access the device.
     public let users: [String]?
 
+    /// Creates an ebook email destination with optional user-access restrictions.
     public init(
         name: String,
         email: String,
@@ -30,8 +24,4 @@ public struct EReaderDevice {
         self.availabilityOption = availabilityOption
         self.users = users
     }
-
 }
-
-extension EReaderDevice: Codable {}
-extension EReaderDevice: Sendable {}

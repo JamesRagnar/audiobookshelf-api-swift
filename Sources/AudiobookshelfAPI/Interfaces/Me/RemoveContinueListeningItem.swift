@@ -1,21 +1,13 @@
-//
-//  RemoveContinueListeningItem.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint removes a library item, that has media progress associated with your user, from your "Continue
 /// Listening" shelf. Your user is returned.
 public struct RemoveContinueListeningItem: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/progress/{mediaProgressID}/remove-from-continue-listening`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -34,15 +26,16 @@ public struct RemoveContinueListeningItem: Interface {
         public init(mediaProgressID: String) {
             self.path = "/api/me/progress/\(mediaProgressID)/remove-from-continue-listening"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``RemoveContinueListeningItem``.
     public typealias Response = User
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

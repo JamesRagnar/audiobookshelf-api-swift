@@ -30,7 +30,7 @@ The package is not responsible for:
 
 - `RagnarNetworking` owns HTTP request transport and provides `APIClient`
 - `RagnarSocketIO` owns Socket.IO, WebSocket transport, heartbeat, and reconnect behavior
-- executes the interfaces defined by this package
+- `APIClient` executes the interfaces defined by this package
 
 ### Your app
 
@@ -44,6 +44,12 @@ The package is not responsible for:
 - `Sources/AudiobookshelfAPI/Models/`: shared API models
 - `Sources/AudiobookshelfAPI/Socket/`: socket event types and `ABSSocketSession`
 - `Sources/AudiobookshelfAPI/Compatibility/`: server-version helpers
+- `Sources/AudiobookshelfAPI/Helpers/`: wire helpers and shared artwork options
+
+REST interfaces use `APIKeys`, `LibraryItems`, `PublicShares` and `RSSFeeds` directory names.
+Shared models stay in `Models`; their same-module transport conformances live in
+`Interfaces/Model+InterfaceResponse.swift`. Tests are grouped by interfaces, models, sockets,
+compatibility and support. See [Contributing](../CONTRIBUTING.md) for declaration and documentation conventions.
 
 ## Integration Model
 

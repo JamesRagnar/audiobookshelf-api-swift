@@ -1,17 +1,20 @@
 /// Administrator year statistics on 2.26.0+.
 /// Totals include all books added through the selected year, not just user-accessible items.
 public struct AdminYearStats: Decodable, Sendable {
-
+    /// Listening time aggregated under a named metadata value.
     public struct NamedListeningTime: Decodable, Sendable {
         /// Required wire name.
         public let name: String
+
         /// Required wire time, rounded listening seconds.
         public let time: Int
     }
 
+    /// Listening time aggregated for a genre.
     public struct GenreListeningTime: Decodable, Sendable {
         /// Required wire genre.
         public let genre: String
+
         /// Required wire time, rounded listening seconds.
         public let time: Int
     }
@@ -54,5 +57,4 @@ public struct AdminYearStats: Decodable, Sendable {
 
     /// Required wire topGenres: genre times; [] when empty (2.26.0+).
     public let topGenres: [GenreListeningTime]
-
 }

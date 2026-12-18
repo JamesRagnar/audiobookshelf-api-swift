@@ -1,12 +1,5 @@
-//
-//  AudioBookmark.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct AudioBookmark {
-
+/// A bookmark at an audio position within a library item.
+public struct AudioBookmark: Decodable, Sendable {
     /// The ID of the library item the bookmark is for.
     public let libraryItemId: String
 
@@ -18,8 +11,4 @@ public struct AudioBookmark {
 
     /// The time (in ms since POSIX epoch) when the bookmark was created.
     public let createdAt: Int
-
 }
-
-extension AudioBookmark: Decodable {}
-extension AudioBookmark: Sendable {}

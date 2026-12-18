@@ -1,44 +1,48 @@
-//
-//  UploadFile.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Upload a file to the server.
 public struct UploadFile: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/upload`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/upload"
 
         public let queryItems: [URLQueryItem]? = nil
 
+        public let headers: [String: String]?
+
         public typealias Body = BinaryBody
 
         public let body: Body
 
-        public let headers: [String: String]?
-
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Local upload validation failures raised before a request is sent.
         public enum ValidationError: Error, Equatable, Sendable {
-
+            /// The supplied file bytes are empty.
             case emptyFileData
-            case invalidLibraryID
-            case invalidFolderID
-            case invalidTitle
-            case invalidFilename
-            case invalidMIMEType
-            case boundaryGenerationFailed
 
+            /// The library identifier is blank or contains a null character.
+            case invalidLibraryID
+
+            /// The folder identifier is blank or contains a null character.
+            case invalidFolderID
+
+            /// The title is blank or contains a null character.
+            case invalidTitle
+
+            /// The filename is blank, a directory marker, or contains unsafe path/header characters.
+            case invalidFilename
+
+            /// The MIME type is malformed or contains parameters or header-control characters.
+            case invalidMIMEType
+
+            /// A valid noncolliding multipart boundary could not be generated within the retry limit.
+            case boundaryGenerationFailed
         }
 
         /// Creates a valid single-file multipart upload.
@@ -134,27 +138,34 @@ public struct UploadFile: Interface {
             self.body = BinaryBody(data: fileData, contentType: contentType)
             self.headers = nil
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UploadFile``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// A file, duplicate filename, or parent library item conflicts with this upload (2.39.0+).
+        /// A file, duplicate filename, or parent library item conflicts with this upload (2.39.0+) (HTTP 409).
         case conflict
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -166,5 +177,4 @@ public struct UploadFile: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }

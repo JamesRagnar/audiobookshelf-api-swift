@@ -1,20 +1,12 @@
-//
-//  CheckNewPodcastEpisodes.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Checks RSS and queues new episode downloads on 2.26.0+; this GET mutates state.
 public struct CheckNewPodcastEpisodes: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/podcasts/{podcastId}/checknew`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,7 +19,7 @@ public struct CheckNewPodcastEpisodes: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Check New Podcast Episodes Request
+        /// Creates a request to check new podcast episodes.
         ///
         /// - Parameters:
         ///   - podcastId: Required podcast library-item ID.
@@ -37,30 +29,34 @@ public struct CheckNewPodcastEpisodes: Interface {
             self.path = "/api/podcasts/\(podcastId)/checknew"
             self.queryItems = limit.map { [URLQueryItem(name: "limit", value: String($0))] }
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The episodes returned by checking the podcast feed.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The new episodes found in the RSS feed.
         public let episodes: [PodcastFeedEpisode]
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CheckNewPodcastEpisodes``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The library item exists but is not a podcast.
+        /// The library item exists but is not a podcast (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -71,13 +67,10 @@ public struct CheckNewPodcastEpisodes: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
 extension CheckNewPodcastEpisodes {
-
     /// Legacy RSS response name; now exposes the complete parsed episode.
     @available(*, deprecated, renamed: "PodcastFeedEpisode")
     public typealias RssPodcastEpisode = PodcastFeedEpisode
-
 }

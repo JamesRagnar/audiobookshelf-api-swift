@@ -1,12 +1,5 @@
-//
-//  AudioTrack.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct AudioTrack {
-
+/// A playable audio track with its position in the media timeline.
+public struct AudioTrack: Codable, Sendable {
     /// The index of the audio track.
     public let index: Int
 
@@ -20,9 +13,9 @@ public struct AudioTrack {
     /// source audio file.
     ///
     /// A null also shifts the ``startOffset`` of every later track and shortens the media's total
-    /// duration. Refuse playback when a null-duration track is followed by another; no correct
-    /// timeline can be built. On a single or final track the offsets are intact and the real
-    /// duration can be read from the decoded asset.
+    /// duration. When another track follows a null-duration track, later offsets do not describe
+    /// a complete timeline. For a single or final track, preceding offsets remain intact.
+    /// Applications determine how to handle unavailable duration information.
     public let duration: Float?
 
     /// The filename of the audio file the audio track belongs to.
@@ -39,9 +32,4 @@ public struct AudioTrack {
 
     /// The metadata of the audio file.
     public let metadata: FileMetadata?
-
 }
-
-extension AudioTrack: Decodable {}
-extension AudioTrack: Encodable {}
-extension AudioTrack: Sendable {}

@@ -1,28 +1,21 @@
-//
-//  PlaylistBatchAddItems.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint batch adds items to a playlist and returns the updated playlist.
 public struct PlaylistBatchAddItems: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/playlists/{playlistID}/batch/add`.
     public struct Request: InterfaceRequest {
-
+        /// A library-item and optional episode pair to add to the playlist.
         public struct Item: Encodable, Sendable {
-
             /// The ID of the library item the playlist item is for.
             public let libraryItemId: String
 
             /// The ID of the podcast episode the playlist item is for.
             public let episodeId: String?
 
+            /// Identifies a library item and optional podcast episode to add.
             public init(
                 libraryItemId: String,
                 episodeId: String?
@@ -30,7 +23,6 @@ public struct PlaylistBatchAddItems: Interface {
                 self.libraryItemId = libraryItemId
                 self.episodeId = episodeId
             }
-
         }
 
         public let method: RequestMethod = .post
@@ -47,7 +39,7 @@ public struct PlaylistBatchAddItems: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Playlist Batch Add Items Request
+        /// Creates a request to add items to a playlist.
         ///
         /// - Parameters:
         ///   - playlistID: The ID of the playlist.
@@ -59,46 +51,47 @@ public struct PlaylistBatchAddItems: Interface {
             self.path = "/api/playlists/\(playlistID)/batch/add"
             self.body = Payload(items: items)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``PlaylistBatchAddItems``.
     public typealias Response = Playlist
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``PlaylistBatchAddItems``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The item list is empty, invalid, or references missing library items (HTTP 400).
         case badRequest
 
+        /// The playlist does not belong to the authenticated user (HTTP 403).
         case forbidden
 
+        /// The playlist does not exist or belongs to an inaccessible library (HTTP 404).
         case notFound
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The item list is empty, invalid, or references missing library items.
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// The playlist does not belong to the authenticated user.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The playlist does not exist or belongs to an inaccessible library.
             .code(404, .error(AudiobookshelfError.notFound)),
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }
 
-public extension PlaylistBatchAddItems.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension PlaylistBatchAddItems.Request {
+    /// The JSON body encoded by ``PlaylistBatchAddItems/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
+        /// The library-item and episode pairs to add, in request order.
         public let items: [Item]
-
     }
-
 }

@@ -1,43 +1,29 @@
-//
-//  LibraryItemEvents.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-12-12.
-//
-
 import RagnarSocketIO
 
 /// A library item was created.
 public struct ItemAddedEvent: SocketEvent {
-
     public static let name = "item_added"
 
     public typealias Schema = LibraryItem
-
 }
 
 /// A library item was updated.
 public struct ItemUpdatedEvent: SocketEvent {
-
     public static let name = "item_updated"
 
     public typealias Schema = LibraryItem
-
 }
 
 /// A library item was deleted.
 public struct ItemRemovedEvent: SocketEvent {
-
     public static let name = "item_removed"
 
     public typealias Schema = ItemRemovedPayload
-
 }
 
 extension ItemRemovedEvent {
-
+    /// Removed item identity, including library context when the server supplies it.
     public struct ItemRemovedPayload: Decodable, Sendable {
-
         /// The ID of the removed library item.
         public let id: String
 
@@ -78,42 +64,33 @@ extension ItemRemovedEvent {
 
             self.libraryId = try container.decodeIfPresent(String.self, forKey: .libraryId)
         }
-
     }
-
 }
 
 /// Library items were created.
 public struct ItemsAddedEvent: SocketEvent {
-
     public static let name = "items_added"
 
     public typealias Schema = [LibraryItem]
-
 }
 
 /// Library items were updated.
 public struct ItemsUpdatedEvent: SocketEvent {
-
     public static let name = "items_updated"
 
     public typealias Schema = [LibraryItem]
-
 }
 
 /// Batch library item quick matching is complete.
 public struct BatchQuickMatchCompleteEvent: SocketEvent {
-
     public static let name = "batch_quickmatch_complete"
 
     public typealias Schema = BatchQuickMatchResult
-
 }
 
 extension BatchQuickMatchCompleteEvent {
-
+    /// The completion summary for a batch quick-match operation.
     public struct BatchQuickMatchResult: Decodable, Sendable {
-
         /// Whether library items were successfully updated.
         public let success: Bool
 
@@ -122,7 +99,5 @@ extension BatchQuickMatchCompleteEvent {
 
         /// The number of library items that a match could not be found for.
         public let unmatched: Int
-
     }
-
 }

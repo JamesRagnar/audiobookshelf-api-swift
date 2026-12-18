@@ -1,10 +1,3 @@
-//
-//  GetPodcastFeed.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2025-01-27.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -13,11 +6,10 @@ import RagnarNetworking
 /// This does not create anything. It returns the parsed feed so a client can preview it before
 /// calling `CreatePodcast`.
 public struct GetPodcastFeed: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/podcasts/feed`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/podcasts/feed"
@@ -59,20 +51,29 @@ public struct GetPodcastFeed: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The parsed podcast metadata and feed episodes.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The parsed RSS feed.
         public let podcast: PodcastFeed
-
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetPodcastFeed``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
+
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
+
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -84,15 +85,14 @@ public struct GetPodcastFeed: Interface {
     )
 }
 
-public extension GetPodcastFeed.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
+extension GetPodcastFeed.Request {
+    /// The JSON body encoded by ``GetPodcastFeed/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let rssFeed: String
         let libraryId: String?
         let folderId: String?
         let autoDownloadEpisodes: Bool?
     }
-
 }
 
 /// The previous name for ``GetPodcastFeed``, which described the endpoint incorrectly.

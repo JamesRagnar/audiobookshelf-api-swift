@@ -1,20 +1,12 @@
-//
-//  UpdateNotification.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update a notification.
 public struct UpdateNotification: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/notifications/{notificationId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -29,7 +21,7 @@ public struct UpdateNotification: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Notification Request
+        /// Creates a request to update notification.
         ///
         /// - Parameters:
         ///   - notificationId: The ID of the notification to update.
@@ -86,22 +78,25 @@ public struct UpdateNotification: Interface {
                 type: type
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``UpdateNotification``.
     public typealias Response = NotificationSettings
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// Only admins may manage notifications.
+    /// Endpoint failures reported by ``UpdateNotification``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// Only admins may manage notifications (HTTP 403).
         case forbidden
 
-        /// No notification exists with the given ID.
+        /// No notification exists with the given ID (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -110,13 +105,11 @@ public struct UpdateNotification: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateNotification.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateNotification.Request {
+    /// The JSON body encoded by ``UpdateNotification/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let id: String
 
         let libraryId: NullableUpdate<String>?
@@ -132,7 +125,5 @@ public extension UpdateNotification.Request {
         let enabled: Bool
 
         let type: String?
-
     }
-
 }

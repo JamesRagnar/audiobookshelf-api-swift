@@ -1,12 +1,5 @@
-//
-//  LibrarySettings.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct LibrarySettings {
-
+/// Scanner, presentation and completion settings for a library.
+public struct LibrarySettings: Decodable, Sendable {
     /// Whether the library should use square book covers. Must be 0 (for false) or 1 (for true).
     public let coverAspectRatio: Int
 
@@ -46,8 +39,4 @@ public struct LibrarySettings {
 
     /// Optional wire markAsFinishedTimeRemaining (2.26.0+), nonnegative fractional seconds; null clears it.
     public let markAsFinishedTimeRemaining: Double?
-
 }
-
-extension LibrarySettings: Decodable {}
-extension LibrarySettings: Sendable {}

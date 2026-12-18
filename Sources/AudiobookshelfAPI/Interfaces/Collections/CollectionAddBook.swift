@@ -1,10 +1,3 @@
-//
-//  CollectionAddBook.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -15,11 +8,10 @@ import RagnarNetworking
 /// This decodes to nil and does not mean the mutation failed. A partially visible collection contains
 /// only visible books. A genuinely empty collection returns an object with an empty books array.
 public struct CollectionAddBook: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/collections/{collectionID}/book`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -34,7 +26,7 @@ public struct CollectionAddBook: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Collection Add Book Request
+        /// Creates a request to add a book to a collection.
         ///
         /// - Parameters:
         ///   - collectionID: The ID of the collection.
@@ -47,46 +39,46 @@ public struct CollectionAddBook: Interface {
 
             self.body = Payload(id: bookID)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The visible collection, or JSON null after a successful permission-filtered mutation.
     public typealias Response = Collection?
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CollectionAddBook``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The item belongs to a different library or is already in the collection (HTTP 400).
         case badRequest
 
+        /// A user with update permissions is required to update collections (HTTP 403).
         case forbidden
 
+        /// The collection is missing or inaccessible, or the provided library item does not exist (HTTP 404).
         case notFound
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The item belongs to a different library or is already in the collection.
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// A user with update permissions is required to update collections.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The collection is missing or inaccessible, or the provided library item does not exist.
             .code(404, .error(AudiobookshelfError.notFound)),
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }
 
-public extension CollectionAddBook.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CollectionAddBook.Request {
+    /// The JSON body encoded by ``CollectionAddBook/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let id: String
-
     }
-
 }

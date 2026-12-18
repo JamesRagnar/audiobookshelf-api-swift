@@ -1,20 +1,12 @@
-//
-//  CheckServerStatus.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-20.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint reports the server's initialization status.
 public struct CheckServerStatus: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /status`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/status"
@@ -27,15 +19,14 @@ public struct CheckServerStatus: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Check Server Status Request
+        /// Creates a request to check server status.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Server version, initialization state and available login methods.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The application name (always "audiobookshelf").
         public let app: String
 
@@ -71,13 +62,12 @@ public struct CheckServerStatus: Interface {
             case configPath = "ConfigPath"
             case metadataPath = "MetadataPath"
         }
-
     }
 
-    // MARK: AuthFormData
+    // MARK: - AuthFormData
 
+    /// Login-form configuration, including conditional OpenID controls.
     public struct AuthFormData: Decodable, Sendable {
-
         /// The login message. Unset values are null before 2.33.0 and normally empty thereafter.
         public let authLoginCustomMessage: String?
 
@@ -86,11 +76,11 @@ public struct CheckServerStatus: Interface {
 
         /// Whether OpenID launches automatically. Omitted when OpenID is disabled.
         public let authOpenIDAutoLaunch: Bool?
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

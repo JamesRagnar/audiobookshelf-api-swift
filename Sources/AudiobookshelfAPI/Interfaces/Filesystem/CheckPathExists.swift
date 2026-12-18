@@ -1,20 +1,12 @@
-//
-//  CheckPathExists.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Check if a directory path exists within a library folder.
 public struct CheckPathExists: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/filesystem/pathexists`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/filesystem/pathexists"
@@ -29,7 +21,7 @@ public struct CheckPathExists: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Check Path Exists Request
+        /// Creates a request to check whether a path exists.
         ///
         /// - Parameters:
         ///   - directory: The relative path to check.
@@ -40,31 +32,37 @@ public struct CheckPathExists: Interface {
         ) {
             self.body = Payload(directory: directory, folderPath: folderPath)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Path existence and an associated library-item title when available.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// Whether the requested filesystem path exists.
         public let exists: Bool
 
+        /// The associated library-item title, when one is returned.
         public let libraryItemTitle: String?
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CheckPathExists``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The server could not complete its filesystem or library-folder lookup (2.39.0+).
+        /// The server could not complete its filesystem or library-folder lookup (2.39.0+) (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -75,17 +73,13 @@ public struct CheckPathExists: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }
 
-public extension CheckPathExists.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CheckPathExists.Request {
+    /// The JSON body encoded by ``CheckPathExists/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let directory: String
 
         let folderPath: String
-
     }
-
 }

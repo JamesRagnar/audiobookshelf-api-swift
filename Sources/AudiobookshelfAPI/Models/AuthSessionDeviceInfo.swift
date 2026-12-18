@@ -1,10 +1,3 @@
-//
-//  AuthSessionDeviceInfo.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-07-27.
-//
-
 /// Device details the server parsed out of an auth session's user agent string.
 ///
 /// Every field is omitted by the server when it could not be determined, and the whole object is null
@@ -13,8 +6,7 @@
 /// - Note: This is distinct from `DeviceInfo`, which describes the device attached to a
 ///   `PlaybackSession` and is built from values the client reports explicitly.
 /// - Note: Requires server `>= 2.36.0`.
-public struct AuthSessionDeviceInfo {
-
+public struct AuthSessionDeviceInfo: Decodable, Sendable {
     /// The browser name, taken from the user agent.
     public let browserName: String?
 
@@ -35,8 +27,4 @@ public struct AuthSessionDeviceInfo {
 
     /// The device vendor, taken from the user agent.
     public let vendor: String?
-
 }
-
-extension AuthSessionDeviceInfo: Decodable {}
-extension AuthSessionDeviceInfo: Sendable {}

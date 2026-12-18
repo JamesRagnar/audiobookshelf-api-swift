@@ -1,20 +1,12 @@
-//
-//  GetYourListeningStats.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves your listening statistics.
 public struct GetYourListeningStats: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/listening-stats`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/me/listening-stats"
@@ -27,39 +19,43 @@ public struct GetYourListeningStats: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Your Listening Stats Request
+        /// Creates a request to retrieve your listening stats.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Listening totals, item aggregates and recent sessions for the authenticated user.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// Total listening time, in seconds.
         public let totalTime: Double
 
+        /// Listening aggregates keyed by the server's item identifier.
         public let items: [String: ListenedItem]
 
+        /// Listening time in seconds, keyed by date.
         public let days: [String: Double]
 
+        /// Listening time in seconds, keyed by day of the week.
         public let dayOfWeek: [String: Double]
 
+        /// Listening time today, in seconds.
         public let today: Double
 
+        /// The most recent listening sessions included in the statistics.
         public let recentSessions: [PlaybackSession]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }
 
-public extension GetYourListeningStats.Response {
-
-    struct ListenedItem: Sendable {
-
+extension GetYourListeningStats.Response {
+    /// Listening time and media metadata aggregated for one item.
+    public struct ListenedItem: Sendable {
         /// The ID of the library item you listened to.
         public let id: String
 
@@ -71,7 +67,8 @@ public extension GetYourListeningStats.Response {
         public let mediaMetadata: MediaMetadata
     }
 
-    enum MediaMetadata: Sendable {
+    /// Book or podcast metadata associated with a listening aggregate.
+    public enum MediaMetadata: Sendable {
         case book(BookMetadata)
         case podcast(PodcastMetadata)
 
@@ -91,12 +88,10 @@ public extension GetYourListeningStats.Response {
             return nil
         }
     }
-
 }
 
 extension GetYourListeningStats.Response.ListenedItem: Decodable {
-
-    enum CodingKeys: String, CodingKey {
+    private enum CodingKeys: String, CodingKey {
         case id
         case timeListening
         case mediaMetadata
@@ -138,5 +133,4 @@ extension GetYourListeningStats.Response.ListenedItem: Decodable {
             )
         }
     }
-
 }

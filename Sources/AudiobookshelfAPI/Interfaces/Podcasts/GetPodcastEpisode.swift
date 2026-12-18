@@ -1,20 +1,12 @@
-//
-//  GetPodcastEpisode.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-12-17.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves a podcast episode.
 public struct GetPodcastEpisode: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/podcasts/{libraryItemID}/episode/{episodeID}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,39 +19,42 @@ public struct GetPodcastEpisode: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `GET /api/podcasts/{libraryItemID}/episode/{episodeID}`.
         public init(
             libraryItemID: String,
             episodeID: String
         ) {
             self.path = "/api/podcasts/\(libraryItemID)/episode/\(episodeID)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetPodcastEpisode``.
     public typealias Response = PodcastEpisode
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``GetPodcastEpisode``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The user is not allowed to access the library item (HTTP 403).
         case forbidden
 
+        /// No podcast episode with the given ID exists (HTTP 404).
         case notFound
 
+        /// The library item is not a podcast (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The user is not allowed to access the library item.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No podcast episode with the given ID exists.
             .code(404, .error(AudiobookshelfError.notFound)),
-            /// The library item is not a podcast.
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }

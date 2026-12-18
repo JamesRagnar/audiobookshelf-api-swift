@@ -1,12 +1,5 @@
-//
-//  FileMetadata.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct FileMetadata {
-
+/// Filesystem metadata for a media file on the server.
+public struct FileMetadata: Codable, Sendable {
     /// The filename of the file.
     public let filename: String
 
@@ -30,9 +23,4 @@ public struct FileMetadata {
 
     /// The time (in ms since POSIX epoch) when the file was created on disk. Will be 0 if unknown.
     public let birthtimeMs: Int
-
 }
-
-extension FileMetadata: Decodable {}
-extension FileMetadata: Encodable {}
-extension FileMetadata: Sendable {}

@@ -1,20 +1,12 @@
-//
-//  GetLibraryNarrators.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2025-12-27.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint returns a library's narrators.
 public struct GetLibraryNarrators: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}/narrators`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,7 +19,7 @@ public struct GetLibraryNarrators: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Narrators Request
+        /// Creates a request to retrieve library narrators.
         ///
         /// - Parameter libraryID: The ID of the library.
         public init(
@@ -35,26 +27,45 @@ public struct GetLibraryNarrators: Interface {
         ) {
             self.path = "/api/libraries/\(libraryID)/narrators"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Narrator names, identifiers and associated book counts.
+    public struct Response: Decodable, Sendable, InterfaceResponse {
+        /// The narrator names associated with the books.
+        public let narrators: [Narrator]
+    }
+
+    /// A library narrator and the number of associated books.
+    public struct Narrator: Decodable, Sendable, Identifiable {
+        /// The server identifier for this narrator.
+        public let id: String
+
+        /// The narrator name.
+        public let name: String
+
+        /// The number of associated books.
+        public let numBooks: Int
+    }
+
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetLibraryNarrators``.
     public enum AudiobookshelfError: Error, Sendable {
-
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
-        /// No library exists with the given ID.
+        /// No library exists with the given ID (HTTP 404).
         case notFound
-
     }
 
+    // MARK: - Response Contract
+
     public static let responses = ResponseContract<Response>(
-        /// The requested narrators.
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
@@ -62,25 +73,4 @@ public struct GetLibraryNarrators: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
-}
-
-public extension GetLibraryNarrators {
-
-    struct Response: Decodable, Sendable, InterfaceResponse {
-
-        public let narrators: [Narrator]
-
-    }
-
-    struct Narrator: Decodable, Sendable, Identifiable {
-
-        public let id: String
-
-        public let name: String
-
-        public let numBooks: Int
-
-    }
-
 }

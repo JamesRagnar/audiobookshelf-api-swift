@@ -1,12 +1,5 @@
-//
-//  PodcastEpisodeDownload.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct PodcastEpisodeDownload {
-
+/// A queued or active podcast episode download.
+public struct PodcastEpisodeDownload: Decodable, Sendable {
     /// The ID of the podcast episode download.
     public let id: String
 
@@ -55,8 +48,4 @@ public struct PodcastEpisodeDownload {
 
     /// The time (in ms since POSIX epoch) when the episode was published.
     public let publishedAt: Int?
-
 }
-
-extension PodcastEpisodeDownload: Decodable {}
-extension PodcastEpisodeDownload: Sendable {}

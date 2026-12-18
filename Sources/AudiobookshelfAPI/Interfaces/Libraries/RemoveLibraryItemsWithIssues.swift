@@ -1,20 +1,12 @@
-//
-//  RemoveLibraryItemsWithIssues.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Remove all library items with issues from a library.
 public struct RemoveLibraryItemsWithIssues: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/libraries/{libraryId}/issues`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,26 +19,32 @@ public struct RemoveLibraryItemsWithIssues: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `DELETE /api/libraries/{libraryId}/issues`.
         public init(libraryId: String) {
             self.path = "/api/libraries/\(libraryId)/issues"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``RemoveLibraryItemsWithIssues``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -56,5 +54,4 @@ public struct RemoveLibraryItemsWithIssues: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

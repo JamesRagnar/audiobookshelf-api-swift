@@ -1,7 +1,6 @@
 import Foundation
 
 enum MultipartValidation {
-
     static func isNUL(_ scalar: Unicode.Scalar) -> Bool {
         scalar.value == 0
     }
@@ -31,11 +30,9 @@ enum MultipartValidation {
             }
         }
     }
-
 }
 
 struct MultipartUploadBody: Sendable {
-
     enum ValidationError: Error {
         case boundaryGenerationFailed
     }
@@ -100,5 +97,4 @@ struct MultipartUploadBody: Sendable {
         data.append(Data("\r\n--\(boundary)--\r\n".utf8))
         return data
     }
-
 }

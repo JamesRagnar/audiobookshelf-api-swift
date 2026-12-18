@@ -1,24 +1,15 @@
-//
-//  GetLibraryCollections.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-22.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint returns a library's collections.
 public struct GetLibraryCollections: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}/collections`.
     public struct Request: InterfaceRequest {
-
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
-
             case rssfeed
-
         }
 
         public let method: RequestMethod = .get
@@ -33,7 +24,7 @@ public struct GetLibraryCollections: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Collection Request
+        /// Creates a request to retrieve library collection.
         ///
         /// - Parameters:
         ///   - libraryID: The ID of the library.
@@ -57,13 +48,12 @@ public struct GetLibraryCollections: Interface {
             queryItems.appendIfPresent("include", include?.joined())
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Collection results with the server's pagination and query metadata.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The requested collections.
         /// The server echoes minified but always returns expanded collection serialization.
         /// If rssfeed was requested, an RSS Feed Minified object or null as rssFeed, the collection's RSS feed if it
@@ -93,29 +83,30 @@ public struct GetLibraryCollections: Interface {
 
         /// The requested include.
         public let include: String
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``GetLibraryCollections``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The user cannot access the library, or no library with the provided ID exists (HTTP 404).
         case notFound
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The user cannot access the library, or no library with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

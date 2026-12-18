@@ -1,21 +1,13 @@
-//
-//  DownloadBackup.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Downloads a backup file. The server can delegate delivery to a reverse proxy using
 /// `X-Accel-Redirect`. A direct 204 response carries no file bytes.
 public struct DownloadBackup: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/backups/{backupId}/download`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -28,27 +20,32 @@ public struct DownloadBackup: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Download Backup Request
+        /// Creates a request to download backup.
         ///
         /// - Parameters:
         ///   - backupId: The ID of the backup to download.
         public init(backupId: String) {
             self.path = "/api/backups/\(backupId)/download"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The raw file bytes returned by the server.
     public typealias Response = Data
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DownloadBackup``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -58,5 +55,4 @@ public struct DownloadBackup: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

@@ -1,20 +1,12 @@
-//
-//  SyncOpenSession.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-12-03.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Syncs the position of an open listening session and returns the status text `OK`.
 public struct SyncOpenSession: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/session/{sessionID}/sync`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -29,7 +21,7 @@ public struct SyncOpenSession: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Sync Open Session Request
+        /// Creates a request to sync open session.
         ///
         /// - Parameters:
         ///   - sessionID: The ID of the listening session.
@@ -50,47 +42,46 @@ public struct SyncOpenSession: Interface {
                 duration: duration
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The raw UTF-8 response text returned by the server.
     public typealias Response = String
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``SyncOpenSession``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// User is not allowed to access another user's open session (HTTP 403).
         case forbidden
 
+        /// No open session has this ID. Servers before 2.31.0 also use 404 for another user's session.
         case notFound
 
+        /// There was an error syncing the session (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// User is not allowed to access another user's open session.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No open session has this ID. Servers before 2.31.0 also use 404 for another user's session.
             .code(404, .error(AudiobookshelfError.notFound)),
-            /// There was an error syncing the session.
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
-public extension SyncOpenSession.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension SyncOpenSession.Request {
+    /// The JSON body encoded by ``SyncOpenSession/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let currentTime: Float
 
         let timeListened: Float
 
         let duration: Float
-
     }
-
 }

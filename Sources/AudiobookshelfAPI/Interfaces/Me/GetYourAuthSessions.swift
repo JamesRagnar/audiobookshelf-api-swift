@@ -1,10 +1,3 @@
-//
-//  GetYourAuthSessions.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-07-27.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -14,11 +7,10 @@ import RagnarNetworking
 ///
 /// - Note: Requires server `>= 2.36.0`. Guest users always receive an empty page rather than an error.
 public struct GetYourAuthSessions: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/sessions`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/me/sessions"
@@ -31,7 +23,7 @@ public struct GetYourAuthSessions: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Your Auth Sessions Request
+        /// Creates a request to retrieve your auth sessions.
         ///
         /// - Parameters:
         ///   - itemsPerPage: The number of sessions to retrieve per page. The server defaults to 10.
@@ -55,13 +47,12 @@ public struct GetYourAuthSessions: Interface {
                 self.headers = nil
             }
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// A page of the authenticated user's authentication sessions.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The total number of active sessions.
         public let total: Int
 
@@ -76,11 +67,11 @@ public struct GetYourAuthSessions: Interface {
 
         /// The requested sessions, ordered by most recently refreshed first.
         public let sessions: [AuthSession]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

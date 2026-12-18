@@ -1,20 +1,12 @@
-//
-//  UpdateEReaderDevices.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update the list of eReader devices for sending ebooks.
 public struct UpdateEReaderDevices: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/emails/ereader-devices`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/emails/ereader-devices"
@@ -29,32 +21,35 @@ public struct UpdateEReaderDevices: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update EReader Devices Request
+        /// Creates a request to update ereader devices.
         ///
         /// - Parameters:
         ///   - devices: Array of eReader devices with name and email.
         public init(devices: [EReaderDevice]) {
             self.body = Payload(ereaderDevices: devices)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The server-wide ebook email destinations after replacement.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The available ebook email destinations.
         public let ereaderDevices: [EReaderDevice]
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateEReaderDevices``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
-        /// Returned instead of 403 when the user is not an admin.
+        /// Returned instead of 403 when the user is not an admin (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -63,15 +58,11 @@ public struct UpdateEReaderDevices: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateEReaderDevices.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateEReaderDevices.Request {
+    /// The JSON body encoded by ``UpdateEReaderDevices/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let ereaderDevices: [EReaderDevice]
-
     }
-
 }

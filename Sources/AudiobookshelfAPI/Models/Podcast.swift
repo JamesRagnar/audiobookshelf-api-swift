@@ -1,12 +1,5 @@
-//
-//  Podcast.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Podcast {
-
+/// Podcast media within a library item, with optional expanded episodes.
+public struct Podcast: Decodable, Sendable {
     /// The ID of the podcast.
     public let id: String
 
@@ -47,20 +40,16 @@ public struct Podcast {
     /// episodes will be downloaded.
     public let maxNewEpisodesToDownload: Int
 
-    // MARK: Podcast Minified
+    // MARK: - Podcast Minified
 
     /// The number of downloaded episodes for the podcast.
     /// - Note: Podcast Minified - Added Attribute
     public let numEpisodes: Int?
 
-    // MARK: Podcast Minified + Expanded
+    // MARK: - Podcast Minified + Expanded
 
     /// The total size (in bytes) of the podcast.
     /// - Note: Podcast Minified - Added Attribute
     /// - Note: Podcast Expanded - Added Attribute
     public let size: Int?
-
 }
-
-extension Podcast: Decodable {}
-extension Podcast: Sendable {}

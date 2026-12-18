@@ -1,20 +1,12 @@
-//
-//  UploadBackup.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Upload a backup file to the server.
 public struct UploadBackup: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/backups/upload`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/backups/upload"
@@ -31,9 +23,16 @@ public struct UploadBackup: Interface {
 
         /// Structured multipart validation failures; wrong extensions use invalidFilename.
         public enum ValidationError: Error, Equatable, Sendable {
+            /// The supplied file bytes are empty.
             case emptyFileData
+
+            /// The filename is unsafe or has an unsupported extension for this upload.
             case invalidFilename
+
+            /// The MIME type is malformed or contains parameters or header-control characters.
             case invalidMIMEType
+
+            /// A valid noncolliding multipart boundary could not be generated within the retry limit.
             case boundaryGenerationFailed
         }
 
@@ -88,22 +87,28 @@ public struct UploadBackup: Interface {
             self.body = BinaryBody(data: backupFile, contentType: mimeType)
             self.headers = nil
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``UploadBackup``.
     public typealias Response = BackupsResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UploadBackup``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server could not complete the operation (HTTP 500).
         case internalError
 
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -113,5 +118,4 @@ public struct UploadBackup: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }

@@ -1,7 +1,6 @@
 import Foundation
 
 enum LibraryItemFilter {
-
     static func author(_ authorID: String) -> String {
         encoded(group: "authors", value: authorID)
     }
@@ -17,5 +16,4 @@ enum LibraryItemFilter {
     private static func encoded(group: String, value: String) -> String {
         "\(group).\(Data(value.utf8).base64EncodedString())"
     }
-
 }

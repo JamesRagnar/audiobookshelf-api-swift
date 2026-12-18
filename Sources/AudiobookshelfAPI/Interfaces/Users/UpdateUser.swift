@@ -1,20 +1,12 @@
-//
-//  UpdateUser.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update a user.
 public struct UpdateUser: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/users/{userId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -31,6 +23,12 @@ public struct UpdateUser: Interface {
 
         /// User write on 2.26.0+.
         /// - Parameters:
+        ///   - librariesAccessible: Selected library IDs, used when access to all libraries is disabled.
+        ///   - isActive: Whether the account is enabled.
+        ///   - type: The account role used by server permission checks.
+        ///   - password: The account password.
+        ///   - username: The account username.
+        ///   - userId: The user account identifier to update.
         ///   - email: Optional wire email; nil omits. Only a nonempty string applies; empty/null cannot clear it.
         ///   - itemTagsSelected: Optional top-level wire tag list; nil preserves;
         ///     [] explicitly clears selection. accessAllTags bypasses this list.
@@ -66,6 +64,12 @@ public struct UpdateUser: Interface {
 
         /// User write on 2.26.0+.
         /// - Parameters:
+        ///   - librariesAccessible: Selected library IDs, used when access to all libraries is disabled.
+        ///   - isActive: Whether the account is enabled.
+        ///   - type: The account role used by server permission checks.
+        ///   - password: The account password.
+        ///   - username: The account username.
+        ///   - userId: The user account identifier to update.
         ///   - email: Optional wire email; nil omits. Only a nonempty string applies; empty/null cannot clear it.
         ///   - itemTagsSelected: Optional top-level wire tag list; nil preserves;
         ///     [] explicitly clears selection. accessAllTags bypasses this list.
@@ -101,13 +105,12 @@ public struct UpdateUser: Interface {
                 itemTagsSelected: itemTagsSelected
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The update acknowledgement and resulting user account.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// Whether the update was applied.
         public let success: Bool
 
@@ -117,18 +120,23 @@ public struct UpdateUser: Interface {
         ///   user's sessions. An admin changing their own password should use
         ///   `UpdatePasswordWithTokenRotation` instead.
         public let user: User
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateUser``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -138,13 +146,11 @@ public struct UpdateUser: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateUser.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateUser.Request {
+    /// The JSON body encoded by ``UpdateUser/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let username: String?
 
         let password: String?
@@ -162,7 +168,5 @@ public extension UpdateUser.Request {
         let email: String?
 
         let itemTagsSelected: [String]?
-
     }
-
 }

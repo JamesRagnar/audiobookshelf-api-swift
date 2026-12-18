@@ -1,20 +1,12 @@
-//
-//  GetPublicSessionTrack.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-27.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get audio track from a public playback session.
 public struct GetPublicSessionTrack: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /public/session/{sessionId}/track/{trackIndex}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,7 +19,7 @@ public struct GetPublicSessionTrack: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Get Public Session Track Request
+        /// Creates a request to retrieve public session track.
         ///
         /// - Parameters:
         ///   - sessionId: The playback session ID (UUID).
@@ -37,15 +29,26 @@ public struct GetPublicSessionTrack: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The raw file bytes returned by the server.
     public typealias Response = Data
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetPublicSessionTrack``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
+
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
+
+        /// The server could not complete the operation (HTTP 500).
         case internalError
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),

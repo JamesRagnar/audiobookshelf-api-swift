@@ -1,20 +1,12 @@
-//
-//  BatchDeleteSessions.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Batch delete playback sessions.
 public struct BatchDeleteSessions: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/sessions/batch/delete`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/sessions/batch/delete"
@@ -29,29 +21,35 @@ public struct BatchDeleteSessions: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Batch Delete Sessions Request
+        /// Creates a request to delete a batch of sessions.
         ///
         /// - Parameters:
         ///   - sessionIds: Array of session IDs to delete.
         public init(sessionIds: [String]) {
             self.body = Payload(sessions: sessionIds)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``BatchDeleteSessions``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -61,15 +59,11 @@ public struct BatchDeleteSessions: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }
 
-public extension BatchDeleteSessions.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension BatchDeleteSessions.Request {
+    /// The JSON body encoded by ``BatchDeleteSessions/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let sessions: [String]
-
     }
-
 }

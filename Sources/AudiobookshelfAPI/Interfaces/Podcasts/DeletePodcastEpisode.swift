@@ -1,20 +1,12 @@
-//
-//  DeletePodcastEpisode.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Delete a podcast episode.
 public struct DeletePodcastEpisode: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/podcasts/{podcastId}/episode/{episodeId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,7 +19,7 @@ public struct DeletePodcastEpisode: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Podcast Episode Request
+        /// Creates a request to delete podcast episode.
         ///
         /// - Parameters:
         ///   - podcastId: The ID of the podcast library item.
@@ -44,21 +36,31 @@ public struct DeletePodcastEpisode: Interface {
             queryItems.appendIfPresent("hard", hardDelete.map { $0 ? "1" : "0" })
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``DeletePodcastEpisode``.
     public typealias Response = LibraryItem
 
-    public enum AudiobookshelfError: Error, Sendable {
-        case badRequest
-        case forbidden
-        case notFound
-        /// The library item exists but is not a podcast.
-        case internalServerError
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeletePodcastEpisode``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
+        case badRequest
+
+        /// The caller lacks access or permission for this operation (HTTP 403).
+        case forbidden
+
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
+        case notFound
+
+        /// The library item exists but is not a podcast (HTTP 500).
+        case internalServerError
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -69,5 +71,4 @@ public struct DeletePodcastEpisode: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }

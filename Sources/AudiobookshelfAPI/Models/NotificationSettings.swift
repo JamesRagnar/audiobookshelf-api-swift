@@ -1,13 +1,7 @@
-//
-//  NotificationSettings.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct NotificationSettings {
-
-    public enum AppriseType: String {
+/// Server notification configuration and the supported delivery mechanisms.
+public struct NotificationSettings: Decodable, Sendable {
+    /// The Apprise delivery mechanism used for notifications.
+    public enum AppriseType: String, Decodable, Sendable {
         case api
     }
 
@@ -32,11 +26,4 @@ public struct NotificationSettings {
     /// Read-only wire notificationDelay, milliseconds between pushes (2.26.0+).
     /// UpdateNotificationSettings ignores writes to this field.
     public let notificationDelay: Int
-
 }
-
-extension NotificationSettings: Decodable {}
-extension NotificationSettings: Sendable {}
-
-extension NotificationSettings.AppriseType: Decodable {}
-extension NotificationSettings.AppriseType: Sendable {}

@@ -1,10 +1,3 @@
-//
-//  GetAllMediaProgress.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-07-27.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -15,11 +8,10 @@ import RagnarNetworking
 ///
 /// - Note: Requires server `>= 2.36.0`.
 public struct GetAllMediaProgress: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/progress`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/me/progress"
@@ -32,22 +24,21 @@ public struct GetAllMediaProgress: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get All Media Progress Request
+        /// Creates a request to retrieve all media progress.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The authenticated user's media-progress records.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// Every media progress entry on your user. Empty if there are none.
         public let mediaProgress: [MediaProgress]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

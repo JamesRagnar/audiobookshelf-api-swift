@@ -1,20 +1,12 @@
-//
-//  GetPodcastDownloadQueue.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get current download queue for a podcast.
 public struct GetPodcastDownloadQueue: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/podcasts/{podcastId}/downloads`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,35 +19,37 @@ public struct GetPodcastDownloadQueue: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Podcast Download Queue Request
+        /// Creates a request to retrieve podcast download queue.
         ///
         /// - Parameter podcastId: The ID of the podcast library item.
         public init(podcastId: String) {
             self.path = "/api/podcasts/\(podcastId)/downloads"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The podcast's pending and active download entries.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The queued downloads for this podcast. Does not include an in-progress download.
         public let downloads: [PodcastEpisodeDownload]
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// You do not have access to this library item.
+    /// Endpoint failures reported by ``GetPodcastDownloadQueue``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// You do not have access to this library item (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The library item exists but is not a podcast.
+        /// The library item exists but is not a podcast (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -65,5 +59,4 @@ public struct GetPodcastDownloadQueue: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }

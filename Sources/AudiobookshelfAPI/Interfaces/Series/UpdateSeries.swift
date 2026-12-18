@@ -1,20 +1,12 @@
-//
-//  UpdateSeries.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update series metadata.
 public struct UpdateSeries: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/series/{seriesId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -29,7 +21,7 @@ public struct UpdateSeries: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Series Request
+        /// Creates a request to update series.
         ///
         /// - Parameters:
         ///   - seriesId: The ID of the series to update.
@@ -47,24 +39,28 @@ public struct UpdateSeries: Interface {
                 description: description
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``UpdateSeries``.
     public typealias Response = Series
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// Neither name nor description was supplied as a string.
+    /// Endpoint failures reported by ``UpdateSeries``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// Neither name nor description was supplied as a string (HTTP 400).
         case badRequest
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// You do not have the required permission.
+        /// You do not have the required permission (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -74,17 +70,13 @@ public struct UpdateSeries: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateSeries.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateSeries.Request {
+    /// The JSON body encoded by ``UpdateSeries/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let name: String?
 
         let description: String?
-
     }
-
 }

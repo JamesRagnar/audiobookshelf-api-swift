@@ -1,12 +1,5 @@
-//
-//  Backup.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Backup {
-
+/// A server backup archive and its creation metadata.
+public struct Backup: Decodable, Sendable {
     /// The ID of the backup. Will be the date and time when the backup was created.
     public let id: String
 
@@ -36,8 +29,4 @@ public struct Backup {
 
     /// The version of the server when the backup was created, if recorded in the archive.
     public let serverVersion: String?
-
 }
-
-extension Backup: Decodable {}
-extension Backup: Sendable {}

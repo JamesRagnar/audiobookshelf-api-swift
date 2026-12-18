@@ -1,10 +1,3 @@
-//
-//  CollectionRemoveBook.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -15,11 +8,10 @@ import RagnarNetworking
 /// This decodes to nil and does not mean the mutation failed. A partially visible collection contains
 /// only visible books. A genuinely empty collection returns an object with an empty books array.
 public struct CollectionRemoveBook: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/collections/{collectionID}/book/{bookID}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -32,7 +24,7 @@ public struct CollectionRemoveBook: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Remove Book from Collection Request
+        /// Creates a request to remove book from collection.
         ///
         /// - Parameters:
         ///   - collectionID: The ID of the collection.
@@ -44,30 +36,32 @@ public struct CollectionRemoveBook: Interface {
         ) {
             self.path = "/api/collections/\(collectionID)/book/\(bookID)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The visible collection, or JSON null after a successful permission-filtered mutation.
     public typealias Response = Collection?
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CollectionRemoveBook``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// On 2.38.0+, removing a book requires update permission. Whole-collection deletion requires delete permission
+        /// (HTTP 403).
         case forbidden
 
+        /// No collection with the specified ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// On 2.38.0+, removing a book requires update permission.
-            /// Whole-collection deletion requires delete permission.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No collection with the specified ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

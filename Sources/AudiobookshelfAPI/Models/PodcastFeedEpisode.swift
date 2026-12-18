@@ -1,15 +1,7 @@
-//
-//  PodcastFeedEpisode.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 /// Canonical parsed RSS episode on 2.26.0+.
 /// Required string fields are normalized to empty strings when original XML metadata is absent.
 /// Optional values decode missing/null as nil; enclosure and chapters remain required.
-public struct PodcastFeedEpisode {
-
+public struct PodcastFeedEpisode: Decodable, Sendable {
     /// The podcast episode's title.
     public let title: String
 
@@ -27,6 +19,7 @@ public struct PodcastFeedEpisode {
 
     /// The type of episode that the podcast episode is.
     public let episodeType: String
+
     /// The season of the podcast episode.
     public let season: String
 
@@ -51,17 +44,16 @@ public struct PodcastFeedEpisode {
 
     /// Optional RSS identifier, wire guid; missing/null means unavailable.
     public let guid: String?
+
     /// Optional external chapter URL, wire chaptersUrl; missing/null means unavailable.
     public let chaptersUrl: String?
+
     /// Optional external chapter MIME type, wire chaptersType.
     public let chaptersType: String?
+
     /// Required parsed chapters (wire chapters), 2.26.0+; [] when none.
     public let chapters: [BookChapter]
 
     /// Download information for the podcast episode.
     public let enclosure: PodcastEpisodeEnclosure
-
 }
-
-extension PodcastFeedEpisode: Decodable {}
-extension PodcastFeedEpisode: Sendable {}

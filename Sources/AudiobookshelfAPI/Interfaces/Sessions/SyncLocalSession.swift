@@ -1,20 +1,12 @@
-//
-//  SyncLocalSession.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-23.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint syncs a local playback session from the client to the server.
 public struct SyncLocalSession: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/session/local`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/session/local"
@@ -29,50 +21,49 @@ public struct SyncLocalSession: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Sync Local Session Request
+        /// Creates a request to sync local session.
         ///
         /// - Parameter session: The local playback session data to sync with the server.
         public init(session: LocalPlaybackSession) {
             self.body = session
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``SyncLocalSession``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// Invalid request data (HTTP 400).
         case badRequest
 
-        /// The server denies this operation for the authenticated user (2.39.0+).
+        /// The server denies this operation for the authenticated user (2.39.0+) (HTTP 403).
         case forbidden
 
+        /// Syncing failed (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// Invalid request data.
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// A non-admin tried to update another user's stored session (2.39.0+).
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// Syncing failed.
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
-public extension SyncLocalSession.Request {
-
+extension SyncLocalSession.Request {
     /// A local playback session to be synced with the server.
     /// This represents the client-side data sent when syncing local session state.
-    struct LocalPlaybackSession: RequestBody, Encodable, Sendable {
-
+    public struct LocalPlaybackSession: RequestBody, Encodable, Sendable {
         /// Client-generated session identifier. Legacy play_local_ IDs can be replaced by server UUIDs.
         public let id: String
 
@@ -103,6 +94,7 @@ public extension SyncLocalSession.Request {
         /// The time (in ms since POSIX epoch) when the session was last updated.
         public let updatedAt: Int
 
+        /// Creates a local session record with positions in seconds and timestamps in epoch milliseconds.
         public init(
             id: String,
             libraryItemId: String,
@@ -126,7 +118,5 @@ public extension SyncLocalSession.Request {
             self.startedAt = startedAt
             self.updatedAt = updatedAt
         }
-
     }
-
 }

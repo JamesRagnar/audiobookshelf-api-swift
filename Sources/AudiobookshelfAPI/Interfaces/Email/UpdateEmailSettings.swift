@@ -1,20 +1,12 @@
-//
-//  UpdateEmailSettings.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Update email notification settings.
 public struct UpdateEmailSettings: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/emails/settings`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String = "/api/emails/settings"
@@ -29,7 +21,7 @@ public struct UpdateEmailSettings: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Email Settings Request
+        /// Creates a request to update email settings.
         ///
         /// - Parameters:
         ///   - host: SMTP server host.
@@ -63,23 +55,28 @@ public struct UpdateEmailSettings: Interface {
         public init(update: Payload) {
             self.body = update
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``UpdateEmailSettings``.
     public typealias Response = EmailSettingsResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateEmailSettings``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
-        /// Returned instead of 403 when the user is not an admin.
+        /// Returned instead of 403 when the user is not an admin (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -89,13 +86,11 @@ public struct UpdateEmailSettings: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateEmailSettings.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateEmailSettings.Request {
+    /// The JSON body encoded by ``UpdateEmailSettings/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let host: NullableUpdate<String>?
 
         let port: NullableUpdate<Int>?
@@ -133,17 +128,13 @@ public extension UpdateEmailSettings.Request {
             self.fromAddress = fromAddress
             self.testAddress = testAddress
         }
-
     }
-
 }
 
-public extension UpdateEmailSettings {
-
-    struct EmailSettingsResponse: Decodable, Sendable, InterfaceResponse {
-
+extension UpdateEmailSettings {
+    /// The email settings returned after an update.
+    public struct EmailSettingsResponse: Decodable, Sendable, InterfaceResponse {
+        /// The current SMTP and ebook-delivery settings.
         public let settings: EmailSettings
-
     }
-
 }

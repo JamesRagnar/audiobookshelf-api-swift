@@ -1,12 +1,7 @@
-//
-//  LibraryItem.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct LibraryItem {
-
+/// A library entry containing book or podcast media.
+///
+/// Optional enrichments depend on the endpoint, expansion and requested includes.
+public struct LibraryItem: Sendable {
     /// The ID of the library item.
     public let id: String
 
@@ -73,24 +68,25 @@ public struct LibraryItem {
     /// - Note: Library Item Minified - Removed Attribute
     public let libraryFiles: [LibraryFile]?
 
-    // MARK: Library Item Minified
+    // MARK: - Library Item Minified
 
     /// The number of library files for the library item.
     /// - Note: Library Item Minified - Added Attribute
     public let numFiles: Int?
 
-    // MARK: Library Item Minified + Expanded
+    // MARK: - Library Item Minified + Expanded
 
     /// The total size (in bytes) of the library item.
     /// - Note: Library Item Minified - Added Attribute
     /// - Note: Library Item Expanded - Added Attribute
     public let size: Int?
 
-    // MARK: Library Item Collapsed Series
+    // MARK: - Library Item Collapsed Series
 
+    /// The series represented by this collapsed library-list entry, when present.
     public let collapsedSeries: Series?
 
-    // MARK: Library Item Expanded
+    // MARK: - Library Item Expanded
 
     /// If progress was requested with expanded output, the user's book or episode progress.
     /// Null when no progress exists.
@@ -103,7 +99,7 @@ public struct LibraryItem {
     /// If downloads was requested with expanded output, the currently active episode download.
     public let episodesDownloading: [PodcastEpisodeDownload]?
 
-    // MARK: Library Item Personalized
+    // MARK: - Library Item Personalized
 
     /// If the library item is for a podcast, the media progress's corresponding podcast episode.
     /// Will not exist for book library items.
@@ -130,31 +126,32 @@ public struct LibraryItem {
     /// Missing/null means no matching share or excluded context.
     public let mediaItemShare: Share?
 
-    // MARK: Other
+    // MARK: - Other
 
     /// The time (in ms since POSIX epoch) when the corresponding media progress was last updated.
     /// - Note: GetLibraryItemsInProgress extra parameter
     public let progressLastUpdate: Int?
-
 }
 
-public extension LibraryItem {
-
-    enum MediaType: String {
+extension LibraryItem {
+    /// The discriminator selecting book or podcast media.
+    public enum MediaType: String, Decodable, Sendable {
+        /// Book media selected by the containing item's discriminator.
         case book
+
+        /// Podcast media selected by the containing item's discriminator.
         case podcast
     }
 
-    enum Media {
+    /// Book or podcast media decoded using the containing item's media type.
+    public enum Media: Sendable {
         case book(Book)
         case podcast(Podcast)
     }
-
 }
 
 extension LibraryItem: Decodable {
-
-    enum CodingKeys: CodingKey {
+    private enum CodingKeys: CodingKey {
         case id
         case oldLibraryItemId
         case ino
@@ -239,12 +236,4 @@ extension LibraryItem: Decodable {
             self.media = .podcast(try container.decode(Podcast.self, forKey: .media))
         }
     }
-
 }
-
-extension LibraryItem: Sendable {}
-
-extension LibraryItem.MediaType: Decodable {}
-extension LibraryItem.MediaType: Sendable {}
-
-extension LibraryItem.Media: Sendable {}

@@ -1,18 +1,10 @@
-//
-//  Share.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 
 /// A media item share for public access.
 ///
 /// Note: The server model is called `MediaItemShare` and uses `toJSONForClient()`
 /// which filters out sensitive fields (pash, userId, extraData) for security.
-public struct Share {
-
+public struct Share: Sendable {
     /// The ID of the share.
     public let id: String
 
@@ -36,11 +28,9 @@ public struct Share {
 
     /// Required ISO-8601 update date (wire key updatedAt), 2.26.0+.
     public let updatedAt: Date
-
 }
 
 extension Share: Decodable {
-
     private enum CodingKeys: CodingKey {
         case id
         case slug
@@ -63,6 +53,4 @@ extension Share: Decodable {
         createdAt = try container.decodeISODate(forKey: .createdAt)
         updatedAt = try container.decodeISODate(forKey: .updatedAt)
     }
-
 }
-extension Share: Sendable {}

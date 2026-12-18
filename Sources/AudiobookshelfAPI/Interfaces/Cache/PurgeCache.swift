@@ -1,20 +1,12 @@
-//
-//  PurgeCache.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Purge the server cache.
 public struct PurgeCache: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/cache/purge`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/cache/purge"
@@ -27,19 +19,24 @@ public struct PurgeCache: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `POST /api/cache/purge`.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``PurgeCache``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -47,5 +44,4 @@ public struct PurgeCache: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }

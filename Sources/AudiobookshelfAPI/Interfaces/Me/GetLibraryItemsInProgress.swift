@@ -1,20 +1,12 @@
-//
-//  GetLibraryItemsInProgress.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2025-02-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves library items that are in progress (started, not finished).
 public struct GetLibraryItemsInProgress: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/items-in-progress`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/me/items-in-progress"
@@ -27,7 +19,7 @@ public struct GetLibraryItemsInProgress: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// GetLibraryItemsInProgress Request
+        /// Creates a request to retrieve library items in progress.
         ///
         /// - Parameter limit: A limit for how many library items to return.
         public init(
@@ -37,20 +29,19 @@ public struct GetLibraryItemsInProgress: Interface {
             queryItems.appendIfPresent("limit", limit?.description)
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The library items in the authenticated user's Continue Listening state.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The in progress library items.
         public let libraryItems: [LibraryItem]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

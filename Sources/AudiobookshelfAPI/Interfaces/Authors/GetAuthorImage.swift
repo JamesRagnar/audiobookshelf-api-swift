@@ -1,10 +1,3 @@
-//
-//  GetAuthorImage.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -13,11 +6,11 @@ import RagnarNetworking
 /// through a custom transport/configuration can produce 304 or 206; these surface through
 /// generic response status handling rather than being interpreted as a complete image.
 public struct GetAuthorImage: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/authors/{authorID}/image`.
     public struct Request: InterfaceRequest {
-
+        /// Image formats shared with other scaled artwork requests.
         public typealias Format = ArtworkFormat
 
         public let method: RequestMethod = .get
@@ -32,7 +25,7 @@ public struct GetAuthorImage: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Get Author Image Request
+        /// Creates a request to retrieve author image.
         ///
         /// - Parameters:
         ///   - authorID: The ID of the author.
@@ -45,7 +38,7 @@ public struct GetAuthorImage: Interface {
             self.queryItems = options.queryItems
         }
 
-        /// Get Author Image Request
+        /// Creates a request to retrieve author image.
         ///
         /// - Parameters:
         ///   - authorID: The ID of the author.
@@ -73,32 +66,35 @@ public struct GetAuthorImage: Interface {
                 )
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetAuthorImage``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// No author with provided ID exists, or the author does not have an image (HTTP 404).
         case notFound
 
+        /// There was an error when attempting to read the image file (HTTP 500).
         case internalServerError
-
     }
 
+    /// The raw file bytes returned by the server.
     public typealias Response = Data
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// No author with provided ID exists, or the author does not have an image.
             .code(404, .error(AudiobookshelfError.notFound)),
-            /// There was an error when attempting to read the image file.
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }

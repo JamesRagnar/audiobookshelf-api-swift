@@ -1,18 +1,10 @@
-//
-//  PublicUser.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-07-27.
-//
-
 /// The reduced user shape the server broadcasts to admins over the socket.
 ///
 /// This is deliberately much smaller than ``User``: it carries no permissions, progress, bookmarks
 /// or library access, only enough to render an online-users list. It is the payload of
 /// ``UserOnlineEvent``, ``UserOfflineEvent`` and ``UserStreamUpdateEvent``, and of the
 /// `usersOnline` array on the socket init payload.
-public struct PublicUser {
-
+public struct PublicUser: Decodable, Sendable {
     /// The ID of the user.
     public let id: String
 
@@ -36,8 +28,4 @@ public struct PublicUser {
     /// Only sent on the `usersOnline` entries of the socket init payload. Omitted on the
     /// `user_online`, `user_offline` and `user_stream_update` events.
     public let connections: Int?
-
 }
-
-extension PublicUser: Decodable {}
-extension PublicUser: Sendable {}

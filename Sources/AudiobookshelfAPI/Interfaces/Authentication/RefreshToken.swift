@@ -1,20 +1,12 @@
-//
-//  RefreshToken.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2025-08-23.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Refreshes credentials for an authentication session using its refresh token.
 public struct RefreshToken: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /auth/refresh`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/auth/refresh"
@@ -27,7 +19,7 @@ public struct RefreshToken: Interface {
 
         public let authentication: AuthenticationScheme? = nil
 
-        /// Refresh Token Request
+        /// Creates a request to refresh token.
         ///
         /// - Parameters:
         ///   - refreshToken: The JWT refresh token. A nonempty header takes precedence over
@@ -38,13 +30,12 @@ public struct RefreshToken: Interface {
                 "x-refresh-token": refreshToken
             ]
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The refreshed account credentials, initial library selection and server configuration.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The authenticated user.
         public let user: User
 
@@ -60,28 +51,29 @@ public struct RefreshToken: Interface {
         /// The eReader devices available to the authenticated user.
         public let ereaderDevices: [EReaderDevice]?
 
-        enum CodingKeys: String, CodingKey {
+        private enum CodingKeys: String, CodingKey {
             case user
             case userDefaultLibraryID = "userDefaultLibraryId"
             case serverSettings
             case source = "Source"
             case ereaderDevices
         }
-
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``RefreshToken``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The refresh token is missing, invalid, or no longer usable (HTTP 401).
         case unauthorized
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The refresh token is missing, invalid, or no longer usable.
             .code(401, .error(AudiobookshelfError.unauthorized))
         ]
     )
-
 }

@@ -1,20 +1,12 @@
-//
-//  GetLoggerData.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get server log data for debugging.
 public struct GetLoggerData: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/logger-data`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/logger-data"
@@ -27,14 +19,14 @@ public struct GetLoggerData: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `GET /api/logger-data`.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Available log files, including the current daily log names.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// Required wire currentDailyLogs on 2.26.0+; [] or exactly "" means no entries.
         public let currentDailyLogs: [LogEventObject]
 
@@ -61,14 +53,17 @@ public struct GetLoggerData: Interface {
                 currentDailyLogs = []
             }
         }
-
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetLoggerData``.
     public enum AudiobookshelfError: Error, Sendable {
-
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -76,13 +71,10 @@ public struct GetLoggerData: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension GetLoggerData {
-
+extension GetLoggerData {
     /// Legacy REST entry name; REST and socket logs share the same wire shape.
     @available(*, deprecated, renamed: "LogEventObject")
-    typealias LogEntry = LogEventObject
-
+    public typealias LogEntry = LogEventObject
 }

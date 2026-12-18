@@ -5,11 +5,7 @@ excluded:
   - .build
   - Documentation
 
-# Keep the initial setup minimal; extend later as needed.
-# Disable noisy rules that often require style decisions.
-disabled_rules:
-
-# Opt-in rules are off by default; enable if/when desired.
+# Shared formatting and safe Swift usage.
 opt_in_rules:
   - empty_count
   - empty_string
@@ -18,6 +14,8 @@ opt_in_rules:
   - implicit_optional_initialization
   - explicit_init
   - vertical_whitespace_between_cases
+  - vertical_whitespace_opening_braces
+  - vertical_whitespace_closing_braces
   - force_unwrapping
   - force_try
 
@@ -44,3 +42,7 @@ force_try:
 
 analyzer_rules:
   - unused_import
+
+# Reference documentation should not consume the source-length budget.
+file_length:
+  ignore_comment_only_lines: true

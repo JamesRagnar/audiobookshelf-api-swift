@@ -1,21 +1,13 @@
-//
-//  RemovePlaylistItem.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-26.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint removes an item from a playlist and returns the updated playlist.
 /// Then, if the playlist is empty, it will be deleted.
 public struct RemovePlaylistItem: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE RemovePlaylistItem`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -28,7 +20,7 @@ public struct RemovePlaylistItem: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Remove Playlist Item Request
+        /// Creates a request to remove playlist item.
         ///
         /// - Parameters:
         ///   - playlistID: The ID of the playlist.
@@ -45,29 +37,31 @@ public struct RemovePlaylistItem: Interface {
             }
             self.path = path
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``RemovePlaylistItem``.
     public typealias Response = Playlist
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``RemovePlaylistItem``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The playlist does not belong to the authenticated user (HTTP 403).
         case forbidden
 
+        /// No playlist with the provided ID exists, or the playlist does not contain the provided item (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// The playlist does not belong to the authenticated user.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No playlist with the provided ID exists, or the playlist does not contain the provided item.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

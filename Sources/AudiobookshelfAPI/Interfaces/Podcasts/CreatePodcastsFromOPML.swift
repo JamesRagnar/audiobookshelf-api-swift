@@ -1,20 +1,12 @@
-//
-//  CreatePodcastsFromOPML.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Bulk create podcasts from OPML RSS feed URLs.
 public struct CreatePodcastsFromOPML: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/podcasts/opml/create`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/podcasts/opml/create"
@@ -29,7 +21,7 @@ public struct CreatePodcastsFromOPML: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Create Podcasts From OPML Request
+        /// Creates a request to create podcasts from OPML.
         ///
         /// - Parameters:
         ///   - feeds: Array of RSS feed URLs.
@@ -49,22 +41,28 @@ public struct CreatePodcastsFromOPML: Interface {
                 autoDownloadEpisodes: autoDownloadEpisodes
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CreatePodcastsFromOPML``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -74,13 +72,11 @@ public struct CreatePodcastsFromOPML: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension CreatePodcastsFromOPML.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CreatePodcastsFromOPML.Request {
+    /// The JSON body encoded by ``CreatePodcastsFromOPML/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let feeds: [String]
 
         let libraryId: String
@@ -88,7 +84,5 @@ public extension CreatePodcastsFromOPML.Request {
         let folderId: String
 
         let autoDownloadEpisodes: Bool
-
     }
-
 }

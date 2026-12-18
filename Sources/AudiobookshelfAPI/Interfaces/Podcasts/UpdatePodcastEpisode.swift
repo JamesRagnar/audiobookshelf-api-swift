@@ -1,10 +1,3 @@
-//
-//  UpdatePodcastEpisode.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -13,11 +6,10 @@ import RagnarNetworking
 /// Only the fields you supply are sent, and the server only applies the fields it recognizes. The
 /// response is the full expanded library item, not the episode.
 public struct UpdatePodcastEpisode: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/podcasts/{podcastId}/episode/{episodeId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -32,7 +24,7 @@ public struct UpdatePodcastEpisode: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Podcast Episode Request
+        /// Creates a request to update podcast episode.
         ///
         /// - Parameters:
         ///   - podcastId: The ID of the podcast library item.
@@ -78,10 +70,9 @@ public struct UpdatePodcastEpisode: Interface {
                 chapters: chapters
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
     /// The expanded library item the episode belongs to.
     ///
@@ -89,13 +80,21 @@ public struct UpdatePodcastEpisode: Interface {
     /// The delete endpoint instead returns the ordinary library-item serializer.
     public typealias Response = LibraryItem
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``UpdatePodcastEpisode``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
+
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The library item exists but is not a podcast.
+        /// The library item exists but is not a podcast (HTTP 500).
         case internalServerError
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -105,12 +104,11 @@ public struct UpdatePodcastEpisode: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
-public extension UpdatePodcastEpisode.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
+extension UpdatePodcastEpisode.Request {
+    /// The JSON body encoded by ``UpdatePodcastEpisode/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let title: String?
         let subtitle: String?
         let description: String?
@@ -154,8 +152,7 @@ public extension UpdatePodcastEpisode.Request {
     /// The server only accepts an enclosure object when it carries a `url`, and treats an explicit
     /// `null` as a request to clear the URL, type and size together. There is no way to change one
     /// enclosure field in isolation.
-    enum EnclosureUpdate: Encodable, Sendable {
-
+    public enum EnclosureUpdate: Encodable, Sendable {
         /// Replace the enclosure. Fields left nil are stored as null.
         case set(EnclosurePayload)
 
@@ -172,11 +169,10 @@ public extension UpdatePodcastEpisode.Request {
                 try container.encodeNil()
             }
         }
-
     }
 
-    struct EnclosurePayload: Encodable, Sendable {
-
+    /// The audio source URL and optional type and length for an episode enclosure.
+    public struct EnclosurePayload: Encodable, Sendable {
         /// The URL the episode audio can be downloaded from. Required by the server.
         let url: String
 
@@ -186,6 +182,7 @@ public extension UpdatePodcastEpisode.Request {
         /// The size (in bytes) of the episode audio, sent as a string.
         let length: String?
 
+        /// Creates an enclosure with a source URL and optional MIME type and byte length.
         public init(
             url: String,
             type: String? = nil,
@@ -196,5 +193,4 @@ public extension UpdatePodcastEpisode.Request {
             self.length = length
         }
     }
-
 }

@@ -1,19 +1,12 @@
-//
-//  CloseOpenSession.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-20.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint closes an open listening session. Optionally provide sync data to update the session before closing
 /// it. Supply currentTime and timeListened together when syncing; the server does not validate partial sync data.
 public struct CloseOpenSession: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/session/{sessionID}/close`.
     public struct Request: InterfaceRequest {
         public let method: RequestMethod = .post
 
@@ -29,7 +22,7 @@ public struct CloseOpenSession: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Close Open Session Request
+        /// Creates a request to close open session.
         ///
         /// - Parameters:
         ///   - sessionID: The ID of the listening session.
@@ -50,43 +43,45 @@ public struct CloseOpenSession: Interface {
                 duration: duration
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The raw UTF-8 response text returned by the server.
     public typealias Response = String
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CloseOpenSession``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// User is not allowed to access another user's open session (HTTP 403).
         case forbidden
 
+        /// No listening session with the provided ID is open, or the session belongs to another user (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// User is not allowed to access another user's open session.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// No listening session with the provided ID is open, or the session belongs to another user.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension CloseOpenSession.Request {
-
-    struct CloseBody: RequestBody, Encodable, Sendable {
-
+extension CloseOpenSession.Request {
+    /// The JSON body encoded by ``CloseOpenSession/Request``.
+    public struct CloseBody: RequestBody, Encodable, Sendable {
+        /// The playback position, in fractional seconds.
         public let currentTime: Float?
 
+        /// Listening time added by this synchronization, in fractional seconds.
         public let timeListened: Float?
 
+        /// The media duration, in fractional seconds.
         public let duration: Float?
-
     }
-
 }

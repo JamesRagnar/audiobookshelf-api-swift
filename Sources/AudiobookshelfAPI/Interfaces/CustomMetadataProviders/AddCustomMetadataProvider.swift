@@ -1,20 +1,12 @@
-//
-//  AddCustomMetadataProvider.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Add a new custom metadata provider.
 public struct AddCustomMetadataProvider: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/custom-metadata-providers`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/custom-metadata-providers"
@@ -58,25 +50,28 @@ public struct AddCustomMetadataProvider: Interface {
                 authHeaderValue: authHeaderValue
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The newly stored custom metadata provider.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The newly created custom metadata provider, as the stored database row.
         public let provider: StoredCustomMetadataProvider
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``AddCustomMetadataProvider``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -85,13 +80,11 @@ public struct AddCustomMetadataProvider: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension AddCustomMetadataProvider.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension AddCustomMetadataProvider.Request {
+    /// The JSON body encoded by ``AddCustomMetadataProvider/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let name: String
 
         let url: String
@@ -99,7 +92,5 @@ public extension AddCustomMetadataProvider.Request {
         let mediaType: String?
 
         let authHeaderValue: String?
-
     }
-
 }

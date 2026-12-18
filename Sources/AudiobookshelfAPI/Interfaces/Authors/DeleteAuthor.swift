@@ -1,20 +1,12 @@
-//
-//  DeleteAuthor.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Delete an author and remove them from all library items.
 public struct DeleteAuthor: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/authors/{authorId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,27 +19,32 @@ public struct DeleteAuthor: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Author Request
+        /// Creates a request to delete author.
         ///
         /// - Parameters:
         ///   - authorId: The ID of the author to delete.
         public init(authorId: String) {
             self.path = "/api/authors/\(authorId)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeleteAuthor``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -56,5 +53,4 @@ public struct DeleteAuthor: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

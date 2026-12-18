@@ -1,27 +1,19 @@
-//
-//  GetLibrarySeries.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-22.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint returns a library's series.
 public struct GetLibrarySeries: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}/series`.
     public struct Request: InterfaceRequest {
-
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
-
             case rssfeed
-
         }
-        public enum Sort: String, CaseIterable, Sendable {
 
+        /// Server sort keys accepted by ``GetLibrarySeries``.
+        public enum Sort: String, CaseIterable, Sendable {
             case numBooks
 
             case totalDuration
@@ -35,7 +27,6 @@ public struct GetLibrarySeries: Interface {
             case lastBookUpdated
 
             case random
-
         }
 
         public let method: RequestMethod = .get
@@ -50,7 +41,7 @@ public struct GetLibrarySeries: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Series Request
+        /// Creates a request to retrieve library series.
         /// - Parameters:
         ///   - libraryID: The ID of the library.
         ///   - limit: Results per page. Zero or omission applies no limit.
@@ -79,13 +70,12 @@ public struct GetLibrarySeries: Interface {
             queryItems.appendIfPresent("include", include?.joined())
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Series results with pagination and the applied query options.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The requested series.
         /// Nested books are always minified; the minified response field is only a query echo.
         /// If rssfeed was requested, an RSS Feed Minified object or null as rssFeed, the series' RSS feed if it has one
@@ -115,29 +105,30 @@ public struct GetLibrarySeries: Interface {
 
         /// The requested include.
         public let include: String
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+    /// Endpoint failures reported by ``GetLibrarySeries``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
+        /// The user cannot access the library, or no library with the provided ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The user cannot access the library, or no library with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

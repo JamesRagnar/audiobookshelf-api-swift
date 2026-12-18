@@ -1,10 +1,3 @@
-//
-//  AudioMetadataEvents.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-12-12.
-//
-
 import RagnarSocketIO
 
 // MARK: - Track Events
@@ -18,36 +11,29 @@ import RagnarSocketIO
 
 /// Processing of an audio file started. (Admin Only)
 public struct TrackStartedEvent: SocketEvent {
-
     public static let name = "track_started"
 
     public typealias Schema = TrackStartedEventObject
-
 }
 
 /// Progress update while processing an audio file. (Admin Only)
 public struct TrackProgressEvent: SocketEvent {
-
     public static let name = "track_progress"
 
     public typealias Schema = TrackProgressEventObject
-
 }
 
 /// Processing of an audio file finished. (Admin Only)
 public struct TrackFinishedEvent: SocketEvent {
-
     public static let name = "track_finished"
 
     public typealias Schema = TrackFinishedEventObject
-
 }
 
 // MARK: - Track Event Objects
 
 /// The object representing the track started event.
 public struct TrackStartedEventObject: Decodable, Sendable {
-
     /// The ID of the library item being processed.
     public let libraryItemId: String
 
@@ -56,12 +42,10 @@ public struct TrackStartedEventObject: Decodable, Sendable {
     /// Null when the scanner could not read an inode, matching ``AudioFile/ino``. The M4B merge
     /// tool omits the key when the index it looks up is out of range.
     public let ino: String?
-
 }
 
 /// The object representing the track progress event.
 public struct TrackProgressEventObject: Decodable, Sendable {
-
     /// The ID of the library item being processed.
     public let libraryItemId: String
 
@@ -73,12 +57,10 @@ public struct TrackProgressEventObject: Decodable, Sendable {
 
     /// Progress percentage (0-100) through this audio file.
     public let progress: Float
-
 }
 
 /// The object representing the track finished event.
 public struct TrackFinishedEventObject: Decodable, Sendable {
-
     /// The ID of the library item being processed.
     public let libraryItemId: String
 
@@ -87,5 +69,4 @@ public struct TrackFinishedEventObject: Decodable, Sendable {
     /// Null when the scanner could not read an inode, matching ``AudioFile/ino``. The M4B merge
     /// tool omits the key when the index it looks up is out of range.
     public let ino: String?
-
 }

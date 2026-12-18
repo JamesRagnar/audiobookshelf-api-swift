@@ -1,20 +1,12 @@
-//
-//  ScanLibraryFolders.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-22.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint starts a scan of a library's folders for new library items and changes to existing library items.
 public struct ScanLibraryFolders: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/libraries/{libraryID}/scan`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -27,7 +19,7 @@ public struct ScanLibraryFolders: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Scan Library Folders Request
+        /// Creates a request to scan library folders.
         ///
         /// - Parameters:
         ///   - libraryID: The ID of the library.
@@ -42,33 +34,35 @@ public struct ScanLibraryFolders: Interface {
             queryItems.appendIfPresent("force", force?.binaryString)
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``ScanLibraryFolders``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// An admin user is required to start a scan (HTTP 403).
         case forbidden
 
+        /// The user cannot access the library, or no library with the provided ID exists (HTTP 404).
         case notFound
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
-            /// An admin user is required to start a scan.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The user cannot access the library, or no library with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

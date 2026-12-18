@@ -3,9 +3,8 @@ import RagnarNetworking
 
 /// This endpoint returns a library's items filtered to a narrator.
 public struct GetLibraryItemsForNarrator: Interface {
-
+    /// Parameters for `GET /api/libraries/{libraryID}/items`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -18,6 +17,7 @@ public struct GetLibraryItemsForNarrator: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `GET /api/libraries/{libraryID}/items`.
         public init(
             libraryID: String,
             narratorName: String,
@@ -42,11 +42,12 @@ public struct GetLibraryItemsForNarrator: Interface {
                 include: include
             ).queryItems
         }
-
     }
 
+    /// The result returned by ``GetLibraryItemsForNarrator``.
     public typealias Response = GetLibraryItems.Response
 
-    public static let responses = GetLibraryItems.responses
+    // MARK: - Response Contract
 
+    public static let responses = GetLibraryItems.responses
 }

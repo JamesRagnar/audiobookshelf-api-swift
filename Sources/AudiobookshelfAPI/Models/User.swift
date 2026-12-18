@@ -1,12 +1,5 @@
-//
-//  User.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct User {
-
+/// A user account, its permissions and optional account-specific media state.
+public struct User: Sendable, Decodable {
     /// The UUID of the user, including the root account.
     public let id: String
 
@@ -67,13 +60,11 @@ public struct User {
     /// Optional wire latestSession (2.26.0+), included by GetAllUsers with include=latestSession.
     /// Missing means not requested; null means no session. Both decode as nil.
     public let latestSession: PlaybackSession?
-
 }
 
 extension User {
-
-    public enum UserType: String {
-
+    /// The account role used by Audiobookshelf permission checks.
+    public enum UserType: String, Codable, Sendable {
         case root
 
         case guest
@@ -81,13 +72,5 @@ extension User {
         case user
 
         case admin
-
     }
 }
-
-extension User: Sendable {}
-extension User: Decodable {}
-
-extension User.UserType: Decodable {}
-extension User.UserType: Encodable {}
-extension User.UserType: Sendable {}

@@ -1,20 +1,12 @@
-//
-//  GetServerStats.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get server statistics.
 public struct GetServerStats: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/stats/server`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/stats/server"
@@ -27,28 +19,33 @@ public struct GetServerStats: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `GET /api/stats/server`.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Storage and file-count aggregates for books, podcasts and all media.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// Storage and file counts for book libraries.
         public let books: MediaStats
 
+        /// Storage and file counts for podcast libraries.
         public let podcasts: MediaStats
 
+        /// Combined storage and file counts across media categories.
         public let total: MediaStats
-
     }
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``GetServerStats``.
     public enum AudiobookshelfError: Error, Sendable {
-
-        /// Only admins may read server statistics.
+        /// Only admins may read server statistics (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -56,19 +53,18 @@ public struct GetServerStats: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension GetServerStats {
-
-    struct MediaStats: Decodable, Sendable {
-
+extension GetServerStats {
+    /// Storage and file counts for a media category.
+    public struct MediaStats: Decodable, Sendable {
+        /// The total media size, in bytes.
         public let totalSize: Int
 
+        /// The number of library items.
         public let numItems: Int
 
+        /// The number of audio files.
         public let numAudioFiles: Int
-
     }
-
 }

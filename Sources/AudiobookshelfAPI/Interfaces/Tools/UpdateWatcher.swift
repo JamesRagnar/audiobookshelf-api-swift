@@ -1,20 +1,12 @@
-//
-//  UpdateWatcher.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Manually trigger watcher events for file system changes.
 public struct UpdateWatcher: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/watcher/update`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/watcher/update"
@@ -29,7 +21,7 @@ public struct UpdateWatcher: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Watcher Request
+        /// Creates a request to update watcher.
         ///
         /// - Parameters:
         ///   - libraryId: The ID of the library.
@@ -49,20 +41,25 @@ public struct UpdateWatcher: Interface {
                 oldPath: oldPath
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateWatcher``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -71,13 +68,11 @@ public struct UpdateWatcher: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension UpdateWatcher.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateWatcher.Request {
+    /// The JSON body encoded by ``UpdateWatcher/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let libraryId: String
 
         let path: String
@@ -85,7 +80,5 @@ public extension UpdateWatcher.Request {
         let type: String
 
         let oldPath: String?
-
     }
-
 }

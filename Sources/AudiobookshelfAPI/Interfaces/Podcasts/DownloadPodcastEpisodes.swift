@@ -1,21 +1,13 @@
-//
-//  DownloadPodcastEpisodes.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Queues a nonempty bare array of RSS episodes for download on 2.26.0+.
 /// HTTP 200 acknowledges acceptance, not completed asynchronous downloads.
 public struct DownloadPodcastEpisodes: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/podcasts/{podcastId}/download-episodes`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -30,7 +22,7 @@ public struct DownloadPodcastEpisodes: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Download Podcast Episodes Request
+        /// Creates a request to download podcast episodes.
         ///
         /// - Parameters:
         ///   - podcastId: The ID of the podcast library item.
@@ -42,25 +34,31 @@ public struct DownloadPodcastEpisodes: Interface {
             self.path = "/api/podcasts/\(podcastId)/download-episodes"
             self.body = Payload(episodes: episodes)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The raw UTF-8 response text returned by the server.
     public typealias Response = String
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DownloadPodcastEpisodes``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The library item exists but is not a podcast.
+        /// The library item exists but is not a podcast (HTTP 500).
         case internalServerError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -71,14 +69,11 @@ public struct DownloadPodcastEpisodes: Interface {
             .code(500, .error(AudiobookshelfError.internalServerError))
         ]
     )
-
 }
 
 extension DownloadPodcastEpisodes {
-
     /// Complete normalized RSS-to-download conversion preserves all parsed metadata.
     public struct EpisodeToDownload: Encodable, Sendable {
-
         /// The title of the episode.
         public let title: String
 
@@ -209,22 +204,17 @@ extension DownloadPodcastEpisodes {
                 chaptersType: feedEpisode.chaptersType, chapters: feedEpisode.chapters
             )
         }
-
     }
-
 }
 
-public extension DownloadPodcastEpisodes.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension DownloadPodcastEpisodes.Request {
+    /// The JSON body encoded by ``DownloadPodcastEpisodes/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let episodes: [DownloadPodcastEpisodes.EpisodeToDownload]
 
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.singleValueContainer()
             try container.encode(episodes)
         }
-
     }
-
 }

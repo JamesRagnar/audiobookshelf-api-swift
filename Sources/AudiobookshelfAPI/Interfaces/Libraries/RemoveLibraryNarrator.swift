@@ -1,10 +1,3 @@
-//
-//  RemoveLibraryNarrator.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -13,11 +6,10 @@ import RagnarNetworking
 /// Requires Audiobookshelf v2.36.1 or later for library-scoped behavior. Older supported servers may
 /// update matching books in other libraries. Gate this mutation by the full server version or avoid it.
 public struct RemoveLibraryNarrator: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/libraries/{libraryId}/narrators/{encodedNarrator}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -30,7 +22,7 @@ public struct RemoveLibraryNarrator: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Remove Library Narrator Request
+        /// Creates a request to remove library narrator.
         ///
         /// - Parameters:
         ///   - libraryId: The ID of the library.
@@ -41,27 +33,31 @@ public struct RemoveLibraryNarrator: Interface {
             let encodedNarrator = Base64URL.encode(narratorName)
             self.path = "/api/libraries/\(libraryId)/narrators/\(encodedNarrator)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The number of records affected by narrator removal.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The number of records changed by narrator removal.
         public let updated: Int
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``RemoveLibraryNarrator``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -71,5 +67,4 @@ public struct RemoveLibraryNarrator: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

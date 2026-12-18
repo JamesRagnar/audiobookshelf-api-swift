@@ -1,12 +1,5 @@
-//
-//  Icon.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public enum Icon: String {
-
+/// Library icon names recognized by the server.
+public enum Icon: String, Decodable, Sendable {
     case database
 
     case audiobookshelf
@@ -40,8 +33,4 @@ public enum Icon: String {
     case star
 
     case heart
-
 }
-
-extension Icon: Decodable {}
-extension Icon: Sendable {}

@@ -1,12 +1,5 @@
-//
-//  LibraryFile.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct LibraryFile {
-
+/// A scanned file belonging to a library item.
+public struct LibraryFile: Decodable, Sendable {
     /// The inode of the library file.
     public let ino: String
 
@@ -24,8 +17,4 @@ public struct LibraryFile {
 
     /// Whether the file is supplementary (e.g., PDF, cover art).
     public let isSupplementary: Bool?
-
 }
-
-extension LibraryFile: Decodable {}
-extension LibraryFile: Sendable {}

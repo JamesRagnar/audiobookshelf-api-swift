@@ -1,26 +1,17 @@
-//
-//  GetLibrarySeriesById.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint returns a specific series from a library, optionally including progress information.
 public struct GetLibrarySeriesById: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryId}/series/{seriesId}`.
     public struct Request: InterfaceRequest {
-
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
-
             case progress
 
             case rssfeed
-
         }
 
         public let method: RequestMethod = .get
@@ -35,7 +26,7 @@ public struct GetLibrarySeriesById: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Series By ID Request
+        /// Creates a request to retrieve library series by ID.
         /// - Parameters:
         ///   - libraryId: The ID of the library.
         ///   - seriesId: The ID of the series to retrieve.
@@ -51,24 +42,28 @@ public struct GetLibrarySeriesById: Interface {
             queryItems.appendIfPresent("include", include?.joined())
             self.queryItems = queryItems.isEmpty ? nil : queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetLibrarySeriesById``.
     public typealias Response = Series
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``GetLibrarySeriesById``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -78,5 +73,4 @@ public struct GetLibrarySeriesById: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

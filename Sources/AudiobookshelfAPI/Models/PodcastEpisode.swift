@@ -1,12 +1,5 @@
-//
-//  PodcastEpisode.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct PodcastEpisode {
-
+/// A stored podcast episode, its download enclosure and optional local audio file.
+public struct PodcastEpisode: Decodable, Sendable {
     /// The ID of the library item that contains the podcast.
     public let libraryItemId: String
 
@@ -61,7 +54,7 @@ public struct PodcastEpisode {
     /// The time (in ms since POSIX epoch) when the podcast episode was last updated.
     public let updatedAt: Int
 
-    // MARK: Podcast Episode Expanded
+    // MARK: - Podcast Episode Expanded
 
     /// The podcast episode's audio tracks from the audio file.
     /// - Note: Podcast Episode Expanded - Added Attribute
@@ -74,8 +67,4 @@ public struct PodcastEpisode {
     /// The total size (in bytes) of the podcast episode.
     /// - Note: Podcast Episode Expanded - Added Attribute
     public let size: Int?
-
 }
-
-extension PodcastEpisode: Decodable {}
-extension PodcastEpisode: Sendable {}

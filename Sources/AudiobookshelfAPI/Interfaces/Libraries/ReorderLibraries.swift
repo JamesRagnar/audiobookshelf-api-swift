@@ -1,20 +1,12 @@
-//
-//  ReorderLibraries.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Reorder libraries by setting display order.
 public struct ReorderLibraries: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/libraries/order`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/libraries/order"
@@ -29,28 +21,32 @@ public struct ReorderLibraries: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
+        /// Creates a request for `POST /api/libraries/order`.
         public init(libraries: [LibraryOrder]) {
             self.body = Payload(libraries: libraries)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The libraries returned after applying their display order.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// All libraries in their new display order.
         public let libraries: [Library]
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``ReorderLibraries``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -59,15 +55,15 @@ public struct ReorderLibraries: Interface {
             .code(403, .error(AudiobookshelfError.forbidden))
         ]
     )
-
 }
 
-public extension ReorderLibraries {
-
-    struct LibraryOrder: Encodable, Sendable {
-
+extension ReorderLibraries {
+    /// A library identifier paired with its replacement display order.
+    public struct LibraryOrder: Encodable, Sendable {
+        /// The library identifier whose order is being changed.
         public let id: String
 
+        /// The replacement library order, encoded as `newOrder`.
         public let displayOrder: Int
 
         private enum CodingKeys: String, CodingKey {
@@ -75,26 +71,22 @@ public extension ReorderLibraries {
             case displayOrder = "newOrder"
         }
 
+        /// Associates a library identifier with its replacement display order.
         public init(id: String, displayOrder: Int) {
             self.id = id
             self.displayOrder = displayOrder
         }
-
     }
-
 }
 
-public extension ReorderLibraries.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension ReorderLibraries.Request {
+    /// The JSON body encoded by ``ReorderLibraries/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let libraries: [ReorderLibraries.LibraryOrder]
 
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.singleValueContainer()
             try container.encode(libraries)
         }
-
     }
-
 }

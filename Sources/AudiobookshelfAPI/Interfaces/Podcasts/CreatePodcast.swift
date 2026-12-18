@@ -1,20 +1,12 @@
-//
-//  CreatePodcast.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2025-01-27.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Create a new podcast in a library.
 public struct CreatePodcast: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/podcasts`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/podcasts"
@@ -29,7 +21,7 @@ public struct CreatePodcast: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Create Podcast Request
+        /// Creates a request to create podcast.
         ///
         /// - Parameters:
         ///   - libraryId: The ID of the library.
@@ -60,16 +52,29 @@ public struct CreatePodcast: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``CreatePodcast``.
     public typealias Response = LibraryItem
 
+    // MARK: - Errors
+
+    /// Endpoint failures reported by ``CreatePodcast``.
     public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
+
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
+
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
+
+        /// The server could not complete the operation (HTTP 500).
         case internalServerError
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -82,23 +87,25 @@ public struct CreatePodcast: Interface {
     )
 }
 
-public extension CreatePodcast.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
+extension CreatePodcast.Request {
+    /// The JSON body encoded by ``CreatePodcast/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let libraryId: String
         let folderId: String
         let path: String
         let media: MediaPayload
     }
 
-    struct MediaPayload: Encodable, Sendable {
+    /// Podcast metadata nested within the creation request.
+    public struct MediaPayload: Encodable, Sendable {
         let metadata: PodcastMetadataPayload
         let tags: [String]?
         let autoDownloadEpisodes: Bool?
         let autoDownloadSchedule: String?
     }
 
-    struct PodcastMetadataPayload: Encodable, Sendable {
+    /// The title, author and feed URL supplied when creating a podcast.
+    public struct PodcastMetadataPayload: Encodable, Sendable {
         let title: String?
         let author: String?
         let description: String?
@@ -113,6 +120,7 @@ public extension CreatePodcast.Request {
         let explicit: Bool?
         let type: String?
 
+        /// Creates the podcast title, author and feed metadata for the new library item.
         public init(
             title: String? = nil,
             author: String? = nil,
@@ -143,5 +151,4 @@ public extension CreatePodcast.Request {
             self.type = type
         }
     }
-
 }

@@ -1,10 +1,3 @@
-//
-//  GetYourBookmarks.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-07-27.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -14,11 +7,10 @@ import RagnarNetworking
 ///
 /// - Note: Requires server `>= 2.36.0`.
 public struct GetYourBookmarks: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/bookmarks`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String = "/api/me/bookmarks"
@@ -31,22 +23,21 @@ public struct GetYourBookmarks: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Your Bookmarks Request
+        /// Creates a request to retrieve your bookmarks.
         public init() {}
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The authenticated user's bookmarks across library items.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// Every bookmark on your user. Empty if there are none.
         public let bookmarks: [AudioBookmark]
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200)
     )
-
 }

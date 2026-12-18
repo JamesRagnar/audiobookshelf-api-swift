@@ -1,17 +1,9 @@
-//
-//  PodcastFeedMetadata.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 /// Metadata parsed out of a podcast's RSS feed.
 ///
 /// Every field except ``categories`` is optional. The server builds this by reading channel elements
 /// that a feed is free to omit, and emits null (or drops the key entirely) when an element is absent,
 /// so nothing here can be relied on to be present.
-public struct PodcastFeedMetadata {
-
+public struct PodcastFeedMetadata: Decodable, Sendable {
     /// A URL for the podcast's cover image.
     public let image: String?
 
@@ -47,8 +39,4 @@ public struct PodcastFeedMetadata {
 
     /// The iTunes podcast type, for example "episodic" or "serial".
     public let type: String?
-
 }
-
-extension PodcastFeedMetadata: Decodable {}
-extension PodcastFeedMetadata: Sendable {}

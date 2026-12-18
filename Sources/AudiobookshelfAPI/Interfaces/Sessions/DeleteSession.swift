@@ -1,10 +1,3 @@
-//
-//  DeleteSession.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-23.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -12,11 +5,10 @@ import RagnarNetworking
 /// On server 2.38.0+, a non-admin user cannot delete another user's session, even with delete permission.
 /// Deleting another user's session requires admin/root access in addition to existing permission rules.
 public struct DeleteSession: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/sessions/{sessionID}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -29,36 +21,37 @@ public struct DeleteSession: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Session Request
+        /// Creates a request to delete session.
         ///
         /// - Parameter sessionID: The ID of the playback session to delete.
         public init(sessionID: String) {
             self.path = "/api/sessions/\(sessionID)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeleteSession``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// Session with the provided ID was not found (HTTP 404).
         case notFound
 
-        /// Insufficient permissions or a session owned by another user.
+        /// Insufficient permissions or a session owned by another user (HTTP 403).
         case forbidden
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// Insufficient permissions or a session owned by another user.
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// Session with the provided ID was not found.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

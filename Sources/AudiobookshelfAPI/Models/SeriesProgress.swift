@@ -1,12 +1,5 @@
-//
-//  SeriesProgress.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct SeriesProgress {
-
+/// The library items and listening progress associated with a series.
+public struct SeriesProgress: Decodable, Sendable {
     /// The IDs of the library items in the series.
     public let libraryItemIds: [String]
 
@@ -15,8 +8,4 @@ public struct SeriesProgress {
 
     /// Whether the series is finished.
     public let isFinished: Bool
-
 }
-
-extension SeriesProgress: Decodable {}
-extension SeriesProgress: Sendable {}

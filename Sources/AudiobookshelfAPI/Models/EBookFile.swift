@@ -1,12 +1,5 @@
-//
-//  EBookFile.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct EBookFile {
-
+/// An ebook file identified by its filesystem inode.
+public struct EBookFile: Decodable, Sendable {
     /// The inode of the ebook file.
     public let ino: String
 
@@ -21,8 +14,4 @@ public struct EBookFile {
 
     /// The time (in ms since POSIX epoch) when the library file was last updated.
     public let updatedAt: Int
-
 }
-
-extension EBookFile: Decodable {}
-extension EBookFile: Sendable {}

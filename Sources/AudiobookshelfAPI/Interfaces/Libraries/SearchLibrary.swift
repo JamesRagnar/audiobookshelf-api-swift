@@ -1,20 +1,12 @@
-//
-//  SearchLibrary.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint searches a library for the query and returns the results.
 public struct SearchLibrary: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}/search`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,7 +19,7 @@ public struct SearchLibrary: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Search Library Request
+        /// Creates a request to search library.
         ///
         /// - Parameters:
         ///   - libraryID: The ID of the library.
@@ -46,10 +38,10 @@ public struct SearchLibrary: Interface {
         }
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Library search matches grouped by media and metadata category.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The item results of the search. This attribute will be book or podcast depending on the library's media
         /// type.
         public let book: [LibraryItemSearchResult]?
@@ -75,37 +67,37 @@ public struct SearchLibrary: Interface {
 
         /// Podcast episode matches, with the matched episode under libraryItem.recentEpisode.
         public let episodes: [LibraryItemSearchResult]?
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``SearchLibrary``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// No query string (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
+        /// The user cannot access the library, or no library with the provided ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
-            /// No query string.
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The user cannot access the library, or no library with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension SearchLibrary.Response {
-
-    struct LibraryItemSearchResult: Decodable, Sendable {
-
+extension SearchLibrary.Response {
+    /// A matching library item and its matched metadata text.
+    public struct LibraryItemSearchResult: Decodable, Sendable {
         /// The matched library item.
         public let libraryItem: LibraryItem
 
@@ -114,33 +106,32 @@ public extension SearchLibrary.Response {
 
         /// The text in the library item that the query matched to.
         public let matchText: String?
-
     }
 
-    struct SeriesSearchResult: Decodable, Sendable {
-
+    /// A matching series and its associated books.
+    public struct SeriesSearchResult: Decodable, Sendable {
+        /// The associated book series.
         public let series: Series
 
+        /// The matching library items associated with the series.
         public let books: [LibraryItem]
-
     }
 
-    struct NarratorSearchResult: Decodable, Sendable {
-
+    /// A matching narrator and associated book count.
+    public struct NarratorSearchResult: Decodable, Sendable {
+        /// The matching narrator name.
         public let name: String
 
+        /// The number of associated books.
         public let numBooks: Int
-
     }
 
-    struct TagSearchResult: Decodable, Sendable {
-
+    /// A matching tag and associated item count.
+    public struct TagSearchResult: Decodable, Sendable {
         /// The tag value (e.g., "Science Fiction")
         public let name: String
 
         /// Number of items with this tag
         public let numItems: Int
-
     }
-
 }

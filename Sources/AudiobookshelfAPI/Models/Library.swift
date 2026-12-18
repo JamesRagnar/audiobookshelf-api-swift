@@ -1,12 +1,5 @@
-//
-//  Library.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Library {
-
+/// A library and its folders, media category and scanner settings.
+public struct Library: Decodable, Sendable {
     /// The ID of the library. (Read Only)
     public let id: String
 
@@ -51,23 +44,13 @@ public struct Library {
         case iconName = "icon"
         case mediaType, provider, settings, createdAt, lastUpdate, lastScan, lastScanVersion
     }
-
 }
 
-public extension Library {
-
-    enum MediaType: String {
-
+extension Library {
+    /// The media category stored by a library.
+    public enum MediaType: String, Decodable, Sendable {
         case book
 
         case podcast
-
     }
-
 }
-
-extension Library: Decodable {}
-extension Library: Sendable {}
-
-extension Library.MediaType: Decodable {}
-extension Library.MediaType: Sendable {}

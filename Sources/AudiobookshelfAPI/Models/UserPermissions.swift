@@ -1,12 +1,5 @@
-//
-//  UserPermissions.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct UserPermissions {
-
+/// Permissions controlling media operations, library access and content visibility.
+public struct UserPermissions: Codable, Sendable {
     /// Whether the user can download media from the server.
     public let download: Bool
 
@@ -34,9 +27,4 @@ public struct UserPermissions {
     /// Optional wire selectedTagsNotAccessible (2.26.0+); true makes itemTagsSelected
     /// a denylist when accessAllTags is false. Missing/null means unspecified.
     public let selectedTagsNotAccessible: Bool?
-
 }
-
-extension UserPermissions: Decodable {}
-extension UserPermissions: Encodable {}
-extension UserPermissions: Sendable {}

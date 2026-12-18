@@ -1,12 +1,5 @@
-//
-//  Author.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Author {
-
+/// An author record, optionally enriched with library items and series.
+public struct Author: Decodable, Sendable {
     /// The ID of the author.
     public let id: String
 
@@ -36,13 +29,13 @@ public struct Author {
     /// - Note: Author Minified - Removed Attribute
     public let updatedAt: Int?
 
-    // MARK: Author Expanded
+    // MARK: - Author Expanded
 
     /// The number of books associated with the author in the library.
     /// - Note: Author Minified - Added Attribute
     public let numBooks: Int?
 
-    // MARK: Author Details with Items, Series
+    // MARK: - Author Details with Items, Series
 
     /// If `items` was requested, the library items written by the author.
     /// - Note: Author Details - Added Attribute
@@ -51,8 +44,4 @@ public struct Author {
     /// If `items` and `series` were requested, the series that have books written by the author.
     /// - Note: Author Details - Added Attribute
     public let series: [Series]?
-
 }
-
-extension Author: Decodable {}
-extension Author: Sendable {}

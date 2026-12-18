@@ -1,20 +1,12 @@
-//
-//  CreateBookmark.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint creates a bookmark for a library item at a specific time.
 public struct CreateBookmark: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/me/item/{libraryItemId}/bookmark`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String
@@ -29,7 +21,7 @@ public struct CreateBookmark: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Create Bookmark Request
+        /// Creates a request to create bookmark.
         ///
         /// - Parameters:
         ///   - libraryItemId: The ID of the library item to create a bookmark for.
@@ -43,22 +35,28 @@ public struct CreateBookmark: Interface {
             self.path = "/api/me/item/\(libraryItemId)/bookmark"
             self.body = Payload(time: time, title: title)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``CreateBookmark``.
     public typealias Response = AudioBookmark
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CreateBookmark``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -68,17 +66,13 @@ public struct CreateBookmark: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension CreateBookmark.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CreateBookmark.Request {
+    /// The JSON body encoded by ``CreateBookmark/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let time: Double
 
         let title: String
-
     }
-
 }

@@ -1,12 +1,5 @@
-//
-//  PodcastMetadata.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct PodcastMetadata {
-
+/// Descriptive metadata and feed identifiers for a podcast.
+public struct PodcastMetadata: Decodable, Sendable {
     /// The title of the podcast. Will be null if unknown.
     public let title: String?
 
@@ -46,14 +39,10 @@ public struct PodcastMetadata {
     /// The type of the podcast.
     public let type: String?
 
-    // MARK: Podcast Metadata Minified + Expanded
+    // MARK: - Podcast Metadata Minified + Expanded
 
     /// The title of the podcast with any prefix moved to the end.
     /// - Note: Podcast Metadata Minified - Added Attribute
     /// - Note: Podcast Metadata Expanded - Added Attribute
     public let titleIgnorePrefix: String?
-
 }
-
-extension PodcastMetadata: Decodable {}
-extension PodcastMetadata: Sendable {}

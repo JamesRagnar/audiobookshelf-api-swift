@@ -1,21 +1,13 @@
-//
-//  CreateMediaItemShare.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Create a public share record for a book or podcastEpisode on 2.26.0+.
 /// Public playback lookup currently resolves only books.
 public struct CreateMediaItemShare: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `POST /api/share/mediaitem`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .post
 
         public let path: String = "/api/share/mediaitem"
@@ -30,7 +22,7 @@ public struct CreateMediaItemShare: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Create Media Item Share Request
+        /// Creates a request to create media item share.
         ///
         /// - Parameters:
         ///   - slug: Unique identifier for the share URL.
@@ -54,19 +46,22 @@ public struct CreateMediaItemShare: Interface {
                 isDownloadable: isDownloadable
             )
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The created share's identity, access settings and timestamps.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
+        /// The newly created share identifier.
         public let id: String
 
+        /// The identifier of the shared media entity.
         public let mediaItemId: String
 
+        /// The media entity category represented by the share.
         public let mediaItemType: String
 
+        /// The public share URL slug.
         public let slug: String
 
         /// Optional wire expiresAt, ISO-8601 date (2.26.0+); missing/null means permanent.
@@ -78,6 +73,7 @@ public struct CreateMediaItemShare: Interface {
         /// Required wire updatedAt, ISO-8601 date (2.26.0+).
         public let updatedAt: Date
 
+        /// Whether the share permits downloading.
         public let isDownloadable: Bool
 
         private enum CodingKeys: CodingKey {
@@ -102,22 +98,29 @@ public struct CreateMediaItemShare: Interface {
             updatedAt = try container.decodeISODate(forKey: .updatedAt)
             isDownloadable = try container.decode(Bool.self, forKey: .isDownloadable)
         }
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``CreateMediaItemShare``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
+        /// The request conflicts with an existing resource (HTTP 409).
         case conflict
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(201),
@@ -129,13 +132,11 @@ public struct CreateMediaItemShare: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }
 
-public extension CreateMediaItemShare.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension CreateMediaItemShare.Request {
+    /// The JSON body encoded by ``CreateMediaItemShare/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let slug: String
 
         let mediaItemType: String
@@ -145,7 +146,5 @@ public extension CreateMediaItemShare.Request {
         let expiresAt: Int
 
         let isDownloadable: Bool
-
     }
-
 }

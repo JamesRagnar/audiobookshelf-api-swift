@@ -1,17 +1,23 @@
-//
-//  JSONValue.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-02-06.
-//
-
+/// A heterogeneous JSON value that preserves objects, arrays and explicit nulls.
+///
+/// Numbers are stored as `Double`; integers beyond its exact precision may be rounded.
 public enum JSONValue: Decodable, Sendable {
-
+    /// An object keyed by JSON property names.
     case object([String: JSONValue])
+
+    /// An ordered array of JSON values.
     case array([JSONValue])
+
+    /// A JSON string.
     case string(String)
+
+    /// A JSON number represented as a `Double`.
     case number(Double)
+
+    /// A JSON Boolean.
     case bool(Bool)
+
+    /// An explicit JSON null.
     case null
 
     public init(from decoder: Decoder) throws {
@@ -69,5 +75,4 @@ public enum JSONValue: Decodable, Sendable {
             return nil
         }
     }
-
 }

@@ -1,20 +1,12 @@
-//
-//  GetItemListeningSessions.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// This endpoint retrieves listening sessions for a specific library item or podcast episode.
 public struct GetItemListeningSessions: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/me/item/listening-sessions/{libraryItemId}/{episodeId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,7 +19,7 @@ public struct GetItemListeningSessions: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Item Listening Sessions Request
+        /// Creates a request to retrieve item listening sessions.
         /// - Parameters:
         ///   - libraryItemId: The ID of the library item.
         ///   - episodeId: The podcast episode ID. Required for podcasts and omitted for books.
@@ -50,13 +42,12 @@ public struct GetItemListeningSessions: Interface {
             queryItems.appendIfPresent("page", page?.description)
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// A page of listening sessions for a library item or podcast episode.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The listening sessions.
         public let sessions: [PlaybackSession]
 
@@ -71,16 +62,20 @@ public struct GetItemListeningSessions: Interface {
 
         /// The page set in the request.
         public let page: Int
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``GetItemListeningSessions``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -89,5 +84,4 @@ public struct GetItemListeningSessions: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

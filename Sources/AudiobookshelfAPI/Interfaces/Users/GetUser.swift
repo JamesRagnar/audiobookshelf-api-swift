@@ -1,20 +1,12 @@
-//
-//  GetUser.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Get user by ID.
 public struct GetUser: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/users/{userId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .get
 
         public let path: String
@@ -27,26 +19,31 @@ public struct GetUser: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get User Request
+        /// Creates a request to retrieve user.
         ///
         /// - Parameter userId: The ID of the user to retrieve.
         public init(userId: String) {
             self.path = "/api/users/\(userId)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``GetUser``.
     public typealias Response = User
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``GetUser``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -55,5 +52,4 @@ public struct GetUser: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }

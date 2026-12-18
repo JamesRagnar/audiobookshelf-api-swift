@@ -1,20 +1,12 @@
-//
-//  DeleteMediaItemShare.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-28.
-//
-
 import Foundation
 import RagnarNetworking
 
 /// Delete a media item share.
 public struct DeleteMediaItemShare: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `DELETE /api/share/mediaitem/{shareId}`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .delete
 
         public let path: String
@@ -27,29 +19,35 @@ public struct DeleteMediaItemShare: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Delete Media Item Share Request
+        /// Creates a request to delete media item share.
         ///
         /// - Parameters:
         ///   - shareId: The ID of the share to delete.
         public init(shareId: String) {
             self.path = "/api/share/mediaitem/\(shareId)"
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Successful completion; response bytes are ignored.
     public typealias Response = EmptyResponse
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``DeleteMediaItemShare``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
 
+        /// The server could not complete the operation (HTTP 500).
         case internalError
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(204),
@@ -59,5 +57,4 @@ public struct DeleteMediaItemShare: Interface {
             .code(500, .error(AudiobookshelfError.internalError))
         ]
     )
-
 }

@@ -1,10 +1,3 @@
-//
-//  UpdateBookmark.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2026-01-24.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -15,11 +8,10 @@ import RagnarNetworking
 /// Requests must include both `time` and `title`, and the server returns 404 when no
 /// bookmark exists at the supplied time. A different time does not move a bookmark.
 public struct UpdateBookmark: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `PATCH /api/me/item/{libraryItemId}/bookmark`.
     public struct Request: InterfaceRequest {
-
         public let method: RequestMethod = .patch
 
         public let path: String
@@ -34,7 +26,7 @@ public struct UpdateBookmark: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Update Bookmark Request
+        /// Creates a request to update bookmark.
         ///
         /// - Parameters:
         ///   - libraryItemId: The ID of the library item containing the bookmark.
@@ -48,22 +40,28 @@ public struct UpdateBookmark: Interface {
             self.path = "/api/me/item/\(libraryItemId)/bookmark"
             self.body = Payload(time: time, title: title)
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// The result returned by ``UpdateBookmark``.
     public typealias Response = AudioBookmark
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
+    /// Endpoint failures reported by ``UpdateBookmark``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The server rejected the request data (HTTP 400).
         case badRequest
 
+        /// The caller lacks access or permission for this operation (HTTP 403).
         case forbidden
 
+        /// The requested resource is missing or unavailable to the caller (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
@@ -73,17 +71,13 @@ public struct UpdateBookmark: Interface {
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension UpdateBookmark.Request {
-
-    struct Payload: RequestBody, Encodable, Sendable {
-
+extension UpdateBookmark.Request {
+    /// The JSON body encoded by ``UpdateBookmark/Request``.
+    public struct Payload: RequestBody, Encodable, Sendable {
         let time: Double
 
         let title: String
-
     }
-
 }

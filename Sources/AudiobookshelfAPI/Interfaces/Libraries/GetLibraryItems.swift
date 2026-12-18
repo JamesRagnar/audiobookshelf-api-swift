@@ -1,10 +1,3 @@
-//
-//  GetLibraryItems.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-21.
-//
-
 import Foundation
 import RagnarNetworking
 
@@ -16,7 +9,6 @@ import RagnarNetworking
 /// for other book queries. Since server 2.29.0, progress sorting also works without
 /// a progress filter and places items without progress last.
 public enum LibraryItemSort: String, CaseIterable, Sendable {
-
     /// Common to book and podcast libraries.
     case addedAt
     case size
@@ -32,8 +24,10 @@ public enum LibraryItemSort: String, CaseIterable, Sendable {
     case mediaMetadataAuthorName = "media.metadata.authorName"
     case sequence
     case progress
+
     /// Requires server 2.29.0; older servers fall back to title sorting.
     case progressCreatedAt = "progress.createdAt"
+
     /// Requires server 2.29.0; older servers fall back to title sorting.
     case progressFinishedAt = "progress.finishedAt"
 
@@ -44,21 +38,20 @@ public enum LibraryItemSort: String, CaseIterable, Sendable {
 
 /// This endpoint returns a library's items, optionally sorted and/or filtered.
 public struct GetLibraryItems: Interface {
+    // MARK: - Request
 
-    // MARK: Request
-
+    /// Parameters for `GET /api/libraries/{libraryID}/items`.
     public struct Request: InterfaceRequest {
-
+        /// Sort keys shared with library-item listing requests.
         public typealias Sort = LibraryItemSort
 
+        /// Optional response enrichments requested through the `include` query parameter.
         public enum Include: String {
-
             /// Admin/book share context on 2.26.0+; detail requires expanded=true.
             /// Inclusion is not guaranteed on every entity/shelf variant.
             case share
 
             case rssfeed
-
         }
 
         public let method: RequestMethod = .get
@@ -73,7 +66,7 @@ public struct GetLibraryItems: Interface {
 
         public let authentication: AuthenticationScheme? = .bearer
 
-        /// Get Library Items Request
+        /// Creates a request to retrieve library items.
         /// - Parameters:
         ///   - libraryID: The ID of the library.
         ///   - limit: Limit the number of returned results per page. If 0, no limit will be applied.
@@ -109,13 +102,12 @@ public struct GetLibraryItems: Interface {
             queryItems.appendIfPresent("include", include?.joined())
             self.queryItems = queryItems
         }
-
     }
 
-    // MARK: Response
+    // MARK: - Response
 
+    /// Library-item results with pagination and the applied query options.
     public struct Response: Decodable, Sendable, InterfaceResponse {
-
         /// The requested library items
         ///  If minified is true, it will be an array of Library Item Minified.
         /// collapseseries will add a Series Num Books as collapsedSeries to the library items, with only one library
@@ -158,41 +150,39 @@ public struct GetLibraryItems: Interface {
 
         /// The requested include.
         public let include: String
-
     }
 
-    public enum AudiobookshelfError: Error, Sendable {
+    // MARK: - Errors
 
-        /// The `limit` or `page` query parameter was not a non-negative integer.
+    /// Endpoint failures reported by ``GetLibraryItems``.
+    public enum AudiobookshelfError: Error, Sendable {
+        /// The `limit` or `page` query parameter was not a non-negative integer (HTTP 400).
         case badRequest
 
-        /// You do not have access to this library.
+        /// You do not have access to this library (HTTP 403).
         case forbidden
 
+        /// The user cannot access the library, or no library with the provided ID exists (HTTP 404).
         case notFound
-
     }
+
+    // MARK: - Response Contract
 
     public static let responses = ResponseContract<Response>(
         success: .exact(200),
         failures: [
             .code(400, .error(AudiobookshelfError.badRequest)),
             .code(403, .error(AudiobookshelfError.forbidden)),
-            /// The user cannot access the library, or no library with the provided ID exists.
             .code(404, .error(AudiobookshelfError.notFound))
         ]
     )
-
 }
 
-public extension GetLibraryItems.Response {
-
-    enum MediaType: String, Decodable, Sendable {
-
+extension GetLibraryItems.Response {
+    /// The media category represented by this response.
+    public enum MediaType: String, Decodable, Sendable {
         case book
 
         case podcast
-
     }
-
 }

@@ -1,12 +1,5 @@
-//
-//  Collection.swift
-//  AudiobookshelfAPI
-//
-//  Created by James Harquail on 2024-11-18.
-//
-
-public struct Collection {
-
+/// A shared collection whose books may be represented by IDs or expanded library items.
+public struct Collection: Sendable {
     /// The ID of the collection.
     public let id: String
 
@@ -30,17 +23,15 @@ public struct Collection {
     /// The time (in ms since POSIX epoch) when the collection was created.
     public let createdAt: Int
 
-    // MARK: Collection + rssfeed
+    // MARK: - Collection + rssfeed
 
     /// The collection's currently open RSS feed. Will be null if the collection does not have an open RSS feed.
     /// - Note: Collection rssfeed - Added Attribute
     public let rssFeed: RSSFeed?
-
 }
 
 extension Collection: Decodable {
-
-    enum CodingKeys: CodingKey {
+    private enum CodingKeys: CodingKey {
         case id
         case libraryId
         case name
@@ -80,15 +71,13 @@ extension Collection: Decodable {
         self.createdAt = try container.decode(Int.self, forKey: .createdAt)
         self.rssFeed = try container.decodeIfPresent(RSSFeed.self, forKey: .rssFeed)
     }
-
 }
 
-extension Collection: Sendable {}
-
 /// Represents the books in a collection, which can be either an array of IDs or an array of full LibraryItem objects
-public enum CollectionBooks {
+public enum CollectionBooks: Sendable {
     /// Array of library item IDs (non-expanded response)
     case ids([String])
+
     /// Array of full LibraryItem objects (expanded response)
     case items([LibraryItem])
 
@@ -114,5 +103,3 @@ public enum CollectionBooks {
         }
     }
 }
-
-extension CollectionBooks: Sendable {}
