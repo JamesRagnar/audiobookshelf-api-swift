@@ -6,25 +6,28 @@ public enum CompatibilityResult: Sendable, Equatable {
     /// The server version is below the minimum supported version.
     case belowMinimum
 
-    /// The server version is above the highest tested minor version line.
+    /// The stable server version is above the minimum and outside the supported releases.
     case aboveTestedRange
 
     /// The version string is neither a recognized stable release nor an audited prerelease.
     case unknownVersionFormat
 }
 
-/// Evaluates audiobookshelf server version strings against the package's known-compatible range.
+/// Evaluates Audiobookshelf server version strings against the package's known-compatible releases.
 ///
 /// The overall range is supported, but individual operations may differ between patch releases.
 ///
 /// - Minimum supported minor: **2.26**
-/// - Maximum supported stable minor: **2.39**
+/// - Supported 2.x releases: **2.26.0 through 2.39.x**
+/// - Supported 3.x releases: **3.0.0 and 3.0.1**
 /// - Audited prerelease: **3.0.0-beta**; see compatibility documentation for the source pin.
 public enum ServerCompatibility: Sendable {
     private static let auditedPrereleases: Set<String> = ["3.0.0-beta"]
 
     private static let minimumVersion = Version(major: 2, minor: 26, patch: 0)
-    private static let maximumTestedVersion = Version(major: 2, minor: 39, patch: .max)
+    private static let maximumTested2Version = Version(major: 2, minor: 39, patch: .max)
+    private static let supported3Versions =
+        Version(major: 3, minor: 0, patch: 0)...Version(major: 3, minor: 0, patch: 1)
 
     /// Evaluates a stable `MAJOR.MINOR.PATCH` release against the supported range.
     /// Explicitly audited prereleases are supported. Other suffixes remain unrecognized.
@@ -37,10 +40,10 @@ public enum ServerCompatibility: Sendable {
         if version < minimumVersion {
             return .belowMinimum
         }
-        if version > maximumTestedVersion {
-            return .aboveTestedRange
+        if version <= maximumTested2Version || supported3Versions.contains(version) {
+            return .supported
         }
-        return .supported
+        return .aboveTestedRange
     }
 
     /// Returns `true` only when `evaluate` returns `.supported`.

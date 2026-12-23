@@ -19,7 +19,7 @@
 
 ## Server Compatibility
 
-Supported stable range: Audiobookshelf **2.26.0 through 2.39.x**. The source-pinned `3.0.0-beta` prerelease is also recognized. Individual operations can require a newer server than the minimum. Use `ServerCompatibility` with the version from `CheckServerStatus`; see the [compatibility guide](Documentation/compatibility.md) for operation gates and prerelease scope.
+Supported stable releases are Audiobookshelf **2.26.0 through 2.39.x**, **3.0.0**, and **3.0.1**. The source-pinned `3.0.0-beta` prerelease is also recognized. Individual operations can require a newer server than the minimum. Evaluate the version from `CheckServerStatus` with `ServerCompatibility`. See the [compatibility guide](Documentation/compatibility.md) for operation gates and prerelease scope.
 
 ## Requirements
 
