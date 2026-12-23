@@ -36,22 +36,22 @@ struct Release239ContractTests {
         }
     }
 
-    @Test
-    func localBatchPreservesMixedSuccessAndOwnershipFailure() throws {
-        let data = Data(#"""
+    @Test(arguments: ["Unauthorized", "User does not have access to this library item"])
+    func localBatchPreservesMixedSuccessAndPermissionFailure(message: String) throws {
+        let data = Data("""
         {"results":[
           {"id":"owned","success":true,"progressSynced":false},
-          {"id":"foreign","success":false,"statusCode":403,"error":"Unauthorized"},
+          {"id":"denied","success":false,"statusCode":403,"error":"\(message)"},
           {"id":"missing","success":false,"error":"Library item not found"}
         ]}
-        """#.utf8)
+        """.utf8)
         let result = try SyncLocalSessionsBatch.handle((data: data, response: response(status: 200)))
         #expect(result.results.count == 3)
         #expect(result.results[0].success)
         #expect(result.results[0].statusCode == nil)
         #expect(result.results[1].success == false)
         #expect(result.results[1].statusCode == 403)
-        #expect(result.results[1].error == "Unauthorized")
+        #expect(result.results[1].error == message)
         #expect(result.results[1].progressSynced == nil)
         #expect(result.results[2].statusCode == nil)
     }

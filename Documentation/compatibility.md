@@ -1,8 +1,8 @@
 # Compatibility
 
-Supported stable server range: `>= 2.26.0` and `<= 2.39.x`.
+Supported stable releases are `2.26.0` through `2.39.x`, plus `3.0.0` and `3.0.1`.
 
-Audited prerelease: `3.0.0-beta` at [server commit fefdf5c2e77c](https://github.com/advplyr/audiobookshelf/tree/fefdf5c2e77c62c3b530e51d1dbe7e5db2a8418f). The evaluator recognizes this label. Beta builds can reuse the same version string; this source audit does not establish behavior for every deployment reporting that label. Later prereleases and stable 3.0.0 are outside this declaration. Validation comprised source tracing, client contract tests and Apple-platform builds, with no live v3 server integration run.
+The evaluator also recognizes the audited `3.0.0-beta` label at [server commit fefdf5c2e77c](https://github.com/advplyr/audiobookshelf/tree/fefdf5c2e77c62c3b530e51d1dbe7e5db2a8418f). Beta builds can reuse the same version string, so the audit evidence applies to that source revision.
 
 `ServerCompatibility` evaluates the overall range. It does not gate individual members, so check the server version before using anything listed below.
 
@@ -10,7 +10,7 @@ Overall range support does not guarantee identical behavior for every operation 
 
 ## Runtime Evaluation
 
-Use `ServerCompatibility` with the server version returned by `CheckServerStatus`. The evaluator accepts unsigned, unpadded `MAJOR.MINOR.PATCH` stable releases. The explicitly audited `3.0.0-beta` label is also supported. Other prerelease and build suffixes return `.unknownVersionFormat`; this result does not establish their incompatibility. The stable range remains 2.26.0...2.39.x. Check operation-specific version requirements separately.
+Use `ServerCompatibility` with the server version returned by `CheckServerStatus`. The evaluator accepts unsigned, unpadded `MAJOR.MINOR.PATCH` stable releases and the explicitly audited `3.0.0-beta` label. Other prerelease and build suffixes return `.unknownVersionFormat`. Stable versions 3.0.2 and later return `.aboveTestedRange`. Check operation-specific version requirements separately.
 
 ```swift
 import AudiobookshelfAPI
@@ -32,6 +32,17 @@ case .unknownVersionFormat:
 Login and refresh return a nullable `userDefaultLibraryId` throughout the maintained range when no library is accessible. Their Swift `userDefaultLibraryID` properties are optional. Handle absence before selecting a library.
 
 Refresh-token rotation and retry grace differ by version. Previous-token grace starts at 2.35.0 with a one-minute window. From 2.36.0 the window is configurable, defaulting to ten minutes. Keep token values opaque and let the server determine validity; logout's current/previous-token matching is not the refresh endpoint's grace policy.
+
+## 3.0.0 and 3.0.1
+
+The v3 support declaration is based on source inspection and client contract tests. Live server verification is pending. [v3.0.0 source](https://github.com/advplyr/audiobookshelf/tree/b92e7516cdc9c865a2ba6d8b19b3042155ae3fda) · [v3.0.1 source](https://github.com/advplyr/audiobookshelf/tree/a77c777f792148efb6cca180c3dae3c80e61677b)
+
+- REST and socket authentication reject legacy non-expiring user tokens. Use the access/refresh flow for user login or a supported API key for integrations. The user response omits `token` and `isOldToken`. Login and refresh still return the requested tokens. The OpenID app callback returns `accessToken` and drops the legacy `setToken` parameter.
+- Local playback sync returns 403 when the caller cannot access the item. Batch sync returns HTTP 200 with a per-entry `statusCode: 403`. Use each result to determine whether the corresponding history entry was accepted.
+- Raw item covers with unsupported extensions return 400 (`GetLibraryItemCover.AudiobookshelfError.badRequest`). Deleting a root user's API key as a non-root user returns 403 (`DeleteAPIKey.AudiobookshelfError.forbidden`).
+- Task listings and socket events are filtered by user access. Non-admin task responses omit `queuedTaskData` even when requested. Author, series, item removal, and library removal events go to users with library access. Podcast episode download events are filtered by item access, and stream resets go to the session owner.
+- Starting in 3.0.1, batch item scan and quick match return 403 if any matched item is inaccessible. Their existing `forbidden` mappings cover this response.
+- Both stable releases include all four 2.39 podcast episode batch routes and accept chapter starts at zero. The source-pinned beta differs on both points.
 
 ## 2.39.0
 
